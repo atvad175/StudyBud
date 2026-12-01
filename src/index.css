@@ -144,3 +144,14 @@ a {
   margin: 0 auto;
   width: 100%;
 }
+
+@media (max-width: 900px) {
+  :root {
+    --spacing-lg: 1.25rem;
+    --spacing-xl: 1.25rem;
+  }
+
+  .page-container {
+    padding: 1.25rem 1rem;
+  }
+}

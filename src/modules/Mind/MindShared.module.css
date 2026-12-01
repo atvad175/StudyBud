@@ -471,7 +471,7 @@
 
 .activityDisclaimer {
     margin: 0.9rem 0 0;
-    color: #9391a0;
+    color: var(--color-text-secondary);
     font-size: 0.7rem;
     line-height: 1.45;
 }

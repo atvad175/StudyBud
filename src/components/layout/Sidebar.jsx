@@ -4,7 +4,7 @@ import { Brain, Clock, Activity, BookOpen, Layers, ChevronDown, ChevronRight, Pl
 import StudyBudLogo from '../brand/StudyBudLogo';
 import styles from './Sidebar.module.css';
 
-const Sidebar = () => {
+const Sidebar = ({ open = false, onNavigate }) => {
   const location = useLocation();
   const [expanded, setExpanded] = useState({
     habits: true,
@@ -100,7 +100,7 @@ const Sidebar = () => {
   ];
 
   return (
-    <aside className={styles.sidebar}>
+    <aside className={`${styles.sidebar} ${open ? styles.open : ''}`}>
       <div className={styles.brandBlock}>
         <StudyBudLogo variant="onLight" size="sm" showTagline={false} />
         <span className={styles.brandTagline}>Your quiet space</span>
@@ -136,6 +136,7 @@ const Sidebar = () => {
                           `${styles.subNavItem} ${isActive ? styles.active : ''}`
                         }
                         end={child.exact}
+                        onClick={onNavigate}
                       >
                         <child.icon size={16} className={styles.subIcon} />
                         <span>{child.name}</span>
@@ -154,6 +155,7 @@ const Sidebar = () => {
               className={({ isActive }) =>
                 `${styles.navItem} ${isActive ? styles.active : ''}`
               }
+              onClick={onNavigate}
             >
               <item.icon size={20} className={styles.icon} />
               <div className={styles.text}>
@@ -170,6 +172,7 @@ const Sidebar = () => {
               `${styles.navItem} ${isActive ? styles.active : ''}`
             }
             style={{ marginTop: '1rem', borderTop: '1px solid rgba(0,0,0,0.05)', paddingTop: '1rem' }}
+            onClick={onNavigate}
         >
             <Globe size={20} className={styles.icon} />
             <div className={styles.text}>
@@ -183,6 +186,7 @@ const Sidebar = () => {
             className={({ isActive }) =>
               `${styles.navItem} ${isActive ? styles.active : ''}`
             }
+            onClick={onNavigate}
         >
             <Settings size={20} className={styles.icon} />
             <div className={styles.text}>

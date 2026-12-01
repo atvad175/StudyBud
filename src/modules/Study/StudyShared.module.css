@@ -597,15 +597,15 @@
 }
 
 .mistakeCareless {
-    background: #ebf8ff;
-    color: #2c5282;
-    border-color: #90cdf4;
+    background: #EFF2EC;
+    color: #4C5F46;
+    border-color: #CBD5C3;
 }
 
 .mistakeSkippedStep {
-    background: #faf5ff;
-    color: #6b46c1;
-    border-color: #d6bcfa;
+    background: #F5EFE7;
+    color: #8A5A2B;
+    border-color: #E3D3B8;
 }
 
 
@@ -617,12 +617,10 @@
     gap: 2rem;
     padding: clamp(1.5rem, 4vw, 3rem);
     margin-bottom: 2.25rem;
-    border: 1px solid #e7e9f1;
-    border-radius: 28px;
-    background:
-        radial-gradient(circle at 88% 15%, rgba(122, 112, 245, 0.15), transparent 30%),
-        linear-gradient(120deg, #fff 0%, #f7f8ff 65%, #f6f3ff 100%);
-    box-shadow: 0 16px 45px rgba(33, 35, 67, 0.05);
+    border: 1px solid var(--color-border);
+    border-radius: 16px;
+    background: var(--color-surface);
+    box-shadow: var(--shadow-card);
 }
 
 .hubHeroCopy {
@@ -632,7 +630,7 @@
 .hubEyebrow {
     display: inline-block;
     margin-bottom: 0.55rem;
-    color: #6f62c8;
+    color: var(--color-text-secondary);
     font-size: 0.72rem;
     line-height: 1.4;
     font-weight: 750;
@@ -756,7 +754,7 @@
 .hubTab:focus-visible,
 .hubTabActive:focus-visible,
 .hubEmptyState button:focus-visible {
-    outline: 3px solid #8d80ee;
+    outline: 2px solid var(--color-gold);
     outline-offset: 3px;
 }
 
@@ -924,8 +922,8 @@
 
 .hubSearch:focus-within,
 .hubBoardFilter:focus-within {
-    border-color: #9289df;
-    box-shadow: 0 0 0 3px rgba(132, 120, 220, 0.12);
+    border-color: var(--color-border-strong);
+    box-shadow: 0 0 0 3px var(--color-accent-soft);
 }
 
 .hubSearch input,
@@ -1020,9 +1018,9 @@
 .hubStuckTip {
     margin-top: auto;
     padding: 0.9rem;
-    border-left: 3px solid #9d91e7;
-    border-radius: 0 11px 11px 0;
-    background: #f8f6ff;
+    border-left: 3px solid var(--color-gold);
+    border-radius: 0 10px 10px 0;
+    background: var(--color-surface-muted);
 }
 
 .hubStuckTip strong,
