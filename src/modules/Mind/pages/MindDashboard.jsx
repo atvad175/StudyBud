@@ -134,45 +134,45 @@ const MindDashboard = () => {
 
             <div className={styles.grid}>
                 <NavLink to="meditation" className={styles.card}>
-                    <div className={styles.iconBox} style={{ background: '#e0fcf5', color: '#00b894' }}>
+                    <div className={styles.iconBox} style={{ background: '#EFF2EC', color: '#4C5F46' }}>
                         <Wind size={32} />
                     </div>
                     <h2>Relax</h2>
                     <p>Breathing exercises and guided pauses.</p>
-                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', marginTop: 'auto', color: '#00a28c', fontWeight: 650 }}>
+                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', marginTop: 'auto', color: '#4C5F46', fontWeight: 600 }}>
                         Explore <ArrowRight size={15} />
                     </span>
                 </NavLink>
 
                 <NavLink to="reflection" className={styles.card}>
-                    <div className={styles.iconBox} style={{ background: '#f0f3ff', color: '#6c5ce7' }}>
+                    <div className={styles.iconBox} style={{ background: '#F5EFE7', color: '#8A5A2B' }}>
                         <Feather size={32} />
                     </div>
                     <h2>Reflect</h2>
                     <p>Capture thoughts and look back on what matters.</p>
-                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', marginTop: 'auto', color: '#6c5ce7', fontWeight: 650 }}>
+                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', marginTop: 'auto', color: '#8A5A2B', fontWeight: 600 }}>
                         Start reflecting <ArrowRight size={15} />
                     </span>
                 </NavLink>
 
                 <NavLink to="offload" className={styles.card}>
-                    <div className={styles.iconBox} style={{ background: '#fff5eb', color: '#e17055' }}>
+                    <div className={styles.iconBox} style={{ background: '#F7EBE6', color: '#A2523A' }}>
                         <Archive size={32} />
                     </div>
                     <h2>Brain dump</h2>
                     <p>Write down what is on your mind, then choose one next step.</p>
-                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', marginTop: 'auto', color: '#d65c40', fontWeight: 650 }}>
+                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', marginTop: 'auto', color: '#A2523A', fontWeight: 600 }}>
                         Clear some space <ArrowRight size={15} />
                     </span>
                 </NavLink>
 
                 <NavLink to="growth" className={styles.card}>
-                    <div className={styles.iconBox} style={{ background: '#fff9e6', color: '#c38c00' }}>
+                    <div className={styles.iconBox} style={{ background: '#F7EFDD', color: '#96621F' }}>
                         <Smile size={32} />
                     </div>
                     <h2>Wins</h2>
                     <p>Keep track of positive moments and progress.</p>
-                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', marginTop: 'auto', color: '#a87800', fontWeight: 650 }}>
+                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', marginTop: 'auto', color: '#96621F', fontWeight: 600 }}>
                         Record a win <ArrowRight size={15} />
                     </span>
                 </NavLink>

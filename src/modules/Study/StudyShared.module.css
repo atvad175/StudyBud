@@ -662,10 +662,10 @@
     gap: 0.45rem;
     margin-top: 1.2rem;
     padding: 0.45rem 0.75rem;
-    border: 1px solid #e0dcff;
+    border: 1px solid var(--color-border);
     border-radius: 999px;
-    background: #fff;
-    color: #6258b6;
+    background: var(--color-surface-muted);
+    color: var(--color-gold-hover);
     font-size: 0.82rem;
     font-weight: 650;
 }
@@ -677,11 +677,11 @@
     align-items: center;
     justify-content: center;
     gap: 0.7rem;
-    color: #746ac8;
+    color: var(--color-gold);
 }
 
 .hubHeroMark span {
-    color: #77768e;
+    color: var(--color-text-secondary);
     font-size: 0.72rem;
     font-weight: 650;
     letter-spacing: 0.04em;
@@ -703,7 +703,7 @@
 
 .hubSectionHeading h2 {
     margin: 0;
-    color: #292b43;
+    color: var(--color-soft-black);
     font-size: clamp(1.35rem, 2.2vw, 1.8rem);
     font-weight: 650;
     letter-spacing: -0.025em;
@@ -716,7 +716,7 @@
 .hubSectionHint,
 .hubSectionDescription {
     margin: 0.45rem 0 0;
-    color: #77798d;
+    color: var(--color-text-secondary);
     font-size: 0.88rem;
     line-height: 1.55;
 }
@@ -734,19 +734,18 @@
     flex-direction: column;
     align-items: flex-start;
     padding: 1.35rem;
-    border: 1px solid #EDE8DC;
-    border-radius: 20px;
-    background: #fff;
-    box-shadow: 0 6px 20px rgba(28, 31, 58, 0.035);
+    border: 1px solid var(--color-border);
+    border-radius: 14px;
+    background: var(--color-surface);
+    box-shadow: var(--shadow-card);
     cursor: pointer;
     text-align: left;
-    transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
+    transition: border-color 180ms ease, box-shadow 180ms ease;
 }
 
 .hubActionCard:hover {
-    transform: translateY(-3px);
-    border-color: #c8c3f5;
-    box-shadow: 0 15px 28px rgba(41, 43, 88, 0.09);
+    border-color: var(--color-border-strong);
+    box-shadow: var(--shadow-soft);
 }
 
 .hubActionCard:focus-visible,
@@ -769,35 +768,35 @@
 }
 
 .hubTone_blue .hubActionIcon {
-    background: #eaf2ff;
-    color: #386ac5;
+    background: #EFF2EC;
+    color: #4C5F46;
 }
 
 .hubTone_green .hubActionIcon {
-    background: #e7f7ee;
-    color: #248451;
+    background: #EFF2EC;
+    color: #4C5F46;
 }
 
 .hubTone_gold .hubActionIcon {
-    background: #fff2d9;
-    color: #a96b10;
+    background: var(--color-gold-light, #EFE3CE);
+    color: var(--color-gold-hover, #96621F);
 }
 
 .hubTone_purple .hubActionIcon {
-    background: #f0ebff;
-    color: #7352c7;
+    background: #F5EFE7;
+    color: #8A5A2B;
 }
 
 .hubActionTitle {
-    color: #292b43;
-    font-size: 1rem;
-    font-weight: 750;
+    color: var(--color-soft-black);
+    font-size: 0.98rem;
+    font-weight: 650;
     line-height: 1.35;
 }
 
 .hubActionDescription {
     margin-top: 0.5rem;
-    color: #707286;
+    color: var(--color-text-secondary);
     font-size: 0.85rem;
     line-height: 1.6;
 }
@@ -845,7 +844,7 @@
 }
 
 .hubStatValue {
-    color: #292b43;
+    color: var(--color-soft-black);
     font-size: 1.3rem;
     font-weight: 750;
     font-variant-numeric: tabular-nums;
@@ -886,7 +885,7 @@
     border: 1px solid transparent;
     border-radius: 12px;
     background: transparent;
-    color: #707286;
+    color: var(--color-text-secondary);
     cursor: pointer;
     font-size: 0.86rem;
     font-weight: 650;
@@ -917,7 +916,7 @@
     border: 1px solid #e5e6ee;
     border-radius: 11px;
     background: #fff;
-    color: #77798d;
+    color: var(--color-text-secondary);
 }
 
 .hubSearch:focus-within,
@@ -934,7 +933,7 @@
     border: 0;
     outline: 0;
     background: transparent;
-    color: #292b43;
+    color: var(--color-soft-black);
     font: inherit;
     font-size: 0.85rem;
 }
