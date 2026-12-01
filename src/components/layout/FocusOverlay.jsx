@@ -66,7 +66,7 @@ const FocusOverlay = () => {
                         <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                             <div style={{ 
                                 width: '36px', height: '36px', borderRadius: '12px', 
-                                background: 'linear-gradient(135deg, #C08F45 0%, #A66D2D 100%)', 
+                                background: 'var(--color-gold)', 
                                 color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center',
                                 boxShadow: '0 4px 12px rgba(201, 136, 58, 0.2)'
                             }}>

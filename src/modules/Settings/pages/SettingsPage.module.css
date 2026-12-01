@@ -360,7 +360,7 @@
     gap: 1.25rem;
     flex-wrap: wrap;
     padding: 1.35rem 1.5rem;
-    background: linear-gradient(135deg, rgba(255, 251, 240, 0.95) 0%, #fff 100%);
+    background: var(--color-surface);
     border-radius: 16px;
     border: 1px solid var(--color-border);
 }

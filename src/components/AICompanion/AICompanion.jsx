@@ -284,7 +284,7 @@ const AICompanion = () => {
                 }}>
                     {/* Header */}
                     <div style={{
-                        background: 'linear-gradient(135deg, #C08F45 0%, #D9B675 100%)',
+                        background: 'var(--color-gold)',
                         color: 'white', padding: '0.85rem 1rem',
                         display: 'flex', justifyContent: 'space-between', alignItems: 'center',
                         flexShrink: 0,
@@ -333,7 +333,7 @@ const AICompanion = () => {
                                 {messages.map((msg, i) => (
                                     <div key={i} style={{ display: 'flex', justifyContent: msg.role === 'user' ? 'flex-end' : 'flex-start' }}>
                                         {msg.role === 'model' && (
-                                            <div style={{ width: 24, height: 24, borderRadius: '50%', background: 'linear-gradient(135deg,#C08F45,#D9B675)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, marginRight: 6, marginTop: 2 }}>
+                                            <div style={{ width: 24, height: 24, borderRadius: '50%', background: 'var(--color-gold)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, marginRight: 6, marginTop: 2 }}>
                                                 <Sparkles size={12} color="white" fill="white" />
                                             </div>
                                         )}
@@ -384,7 +384,7 @@ const AICompanion = () => {
 
                                 {isTyping && (
                                     <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                                        <div style={{ width: 24, height: 24, borderRadius: '50%', background: 'linear-gradient(135deg,#C08F45,#D9B675)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                                        <div style={{ width: 24, height: 24, borderRadius: '50%', background: 'var(--color-gold)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
                                             <Sparkles size={12} color="white" fill="white" />
                                         </div>
                                         <div style={{ padding: '0.75rem 1rem', borderRadius: 16, borderBottomLeftRadius: 4, background: 'white', border: '1px solid var(--color-border)', boxShadow: '0 2px 8px rgba(0,0,0,0.06)', display: 'flex', gap: 4 }}>
@@ -423,7 +423,7 @@ const AICompanion = () => {
                                     disabled={!input.trim() || isTyping}
                                     style={{
                                         width: 36, height: 36, borderRadius: '50%', flexShrink: 0,
-                                        background: (!input.trim() || isTyping) ? '#e8e0d0' : 'linear-gradient(135deg,#C08F45,#D9B675)',
+                                        background: (!input.trim() || isTyping) ? 'var(--color-border-strong)' : 'var(--color-gold)',
                                         color: 'white', border: 'none',
                                         display: 'flex', alignItems: 'center', justifyContent: 'center',
                                         cursor: (!input.trim() || isTyping) ? 'default' : 'pointer',
@@ -452,7 +452,7 @@ const AICompanion = () => {
                 onClick={() => { setIsOpen(o => !o); setIsMinimised(false); }}
                 style={{
                     width: 60, height: 60, borderRadius: '50%',
-                    background: 'linear-gradient(145deg, #C08F45 0%, #D9B675 100%)',
+                    background: 'var(--color-gold)',
                     color: '#fff', border: 'none',
                     boxShadow: isOpen ? '0 6px 20px rgba(201,136,58,0.4)' : '0 10px 28px rgba(201,136,58,0.45)',
                     display: 'flex', alignItems: 'center', justifyContent: 'center',

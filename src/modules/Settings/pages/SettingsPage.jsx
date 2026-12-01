@@ -44,8 +44,8 @@ const SettingsPage = () => {
                 setNightLightIntensity(settings.nightLightIntensity);
                 document.documentElement.style.setProperty('--night-light-intensity', settings.nightLightIntensity / 100);
             } else {
-                // Default 15%
-                document.documentElement.style.setProperty('--night-light-intensity', 0.15);
+                // Off by default; the overlay is opt-in, never a constant tint.
+                document.documentElement.style.setProperty('--night-light-intensity', 0);
             }
         } catch (error) { console.warn('Unable to load saved appearance settings:', error); }
     }, []);
