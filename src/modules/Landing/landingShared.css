@@ -274,7 +274,7 @@
 /* Buttons */
 .btn-primary {
     background: #C08F45;
-    color: #fff;
+    color: #171C19;
     border: none;
     padding: 0.7rem 1.8rem;
     border-radius: 100px;
@@ -289,8 +289,9 @@
 
 .btn-primary:hover {
     background: #D9B675;
+    color: #171C19;
     transform: translateY(-2px);
-    box-shadow: 0 10px 25px rgba(201, 136, 58, 0.4);
+    box-shadow: 0 10px 25px rgba(154, 101, 32, 0.28);
 }
 
 .btn-secondary {
