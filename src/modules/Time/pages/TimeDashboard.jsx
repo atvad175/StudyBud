@@ -158,10 +158,10 @@ const TimeDashboard = () => {
             {/* Suggested tasks — restored the previously computed but hidden recommendation list. */}
             <section className={styles.briefingCard} aria-labelledby="suggested-tasks-title">
                 <div style={{ position: 'relative', zIndex: 1 }}>
-                    <span style={{ display: 'block', marginBottom: '0.5rem', color: '#c9c1ff', fontSize: '0.75rem', fontWeight: 750, letterSpacing: '0.12em', textTransform: 'uppercase' }}>
+                    <span style={{ display: 'block', marginBottom: '0.5rem', color: '#E7BD7B', fontSize: '0.72rem', fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase' }}>
                         YOUR NEXT STEP
                     </span>
-                    <h2 id="suggested-tasks-title" style={{ margin: '0 0 0.5rem', fontSize: '1.65rem', fontFamily: 'var(--font-serif)' }}>
+                    <h2 id="suggested-tasks-title" style={{ margin: '0 0 0.5rem', fontSize: '1.5rem', fontFamily: 'var(--font-serif)', color: '#FFFAF2' }}>
                         {topTasks.length ? 'A few tasks to consider' : 'Add your first task'}
                     </h2>
                     <p style={{ margin: '0 0 1.25rem', maxWidth: 620, color: 'rgba(255,255,255,0.72)', lineHeight: 1.55, fontSize: '0.9rem' }}>
@@ -203,7 +203,7 @@ const TimeDashboard = () => {
                     ) : (
                         <p className={styles.taskQueueEmpty}>No planned tasks in your queue. Add one to get a prioritized next step here.</p>
                     )}
-                    <NavLink to="tasks" style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem', marginTop: '1.2rem', padding: '0.7rem 0.95rem', borderRadius: '10px', background: '#f0edff', color: '#403783', textDecoration: 'none', fontWeight: 750, fontSize: '0.85rem' }}>
+                    <NavLink to="tasks" style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem', marginTop: '1.2rem', padding: '0.65rem 0.9rem', borderRadius: '8px', background: '#EFE3CE', color: '#3B2A16', textDecoration: 'none', fontWeight: 600, fontSize: '0.85rem' }}>
                         {topTasks.length ? 'Review task plan' : 'Create a task'} <TrendingUp size={15} />
                     </NavLink>
                     <p style={{ margin: '0.9rem 0 0', fontSize: '0.72rem', color: 'rgba(255,255,255,0.55)' }}>
