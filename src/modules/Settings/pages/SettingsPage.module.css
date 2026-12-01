@@ -216,7 +216,7 @@
     position: absolute;
     cursor: pointer;
     inset: 0;
-    background: #d4cfc4;
+    background: var(--color-border-strong);
     border-radius: 34px;
     transition: 0.25s;
 }
@@ -234,17 +234,17 @@
 }
 
 .sectionAccentGreen {
-    --section-accent: #6b9d64;
+    --section-accent: #4A6B58;
     --toggle-on: #6b9d64;
 }
 
 .sectionAccentBlue {
-    --section-accent: #7b8fd4;
+    --section-accent: #1E3D34;
     --toggle-on: #7b8fd4;
 }
 
 .sectionAccentRose {
-    --section-accent: #c97a88;
+    --section-accent: #9E4A33;
 }
 
 .toggle input:checked + .toggleSlider {
