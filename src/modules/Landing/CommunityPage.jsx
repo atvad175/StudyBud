@@ -16,31 +16,31 @@ const CommunityPage = () => {
 
     const PANELS = [
         {
-            icon: <Users size={28} color="#dda85d" />,
+            icon: <Users size={28} color="#D9B675" />,
             title: 'Virtual Study Rooms',
             body: 'Join a room, start a focus session, and feel the quiet energy of others working alongside you. No pressure to chat — just shared momentum.',
             status: 'live',
         },
         {
-            icon: <MessagesSquare size={28} color="#dda85d" />,
+            icon: <MessagesSquare size={28} color="#D9B675" />,
             title: 'Study Tips & Method Sharing',
             body: 'A space to swap proven techniques, flashcard strategies, and weekly plan breakdowns — peer wisdom at scale.',
             status: 'soon',
         },
         {
-            icon: <Globe size={28} color="#dda85d" />,
+            icon: <Globe size={28} color="#D9B675" />,
             title: 'Discord Community',
             body: 'A dedicated Discord server for announcements, accountability check-ins, study sprints, and friendly help.',
             status: 'soon',
         },
         {
-            icon: <Sparkles size={28} color="#dda85d" />,
+            icon: <Sparkles size={28} color="#D9B675" />,
             title: 'AI Group Sessions',
             body: 'Study alongside others with Bud acting as a shared tutor — group inquiry-based sessions, collaborative mock exams.',
             status: 'soon',
         },
         {
-            icon: <Clock size={28} color="#dda85d" />,
+            icon: <Clock size={28} color="#D9B675" />,
             title: 'StudyBud Calendar & Day Planner',
             body: 'A comprehensive calendar and day planner to help you map out your long-term goals and daily actions in one beautiful interface.',
             status: 'soon',
@@ -63,18 +63,18 @@ const CommunityPage = () => {
                 }}>
                     <span style={{ position: 'relative', display: 'inline-flex' }}>
                         <span style={{
-                            width: 8, height: 8, borderRadius: '50%', background: '#FFB347', display: 'block',
+                            width: 8, height: 8, borderRadius: '50%', background: '#D9B675', display: 'block',
                         }} />
                         <span style={{
                             position: 'absolute', top: 0, left: 0,
-                            width: 8, height: 8, borderRadius: '50%', background: '#FFB347',
+                            width: 8, height: 8, borderRadius: '50%', background: '#D9B675',
                             animation: 'communityPing 1.5s infinite',
                         }} />
                     </span>
-                    <span style={{ fontSize: '0.82rem', fontWeight: 700, color: '#FFB347', letterSpacing: '0.08em', textTransform: 'uppercase' }}>
+                    <span style={{ fontSize: '0.82rem', fontWeight: 700, color: '#D9B675', letterSpacing: '0.08em', textTransform: 'uppercase' }}>
                         Under Construction
                     </span>
-                    <Clock size={13} color="#FFB347" />
+                    <Clock size={13} color="#D9B675" />
                 </div>
 
                 {/* Globe icon */}
@@ -86,7 +86,7 @@ const CommunityPage = () => {
                     margin: '0 auto 1.5rem',
                     animationDelay: '0.15s',
                 }}>
-                    <Globe size={38} color="#dda85d" />
+                    <Globe size={38} color="#D9B675" />
                 </div>
 
                 <p className="landing-inner__eyebrow fade-in-up" style={{ animationDelay: '0.2s' }}>Community</p>
@@ -97,7 +97,7 @@ const CommunityPage = () => {
                     animationDelay: '0.3s',
                 }}>
                     Coming shortly
-                    <span style={{ color: '#dda85d' }}>
+                    <span style={{ color: '#D9B675' }}>
                         {'...'.slice(0, dots)}
                     </span>
                 </h1>
@@ -126,7 +126,7 @@ const CommunityPage = () => {
                         animationDelay: '0.5s',
                     }}
                 >
-                    <Bell size={18} color="#dda85d" style={{ flexShrink: 0 }} />
+                    <Bell size={18} color="#D9B675" style={{ flexShrink: 0 }} />
                     <p style={{ color: 'rgba(255,255,255,0.8)', lineHeight: 1.55, margin: 0, fontSize: '0.92rem' }}>
                         Launch notifications aren't open yet. We won't collect your email until we can actually send updates.
                     </p>
@@ -175,7 +175,7 @@ const CommunityPage = () => {
                                     }}>
                                         <span style={{
                                             fontSize: '0.72rem', fontWeight: 700,
-                                            color: '#FFB347',
+                                            color: '#D9B675',
                                             background: 'rgba(255,179,71,0.12)',
                                             border: '1px solid rgba(255,179,71,0.3)',
                                             padding: '4px 14px', borderRadius: 100,

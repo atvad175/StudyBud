@@ -13,7 +13,7 @@ const FEATURES = [
         badgeColor: '#27C93F',
         icon: <Brain size={32} />,
         iconBg: 'rgba(201,136,58,0.15)',
-        iconColor: '#dda85d',
+        iconColor: '#D9B675',
         title: 'Bud — Your AI Life & Discipline Coach',
         tagline: 'Not Google. Not ChatGPT. Your personal mentor.',
         description: 'Bud doesn\'t give you the answer. Bud asks you the right questions — so you actually grow. Ask for a habit breakdown, get a skill explained, or just vent when things get hard. Bud adapts to your mood: candid, ruthless, or warm.',
@@ -28,7 +28,7 @@ const FEATURES = [
                         display: 'flex', alignItems: 'center', justifyContent: 'center',
                         flexShrink: 0,
                     }}>
-                        <Sparkles size={14} color="#dda85d" />
+                        <Sparkles size={14} color="#D9B675" />
                     </div>
                     <div style={{
                         background: 'rgba(201,136,58,0.12)', border: '1px solid rgba(201,136,58,0.25)',
@@ -51,7 +51,7 @@ const FEATURES = [
                     {[1,2,3].map(i => (
                         <div key={i} style={{
                             width: 6, height: 6, borderRadius: '50%',
-                            background: '#dda85d', opacity: 0.7,
+                            background: '#D9B675', opacity: 0.7,
                             animation: `budDot ${0.6 + i*0.2}s infinite alternate ease-in-out`,
                         }} />
                     ))}
@@ -142,7 +142,7 @@ const FEATURES = [
         badgeColor: '#27C93F',
         icon: <Heart size={32} />,
         iconBg: 'rgba(91,141,238,0.12)',
-        iconColor: '#5B8DEE',
+        iconColor: '#A7C0B0',
         title: 'Mind & Mood — The Mental Layer',
         tagline: 'Studying is emotional. Let\'s treat it that way.',
         description: 'Track your mood over time, offload anxious thoughts, do a guided breathing session, write reflections, and grow through positive psychology exercises. No therapy-speak — just a quiet corner when you need it.',
@@ -153,8 +153,8 @@ const FEATURES = [
                     <defs>
                         <linearGradient id="moodGrad" x1="0" y1="0" x2="1" y2="0">
                             <stop offset="0%" stopColor="#FF5F56" />
-                            <stop offset="50%" stopColor="#FFB347" />
-                            <stop offset="100%" stopColor="#5B8DEE" />
+                            <stop offset="50%" stopColor="#D9B675" />
+                            <stop offset="100%" stopColor="#A7C0B0" />
                         </linearGradient>
                     </defs>
                     <path d="M0,60 Q20,50 40,45 T80,30 T120,40 T160,20 T220,25"
@@ -178,7 +178,7 @@ const FEATURES = [
         badgeColor: '#27C93F',
         icon: <Clock size={32} />,
         iconBg: 'rgba(76,175,80,0.12)',
-        iconColor: '#4CAF50',
+        iconColor: '#6F927E',
         title: 'Time & Energy Matching',
         tagline: 'Work with your biology, not against it.',
         description: 'Not all hours are equal. StudyBud helps you discover your peak energy windows, then schedules hard cognitive work for those slots. Miss a deadline? The system adapts — no shame, just an adjusted plan.',
@@ -196,7 +196,7 @@ const FEATURES = [
                     <div key={i} style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4 }}>
                         <div style={{
                             width: '100%', height: bar.h, borderRadius: '6px 6px 2px 2px',
-                            background: bar.active ? 'linear-gradient(180deg,#4CAF50,#2E7D32)' : 'rgba(255,255,255,0.1)',
+                            background: bar.active ? 'linear-gradient(180deg,#6F927E,#2E7D32)' : 'rgba(255,255,255,0.1)',
                             border: bar.active ? '1px solid rgba(76,175,80,0.5)' : '1px solid rgba(255,255,255,0.08)',
                             transition: 'all 0.3s',
                             boxShadow: bar.active ? '0 4px 12px rgba(76,175,80,0.3)' : 'none',
@@ -213,7 +213,7 @@ const FEATURES = [
         badgeColor: '#27C93F',
         icon: <BookOpen size={32} />,
         iconBg: 'rgba(155,89,182,0.12)',
-        iconColor: '#9B59B6',
+        iconColor: '#8FA99A',
         title: 'Skill Mastery — Flashcards & Active Recall',
         tagline: 'Master what matters. Stop passive re-reading.',
         description: 'Create flashcard decks, run AI-generated quizzes on any skill, break large goals into steps, and track macro progress. Real learning science, built in.',
@@ -245,10 +245,10 @@ const FEATURES = [
     {
         id: 'community',
         badge: 'Coming Soon',
-        badgeColor: '#FFB347',
+        badgeColor: '#D9B675',
         icon: <Users size={32} />,
         iconBg: 'rgba(76,175,80,0.12)',
-        iconColor: '#4CAF50',
+        iconColor: '#6F927E',
         title: 'Community — The Campus',
         tagline: 'Same energy as an elite workspace. No chat noise.',
         description: 'Virtual rooms where you can sit alongside others who are building their future. See their timer running, feel the collective momentum. No pressure to talk — just the quiet company of driven peers.',
@@ -302,7 +302,7 @@ const FeaturesPage = () => {
             }}>
                 <p className="fade-in-up" style={{
                     fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '0.18em',
-                    color: '#dda85d', fontWeight: 700, marginBottom: '1.25rem',
+                    color: '#D9B675', fontWeight: 700, marginBottom: '1.25rem',
                     animationDelay: '0.1s',
                 }}>
                     Features
@@ -318,7 +318,7 @@ const FeaturesPage = () => {
                     Everything you need
                     <br />
                     <span style={{
-                        background: 'linear-gradient(135deg, #fff 0%, #dda85d 100%)',
+                        background: 'linear-gradient(135deg, #fff 0%, #D9B675 100%)',
                         WebkitBackgroundClip: 'text',
                         WebkitTextFillColor: 'transparent',
                         backgroundClip: 'text',
@@ -358,7 +358,7 @@ const FeaturesPage = () => {
                         { n: '∞', label: 'Streaks possible' },
                     ].map(({ n, label }) => (
                         <div key={label} style={{ textAlign: 'center' }}>
-                            <div style={{ fontSize: '2rem', fontWeight: 800, color: '#dda85d', fontFamily: 'Outfit,sans-serif' }}>{n}</div>
+                            <div style={{ fontSize: '2rem', fontWeight: 800, color: '#D9B675', fontFamily: 'Outfit,sans-serif' }}>{n}</div>
                             <div style={{ fontSize: '0.78rem', color: 'rgba(255,255,255,0.55)', textTransform: 'uppercase', letterSpacing: '0.08em' }}>{label}</div>
                         </div>
                     ))}

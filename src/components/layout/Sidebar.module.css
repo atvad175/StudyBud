@@ -76,11 +76,11 @@
 }
 
 .active {
-    background-color: var(--color-surface-muted);
+    background-color: var(--color-primary-soft);
     color: var(--color-soft-black);
 }
 
-/* Gold pill indicator for active state */
+/* A pine rule marks where you are; brass is kept for the action itself. */
 .active::before {
     content: '';
     position: absolute;
@@ -89,7 +89,7 @@
     transform: translateY(-50%);
     width: 2px;
     height: 18px;
-    background-color: var(--color-gold);
+    background-color: var(--color-primary);
     border-radius: 0 2px 2px 0;
 }
 
@@ -99,7 +99,7 @@
 
 .active .icon {
     opacity: 1;
-    color: var(--color-gold);
+    color: var(--color-primary);
 }
 
 .text {
@@ -194,14 +194,13 @@
 
 .subNavItem:hover {
     color: var(--color-text-primary);
-    background-color: rgba(247, 243, 232, 0.5);
-    /* lighter beige */
+    background-color: var(--color-surface-muted);
 }
 
 .subNavItem.active {
     color: var(--color-soft-black);
     font-weight: 500;
-    background-color: var(--color-beige);
+    background-color: var(--color-primary-soft);
 }
 
 .subNavItem.active::before {
@@ -214,7 +213,7 @@
     width: 4px;
     height: 4px;
     border-radius: 50%;
-    background-color: var(--color-gold);
+    background-color: var(--color-primary);
 }
 
 .subIcon {
@@ -223,7 +222,7 @@
 
 .subNavItem.active .subIcon {
     opacity: 1;
-    color: var(--color-gold);
+    color: var(--color-primary);
 }
 
 /* Phones: the rail becomes an off-canvas drawer behind a top bar. */
@@ -238,7 +237,7 @@
         background-color: var(--color-cream);
         transform: translateX(-100%);
         transition: transform 0.22s var(--ease);
-        box-shadow: 0 20px 60px -30px rgba(27, 25, 23, 0.4);
+        box-shadow: 0 20px 60px -30px rgba(23, 28, 25, 0.4);
     }
 
     .open {

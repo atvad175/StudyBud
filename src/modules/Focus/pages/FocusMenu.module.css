@@ -106,7 +106,7 @@
     appearance: none;
     width: 20px;
     height: 20px;
-    background: var(--color-gold);
+    background: var(--color-primary);
     border-radius: 50%;
     cursor: pointer;
     transition: transform 0.2s;
@@ -149,7 +149,7 @@
 }
 
 .categorySelect:focus {
-    border-color: var(--color-gold);
+    border-color: var(--color-primary);
     outline: none;
 }
 
@@ -167,7 +167,7 @@
     width: 80px;
     height: 80px;
     border-radius: 50%;
-    background-color: var(--color-gold);
+    background-color: var(--color-primary);
     color: white;
     display: flex;
     flex-direction: column;
@@ -176,7 +176,7 @@
     gap: 4px;
     /* For icon + text spacing if needed, though text usually separate or hidden on round btn */
     transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
-    box-shadow: 0 10px 25px rgba(221, 168, 93, 0.4);
+    box-shadow: 0 10px 25px rgba(30, 61, 52, 0.28);
 }
 
 .startBtn span {
@@ -191,7 +191,7 @@
 
 .startBtn:hover {
     transform: scale(1.1);
-    background-color: var(--color-gold-hover);
+    background-color: var(--color-primary-hover);
 }
 
 .timerEyebrow {
@@ -238,12 +238,12 @@
 }
 
 .presetButton:hover:not(:disabled) {
-    border-color: var(--color-gold);
+    border-color: var(--color-primary);
 }
 
 .activePreset {
-    border-color: var(--color-gold);
-    background: rgba(221, 168, 93, 0.14);
+    border-color: var(--color-primary);
+    background: rgba(30, 61, 52, 0.14);
     color: #80551f;
 }
 
@@ -273,7 +273,7 @@
     box-sizing: border-box;
     padding: 1rem 1.15rem;
     margin: 0 auto 1rem;
-    border: 1px solid rgba(221, 168, 93, 0.32);
+    border: 1px solid rgba(30, 61, 52, 0.32);
     border-radius: 18px;
     background: rgba(255, 255, 255, 0.94);
     color: var(--color-soft-black);

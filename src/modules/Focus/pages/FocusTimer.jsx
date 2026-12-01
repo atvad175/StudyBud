@@ -22,7 +22,7 @@ const GizmoRing = ({ active }) => (
             position: 'absolute',
             width: '120%',
             height: '120%',
-            border: '1px dashed rgba(221, 168, 93, 0.3)',
+            border: '1px dashed rgba(30, 61, 52, 0.3)',
             borderRadius: '50%',
             animation: active ? 'spin 10s linear infinite' : 'none',
             pointerEvents: 'none',

@@ -203,7 +203,7 @@ const TimeDashboard = () => {
                     ) : (
                         <p className={styles.taskQueueEmpty}>No planned tasks in your queue. Add one to get a prioritized next step here.</p>
                     )}
-                    <NavLink to="tasks" style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem', marginTop: '1.2rem', padding: '0.65rem 0.9rem', borderRadius: '8px', background: '#EFE3CE', color: '#3B2A16', textDecoration: 'none', fontWeight: 600, fontSize: '0.85rem' }}>
+                    <NavLink to="tasks" style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem', marginTop: '1.2rem', padding: '0.65rem 0.9rem', borderRadius: '8px', background: '#EADCC0', color: '#3B2A16', textDecoration: 'none', fontWeight: 600, fontSize: '0.85rem' }}>
                         {topTasks.length ? 'Review task plan' : 'Create a task'} <TrendingUp size={15} />
                     </NavLink>
                     <p style={{ margin: '0.9rem 0 0', fontSize: '0.72rem', color: 'rgba(255,255,255,0.55)' }}>
@@ -223,14 +223,14 @@ const TimeDashboard = () => {
                 </NavLink>
 
                 <NavLink to="energy" className={`${styles.card} ${styles.floatingCard} ${styles.holographic}`} style={{ animationDelay: '0.2s' }}>
-                    <div className={styles.iconBox} style={{ background: 'linear-gradient(135deg, #e3f2fd 0%, #fff 100%)', color: '#2980b9' }}><Zap size={32} /></div>
+                    <div className={styles.iconBox} style={{ background: 'linear-gradient(135deg, #EDF1EE 0%, #fff 100%)', color: '#2980b9' }}><Zap size={32} /></div>
                     <span className={styles.statusTag}>Step 2</span>
                     <h2>Energy Match</h2>
                     <p>Match tasks to your energy levels throughout the day.</p>
                 </NavLink>
 
                 <NavLink to="reflection" className={`${styles.card} ${styles.floatingCard} ${styles.holographic}`} style={{ animationDelay: '0.4s' }}>
-                    <div className={styles.iconBox} style={{ background: 'linear-gradient(135deg, #f3e5f5 0%, #fff 100%)', color: '#8e44ad' }}><BarChart2 size={32} /></div>
+                    <div className={styles.iconBox} style={{ background: 'linear-gradient(135deg, #EEF2EC 0%, #fff 100%)', color: '#8e44ad' }}><BarChart2 size={32} /></div>
                     <span className={styles.statusTag}>Step 3</span>
                     <h2>Reflection</h2>
                     <p>See how you actually used your time compared to your plan.</p>

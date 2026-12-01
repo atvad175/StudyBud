@@ -83,9 +83,9 @@ const GrowthEngine = () => {
             </header>
 
             {loadError && (
-                <div role="alert" style={{ margin: '0 0 1.25rem', padding: '0.9rem 1rem', border: '1px solid #e2b9a1', borderRadius: '12px', background: '#fff4ec', color: '#754a35' }}>
+                <div role="alert" style={{ margin: '0 0 1.25rem', padding: '0.9rem 1rem', border: '1px solid #E0C7BE', borderRadius: '12px', background: '#F7EFEA', color: '#7A3A27' }}>
                     {loadError}
-                    <button type="button" onClick={() => window.location.reload()} style={{ display: 'block', marginTop: '0.55rem', border: '1px solid #c99a7f', borderRadius: '7px', padding: '0.45rem 0.7rem', background: '#fff', color: '#754a35', cursor: 'pointer' }}>Retry</button>
+                    <button type="button" onClick={() => window.location.reload()} style={{ display: 'block', marginTop: '0.55rem', border: '1px solid #C9A595', borderRadius: '7px', padding: '0.45rem 0.7rem', background: '#fff', color: '#7A3A27', cursor: 'pointer' }}>Retry</button>
                 </div>
             )}
 
@@ -96,7 +96,7 @@ const GrowthEngine = () => {
                         onClick={() => setActiveTab('wins')}
                         style={activeTab === 'wins' ? activeNavBtn : navBtn}
                     >
-                        <div style={iconBox(activeTab === 'wins' ? '#f1c40f' : '#ccc')}>
+                        <div style={iconBox(activeTab === 'wins' ? '#9A6520' : '#ccc')}>
                             <Star size={18} color="white" fill="white" />
                         </div>
                         <div>
@@ -154,7 +154,7 @@ const GrowthEngine = () => {
                             <div style={feed}>
                                 <h3 style={{ fontSize: '1.2rem', marginBottom: '1.5rem', color: '#444' }}>Previous Wins</h3>
                                 {filterEntries('win').map((entry, i) => (
-                                    <div key={i} style={entryCard('#f1c40f')}>
+                                    <div key={i} style={entryCard('#9A6520')}>
                                         <p>{entry.content}</p>
                                         <span style={dateStamp}>{new Date(entry.date).toLocaleDateString()}</span>
                                     </div>

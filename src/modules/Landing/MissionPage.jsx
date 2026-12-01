@@ -26,7 +26,7 @@ const MISSION_SECTIONS = [
         id: 'solution',
         eyebrow: 'Our Solution',
         icon: <Lightbulb size={28} />,
-        iconColor: '#dda85d',
+        iconColor: '#D9B675',
         iconBg: 'rgba(201,136,58,0.12)',
         title: 'One calm, intelligent workspace to forge an extraordinary life.',
         body: [
@@ -35,13 +35,13 @@ const MISSION_SECTIONS = [
             'And when the pursuit gets heavy — because transformation is hard — the mind module is right there. Mood tracking, breathing exercises, reflection prompts, and cognitive offloading.',
         ],
         highlight: 'One app. Five modules. Infinite clarity.',
-        highlightColor: '#dda85d',
+        highlightColor: '#D9B675',
     },
     {
         id: 'better',
         eyebrow: 'Why We\'re Different',
         icon: <Trophy size={28} />,
-        iconColor: '#5B8DEE',
+        iconColor: '#A7C0B0',
         iconBg: 'rgba(91,141,238,0.12)',
         title: 'We compete on depth, not dopamine.',
         body: null,
@@ -53,13 +53,13 @@ const MISSION_SECTIONS = [
             { vs: 'Generic AI life coaches', us: 'Bud knows your schedule, your habits, your goals, and your emotional state.' },
         ],
         highlight: null,
-        highlightColor: '#5B8DEE',
+        highlightColor: '#A7C0B0',
     },
     {
         id: 'why',
         eyebrow: 'Why Use StudyBud',
         icon: <Heart size={28} />,
-        iconColor: '#4CAF50',
+        iconColor: '#6F927E',
         iconBg: 'rgba(76,175,80,0.12)',
         title: 'Built for the ambitious. Privacy first. Free first.',
         body: [
@@ -74,13 +74,13 @@ const MISSION_SECTIONS = [
             'Continuously improved based on real student feedback',
         ],
         highlight: null,
-        highlightColor: '#4CAF50',
+        highlightColor: '#6F927E',
     },
     {
         id: 'vision',
         eyebrow: 'Our Future Vision',
         icon: <Rocket size={28} />,
-        iconColor: '#9B59B6',
+        iconColor: '#8FA99A',
         iconBg: 'rgba(155,89,182,0.12)',
         title: 'The OS for lifelong learning.',
         body: [
@@ -92,7 +92,7 @@ const MISSION_SECTIONS = [
             { label: 'Future', items: ['Mobile app (iOS + Android)', 'AI tutor specializations', 'Teacher & institution dashboards', 'Study group AI facilitation'] },
         ],
         highlight: null,
-        highlightColor: '#9B59B6',
+        highlightColor: '#8FA99A',
     },
 ];
 
@@ -120,7 +120,7 @@ const MissionPage = () => {
             <section style={{ padding: 'clamp(8rem,14vh,11rem) 1.5rem 4rem', textAlign: 'center', maxWidth: 860, margin: '0 auto' }}>
                 <p className="fade-in-up" style={{
                     fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '0.18em',
-                    color: '#dda85d', fontWeight: 700, marginBottom: '1.25rem', animationDelay: '0.1s',
+                    color: '#D9B675', fontWeight: 700, marginBottom: '1.25rem', animationDelay: '0.1s',
                 }}>
                     Our Mission
                 </p>
@@ -132,7 +132,7 @@ const MissionPage = () => {
                     Make learning feel
                     <br />
                     <span style={{
-                        background: 'linear-gradient(135deg, #fff 0%, #dda85d 100%)',
+                        background: 'linear-gradient(135deg, #fff 0%, #D9B675 100%)',
                         WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text',
                         fontStyle: 'italic',
                     }}>
@@ -231,7 +231,7 @@ const MissionPage = () => {
                                             display: 'flex', alignItems: 'center', justifyContent: 'center',
                                             flexShrink: 0,
                                         }}>
-                                            <Star size={12} color="#5B8DEE" fill="#5B8DEE" />
+                                            <Star size={12} color="#A7C0B0" fill="#A7C0B0" />
                                         </div>
                                         <div style={{ color: 'rgba(255,255,255,0.88)', fontSize: '0.88rem', lineHeight: 1.4 }}>
                                             {card.us}
@@ -265,7 +265,7 @@ const MissionPage = () => {
                                     }}>
                                         <div style={{
                                             fontSize: '0.72rem', fontWeight: 700, textTransform: 'uppercase',
-                                            letterSpacing: '0.12em', color: i === 0 ? '#dda85d' : 'rgba(255,255,255,0.45)',
+                                            letterSpacing: '0.12em', color: i === 0 ? '#D9B675' : 'rgba(255,255,255,0.45)',
                                             marginBottom: '0.75rem',
                                         }}>
                                             {phase.label}
@@ -278,7 +278,7 @@ const MissionPage = () => {
                                                 }}>
                                                     <span style={{
                                                         width: 5, height: 5, borderRadius: '50%', flexShrink: 0,
-                                                        background: i === 0 ? '#dda85d' : 'rgba(255,255,255,0.2)',
+                                                        background: i === 0 ? '#D9B675' : 'rgba(255,255,255,0.2)',
                                                     }} />
                                                     {item}
                                                 </li>
@@ -311,7 +311,7 @@ const MissionPage = () => {
                                 background: 'rgba(201,136,58,0.12)', border: '1px solid rgba(201,136,58,0.2)',
                                 display: 'flex', alignItems: 'center', justifyContent: 'center',
                             }}>
-                                <Icon size={20} color="#dda85d" />
+                                <Icon size={20} color="#D9B675" />
                             </div>
                         ))}
                     </div>

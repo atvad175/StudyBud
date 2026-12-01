@@ -57,7 +57,7 @@ const MainDashboard = () => {
             name: 'Habits',
             path: '/habits',
             icon: Layers,
-            color: '#DDA85D',
+            color: '#D9B675',
             desc: 'Small steps you repeat until they feel easy.',
         },
         {

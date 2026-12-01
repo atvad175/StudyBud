@@ -1,26 +1,52 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&display=swap');
 
 :root {
-  /* Paper + ink: warm, low-saturation neutrals. One accent, used sparingly. */
-  --color-cream: #FCFBF6;
-  --color-beige: #F3F0E6;
+  /* ------------------------------------------------------------------
+     Four colours, one job each. Nothing else is allowed to be a colour.
+
+     Chalk    #F4F6F3  the page. A cool, low-chroma off-white: saturated
+                       fields over large areas increase visual fatigue, so
+                       the ground keeps only a trace of green.
+     Graphite #171C19  text. A near-black with a green-slate undertone.
+     Pine     #1E3D34  structure and action. Cool hues measurably raise
+                       arousal and improve sustained attention and
+                       working-memory accuracy, and tint the neutrals.
+     Brass    #9A6520  the only warm voice, kept under ~10% of the
+                       surface: it marks the one thing to do next.
+     ------------------------------------------------------------------ */
+  --chalk: #F4F6F3;
+  --graphite: #171C19;
+  --pine: #1E3D34;
+  --brass: #9A6520;
+
+  /* Historical token names, now aliases so every module follows the four. */
+  --color-cream: var(--chalk);
+  --color-beige: #E8ECE6;
   --color-surface: #FFFFFF;
-  --color-surface-muted: #F7F5EE;
-  --color-warm-gray: #635F56;
-  --color-soft-black: #1B1917;
-  --color-gold: #B0772F;
-  --color-gold-light: #EFE3CE;
-  --color-gold-hover: #96621F;
-  --color-border: #E5E0D4;
-  --color-border-strong: #D3CCBB;
+  --color-surface-muted: #EDF0EB;
+  --color-warm-gray: #5C6660;
+  --color-soft-black: var(--graphite);
+  --color-gold: var(--brass);
+  --color-gold-light: #EADCC0;
+  --color-gold-hover: #7E5115;
+  --color-border: #DDE3DC;
+  --color-border-strong: #C6CFC6;
 
-  /* Semantic accents — muted, never neon. */
-  --color-sage: #5E7358;
-  --color-rust: #A2523A;
-  --color-success: #4F7355;
-  --color-danger: #A2523A;
+  /* Roles */
+  --color-primary: var(--pine);
+  --color-primary-hover: #16302A;
+  --color-primary-soft: #DCE6DF;
+  --color-on-primary: #F7FAF7;
+  --color-accent: var(--brass);
+  --color-accent-light: #D9B675;
 
-  --color-accent-soft: rgba(176, 119, 47, 0.10);
+  /* Semantic accents — muted, drawn from the same earth range. */
+  --color-sage: #4A6B58;
+  --color-rust: #9E4A33;
+  --color-success: #3F6B4E;
+  --color-danger: #9E4A33;
+
+  --color-accent-soft: rgba(154, 101, 32, 0.10);
   --color-text-primary: var(--color-soft-black);
   --color-text-secondary: var(--color-warm-gray);
 
@@ -36,9 +62,9 @@
   --spacing-xl: 2.75rem;
 
   /* Shadows & radius: hairline borders carry the structure, shadows stay quiet. */
-  --shadow-soft: 0 1px 2px rgba(27, 25, 23, 0.04), 0 10px 28px -22px rgba(27, 25, 23, 0.35);
-  --shadow-card: 0 1px 2px rgba(27, 25, 23, 0.04);
-  --shadow-medium: 0 2px 4px rgba(27, 25, 23, 0.05), 0 14px 32px -24px rgba(27, 25, 23, 0.4);
+  --shadow-soft: 0 1px 2px rgba(23, 28, 25, 0.04), 0 10px 28px -22px rgba(23, 28, 25, 0.35);
+  --shadow-card: 0 1px 2px rgba(23, 28, 25, 0.04);
+  --shadow-medium: 0 2px 4px rgba(23, 28, 25, 0.05), 0 14px 32px -24px rgba(23, 28, 25, 0.4);
   --radius-card: 14px;
   --radius-squircle: 10px;
   --radius-pill: 999px;
@@ -109,8 +135,8 @@ a {
 }
 
 ::selection {
-  background: var(--color-gold-light);
-  color: var(--color-soft-black);
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
 }
 
 :focus-visible {
@@ -129,13 +155,13 @@ a {
 }
 
 ::-webkit-scrollbar-thumb {
-  background-color: #DCD5C4;
+  background-color: #D4DBD4;
   border-radius: 999px;
   border: 2px solid var(--color-cream);
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background-color: #C4BBA6;
+  background-color: #BCC7BE;
 }
 
 .page-container {

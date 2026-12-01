@@ -205,7 +205,7 @@ const StreakBoard = () => {
             {/* Stats Cards */}
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))', gap: '1.5rem' }}>
                 <div style={{ backgroundColor: 'white', borderRadius: '24px', padding: '2rem', boxShadow: 'var(--shadow-soft)', display: 'flex', alignItems: 'center', gap: '1.5rem' }}>
-                    <div style={{ width: '56px', height: '56px', borderRadius: '16px', backgroundColor: '#fff3e0', color: '#f57c00', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                    <div style={{ width: '56px', height: '56px', borderRadius: '16px', backgroundColor: '#F1F4EF', color: '#9A6520', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                         <Flame size={28} />
                     </div>
                     <div>
@@ -215,7 +215,7 @@ const StreakBoard = () => {
                 </div>
 
                 <div style={{ backgroundColor: 'white', borderRadius: '24px', padding: '2rem', boxShadow: 'var(--shadow-soft)', display: 'flex', alignItems: 'center', gap: '1.5rem' }}>
-                    <div style={{ width: '56px', height: '56px', borderRadius: '16px', backgroundColor: '#f3e5f5', color: '#8e24aa', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                    <div style={{ width: '56px', height: '56px', borderRadius: '16px', backgroundColor: '#EEF2EC', color: '#4A6B58', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                         <Trophy size={28} />
                     </div>
                     <div>
@@ -225,7 +225,7 @@ const StreakBoard = () => {
                 </div>
 
                 <div style={{ backgroundColor: 'white', borderRadius: '24px', padding: '2rem', boxShadow: 'var(--shadow-soft)', display: 'flex', alignItems: 'center', gap: '1.5rem' }}>
-                    <div style={{ width: '56px', height: '56px', borderRadius: '16px', backgroundColor: '#e3f2fd', color: '#1e88e5', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                    <div style={{ width: '56px', height: '56px', borderRadius: '16px', backgroundColor: '#EDF1EE', color: '#1e88e5', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                         <Percent size={28} />
                     </div>
                     <div>

@@ -38,7 +38,7 @@
 }
 
 .levelBadge {
-    background: var(--color-gold);
+    background: var(--color-primary);
     color: var(--bg-dark);
     padding: 2px 10px;
     border-radius: 4px;
@@ -67,7 +67,7 @@
 .lessonCard:hover {
     background: rgba(255, 255, 255, 0.08);
     transform: translateX(8px);
-    border-color: var(--color-gold);
+    border-color: var(--color-primary);
 }
 
 .lessonIcon {
@@ -212,7 +212,7 @@
 }
 
 .acceptBtn {
-    background: var(--color-gold);
+    background: var(--color-primary);
     color: var(--bg-dark);
     border: none;
     padding: 0.8rem 2rem;
@@ -283,7 +283,7 @@
 }
 
 .fissionBtn:hover {
-    background: var(--color-gold);
+    background: var(--color-primary);
     color: var(--bg-dark);
 }
 

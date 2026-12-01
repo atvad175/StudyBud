@@ -83,7 +83,7 @@ const LandingPage = () => {
                             <div
                                 style={{
                                     fontSize: '0.75rem',
-                                    color: '#dda85d',
+                                    color: '#D9B675',
                                     textTransform: 'uppercase',
                                     letterSpacing: '0.12em',
                                     marginBottom: '0.5rem',
@@ -114,7 +114,7 @@ const LandingPage = () => {
                                     style={{
                                         height: '100%',
                                         width: '78%',
-                                        background: 'linear-gradient(90deg, #C9883A, #FFB347)',
+                                        background: 'linear-gradient(90deg, #C08F45, #D9B675)',
                                     }}
                                 />
                             </div>
@@ -125,7 +125,7 @@ const LandingPage = () => {
                                 height: '72px',
                                 borderRadius: '50%',
                                 border: '4px solid rgba(201,136,58,0.3)',
-                                borderTopColor: '#C9883A',
+                                borderTopColor: '#C08F45',
                                 animation: 'spin 4s linear infinite',
                             }}
                             aria-hidden
@@ -168,7 +168,7 @@ const LandingPage = () => {
                 <div className="bento-grid">
                     <div className="bento-box bento-large stagger-item">
                         <div className="bento-content">
-                            <Brain color="#C9883A" size={40} style={{ marginBottom: '1.25rem' }} />
+                            <Brain color="#C08F45" size={40} style={{ marginBottom: '1.25rem' }} />
                             <h3 className="bento-title">AI Life & Skill Coach (Gemini)</h3>
                             <p className="bento-desc">
                                 Chat with an AI that coaches you on discipline, habits, and skill mastery. It asks
@@ -232,7 +232,7 @@ const LandingPage = () => {
 
                     <div className="bento-box bento-panoramic stagger-item">
                         <div className="bento-content" style={{ maxWidth: '520px' }}>
-                            <Activity color="#5B8DEE" size={32} style={{ marginBottom: '1rem' }} />
+                            <Activity color="#A7C0B0" size={32} style={{ marginBottom: '1rem' }} />
                             <h3 className="bento-title">Time and energy that fit you</h3>
                             <p className="bento-desc">
                                 Note when you focus best. Plan harder work for those hours. StudyBud helps you
@@ -257,12 +257,12 @@ const LandingPage = () => {
                                 <path
                                     d="M0,80 Q20,20 50,20 T100,50 T150,10 T200,80"
                                     fill="none"
-                                    stroke="#5B8DEE"
+                                    stroke="#A7C0B0"
                                     strokeWidth="4"
                                     strokeLinecap="round"
                                     className="svg-draw"
                                 />
-                                <circle cx="150" cy="10" r="6" fill="#5B8DEE" />
+                                <circle cx="150" cy="10" r="6" fill="#A7C0B0" />
                             </svg>
                         </div>
                     </div>

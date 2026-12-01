@@ -38,11 +38,11 @@
 }
 
 .toast.success .toastIcon {
-    color: #00b894;
+    color: #3F6B4E;
 }
 
 .toast.error .toastIcon {
-    color: #e74c3c;
+    color: #9E4A33;
 }
 
 .toast.info .toastIcon {

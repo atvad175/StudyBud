@@ -70,9 +70,9 @@ const SubjectsHub = () => {
                     </div>
 
                     {/* Common Traps */}
-                    <div className={styles.strategySection} style={{ borderLeftColor: '#e74c3c' }}>
+                    <div className={styles.strategySection} style={{ borderLeftColor: '#9E4A33' }}>
                         <h3>
-                            <AlertTriangle size={20} color="#e74c3c" />
+                            <AlertTriangle size={20} color="#9E4A33" />
                             Common Traps
                         </h3>
                         <ul>
@@ -83,9 +83,9 @@ const SubjectsHub = () => {
                     </div>
 
                     {/* Practice Tips */}
-                    <div className={styles.strategySection} style={{ borderLeftColor: '#2ecc71' }}>
+                    <div className={styles.strategySection} style={{ borderLeftColor: '#6F927E' }}>
                         <h3>
-                            <CheckCircle size={20} color="#2ecc71" />
+                            <CheckCircle size={20} color="#6F927E" />
                             Practice Tips
                         </h3>
                         <ul>
@@ -97,9 +97,9 @@ const SubjectsHub = () => {
 
                     {/* Before Exam */}
                     {strategies.before_exam && (
-                        <div className={styles.strategySection} style={{ borderLeftColor: '#f39c12' }}>
+                        <div className={styles.strategySection} style={{ borderLeftColor: '#9A6520' }}>
                             <h3>
-                                <HelpCircle size={20} color="#f39c12" />
+                                <HelpCircle size={20} color="#9A6520" />
                                 Before the Exam
                             </h3>
                             <p style={{ fontSize: '1rem', lineHeight: 1.6, color: 'var(--study-primary)' }}>
@@ -110,9 +110,9 @@ const SubjectsHub = () => {
 
                     {/* When Stuck */}
                     {strategies.when_stuck && (
-                        <div className={styles.strategySection} style={{ borderLeftColor: '#9b59b6' }}>
+                        <div className={styles.strategySection} style={{ borderLeftColor: '#8FA99A' }}>
                             <h3>
-                                <BookOpen size={20} color="#9b59b6" />
+                                <BookOpen size={20} color="#8FA99A" />
                                 When You're Stuck
                             </h3>
                             <p style={{ fontSize: '1rem', lineHeight: 1.6, color: 'var(--study-primary)' }}>

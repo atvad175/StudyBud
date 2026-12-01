@@ -123,13 +123,13 @@ const ReflectionLoop = () => {
                                     <div style={{ marginBottom: '1.5rem' }}>
                                         <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '6px', fontSize: '0.8rem', fontWeight: '600', color: '#888' }}>
                                             <span>Target: {est}m</span>
-                                            <span style={{ color: isOver ? '#d63031' : '#2ecc71' }}>Actual: {act}m ({Math.round(percentage)}% of plan)</span>
+                                            <span style={{ color: isOver ? '#9E4A33' : '#6F927E' }}>Actual: {act}m ({Math.round(percentage)}% of plan)</span>
                                         </div>
                                         <div style={{ height: '8px', background: '#f0f0f0', borderRadius: '100px', overflow: 'hidden', position: 'relative' }}>
                                             {/* Target Marker */}
                                             <div style={{ position: 'absolute', left: `${Math.min(100, (est / Math.max(act, est)) * 100)}%`, height: '100%', width: '2px', background: '#000', zIndex: 2 }}></div>
                                             {/* Actual Bar */}
-                                            <div style={{ width: `${(act / Math.max(act, est)) * 100}%`, height: '100%', background: isOver ? '#d63031' : '#2ecc71', transition: 'width 0.3s' }}></div>
+                                            <div style={{ width: `${(act / Math.max(act, est)) * 100}%`, height: '100%', background: isOver ? '#9E4A33' : '#6F927E', transition: 'width 0.3s' }}></div>
                                         </div>
                                     </div>
 

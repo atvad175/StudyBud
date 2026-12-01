@@ -61,7 +61,7 @@
     box-shadow:
         0 20px 40px rgba(0, 0, 0, 0.08),
         0 1px 3px rgba(0, 0, 0, 0.05);
-    border-color: rgba(221, 168, 93, 0.3);
+    border-color: rgba(30, 61, 52, 0.3);
 }
 
 .iconBox {
@@ -95,7 +95,7 @@
     position: absolute;
     top: 2.5rem;
     right: 2.5rem;
-    background: #F7F5EE;
+    background: #F1F4EF;
     padding: 6px 16px;
     border-radius: 100px;
     font-size: 0.85rem;
@@ -140,7 +140,7 @@
 
 .metricTrend {
     font-size: 0.9rem;
-    color: #5E7358;
+    color: #4A6B58;
     /* Green for up */
     display: flex;
     align-items: center;
@@ -159,7 +159,7 @@
 
 .barFill {
     height: 100%;
-    background: var(--color-gold);
+    background: var(--color-primary);
     border-radius: 100px;
     transition: width 1s cubic-bezier(0.16, 1, 0.3, 1);
 }
@@ -176,7 +176,7 @@
 }
 
 .lowEnergy {
-    color: #5E7358;
+    color: #4A6B58;
     background: #EFF2EC;
 }
 
@@ -235,7 +235,7 @@
     height: 100%;
     border-radius: 100px;
     transition: width 0.5s ease;
-    background: linear-gradient(90deg, #5E7358, #B0772F, #A2523A);
+    background: linear-gradient(90deg, #4A6B58, #9A6520, #9E4A33);
 }
 
 .warningStrike {
@@ -294,7 +294,7 @@
     background: linear-gradient(90deg,
             transparent,
             rgba(255, 255, 255, 0.4),
-            rgba(221, 168, 93, 0.1),
+            rgba(30, 61, 52, 0.1),
             rgba(255, 255, 255, 0.4),
             transparent);
     transform: skewX(-25deg);
@@ -331,9 +331,9 @@
     transform: translate(-50%, -50%);
     width: 16px;
     height: 16px;
-    background: var(--color-gold);
+    background: var(--color-accent-light);
     border-radius: 50%;
-    box-shadow: 0 0 10px rgba(221, 168, 93, 0.6);
+    box-shadow: 0 0 10px rgba(217, 182, 117, 0.45);
 }
 
 .orbitRing {
@@ -385,15 +385,15 @@
 
 @keyframes goldPulse {
     0% {
-        box-shadow: 0 0 0 0 rgba(221, 168, 93, 0.4);
+        box-shadow: 0 0 0 0 rgba(30, 61, 52, 0.4);
     }
 
     70% {
-        box-shadow: 0 0 0 10px rgba(221, 168, 93, 0);
+        box-shadow: 0 0 0 10px rgba(30, 61, 52, 0);
     }
 
     100% {
-        box-shadow: 0 0 0 0 rgba(221, 168, 93, 0);
+        box-shadow: 0 0 0 0 rgba(30, 61, 52, 0);
     }
 }
 

@@ -32,7 +32,7 @@
 }
 
 .ctaBtn {
-    background-color: var(--color-gold);
+    background-color: var(--color-primary);
     color: white;
     padding: 12px 24px;
     border-radius: 100px;
@@ -41,12 +41,12 @@
     gap: 10px;
     font-weight: 500;
     transition: all 0.2s;
-    box-shadow: 0 4px 15px rgba(221, 168, 93, 0.3);
+    box-shadow: 0 4px 15px rgba(30, 61, 52, 0.3);
 }
 
 .ctaBtn:hover {
     transform: translateY(-2px);
-    background-color: var(--color-gold-hover);
+    background-color: var(--color-primary-hover);
 }
 
 /* Stats */
@@ -128,7 +128,7 @@
 .navCard:hover {
     transform: translateY(-8px);
     box-shadow: var(--shadow-soft);
-    border-color: var(--color-gold);
+    border-color: var(--color-primary);
 }
 
 .iconCircle {
@@ -145,7 +145,7 @@
 }
 
 .navCard:hover .iconCircle {
-    background-color: var(--color-gold);
+    background-color: var(--color-primary);
     color: white;
     transform: scale(1.1);
 }
@@ -190,15 +190,15 @@
 
 .statusMessage,
 .emptyHistory {
-    background: rgba(221, 168, 93, 0.08);
-    border: 1px solid rgba(221, 168, 93, 0.2);
+    background: rgba(30, 61, 52, 0.08);
+    border: 1px solid rgba(30, 61, 52, 0.2);
     color: var(--color-text-secondary);
 }
 
 .errorMessage {
-    background: #fff4e5;
+    background: #F2F4F0;
     border: 1px solid #e8c28d;
-    color: #7a4200;
+    color: #7E5115;
 }
 
 .navCard:focus-visible,
@@ -283,8 +283,8 @@
     padding: 1.15rem 1.25rem;
     border: 1px solid #e8c28d;
     border-radius: 18px;
-    background: #fff4e5;
-    color: #7a4200;
+    background: #F2F4F0;
+    color: #7E5115;
 }
 
 .pendingSessionBanner strong {
@@ -309,9 +309,9 @@
 .pendingSessionActions button {
     min-height: 40px;
     padding: 0.6rem 0.9rem;
-    border: 1px solid #7a4200;
+    border: 1px solid #7E5115;
     border-radius: 999px;
-    background: #7a4200;
+    background: #7E5115;
     color: white;
     font-size: 0.82rem;
     font-weight: 650;
@@ -320,7 +320,7 @@
 
 .pendingSessionActions button + button {
     background: transparent;
-    color: #7a4200;
+    color: #7E5115;
 }
 
 .pendingSessionActions button:focus-visible {
@@ -350,7 +350,7 @@
 .analyticsHeader { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
 .analyticsHeader h3 { margin: 0.25rem 0 0.4rem; font-family: var(--font-serif); font-size: 1.65rem; color: var(--color-soft-black); }
 .analyticsHeader p { margin: 0; color: var(--color-text-secondary); font-size: 0.9rem; line-height: 1.5; }
-.analyticsEyebrow { display: inline-flex; align-items: center; gap: 0.4rem; color: #a06d2c; font-size: 0.7rem; letter-spacing: 0.1em; font-weight: 800; }
+.analyticsEyebrow { display: inline-flex; align-items: center; gap: 0.4rem; color: #9A6520; font-size: 0.7rem; letter-spacing: 0.1em; font-weight: 800; }
 .analyticsControls { display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; }
 .rangeToggle { display: inline-flex; gap: 3px; padding: 3px; border-radius: 999px; background: #f0ece5; }
 .rangeToggle button { border: 0; background: transparent; color: #6e675d; font-size: 0.78rem; font-weight: 700; border-radius: 999px; padding: 0.55rem 0.75rem; cursor: pointer; }
@@ -359,7 +359,7 @@
 .exportButton:disabled { opacity: 0.45; cursor: not-allowed; }
 .analyticsHeader button:focus-visible { outline: 3px solid var(--color-gold); outline-offset: 3px; }
 .analyticsTotals { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.75rem; margin: 1.25rem 0 1.4rem; }
-.analyticsTotals > div { min-width: 0; padding: 0.85rem 1rem; border-radius: 15px; background: #f5f1e9; display: flex; flex-direction: column; gap: 0.25rem; }
+.analyticsTotals > div { min-width: 0; padding: 0.85rem 1rem; border-radius: 15px; background: #F5F7F3; display: flex; flex-direction: column; gap: 0.25rem; }
 .analyticsTotals span { font-size: 0.74rem; color: var(--color-text-secondary); }
 .analyticsTotals strong { font-family: var(--font-serif); font-size: 1.8rem; line-height: 1.1; color: var(--color-soft-black); }
 .analyticsTotals small { font-family: var(--font-sans); color: var(--color-text-secondary); font-size: 0.78rem; }
@@ -371,7 +371,7 @@
 .trendDay { min-width: 24px; height: 116px; display: grid; grid-template-rows: 14px 1fr 16px; gap: 0.3rem; justify-items: center; }
 .trendDay strong { color: var(--color-text-secondary); font-size: 0.7rem; font-weight: 700; }
 .trendTrack { width: min(100%, 22px); height: 100%; display: flex; align-items: flex-end; overflow: hidden; border-radius: 7px; background: #efe9df; }
-.trendTrack span { width: 100%; display: block; border-radius: 7px; background: linear-gradient(180deg, #e5bd7b, #bd843f); }
+.trendTrack span { width: 100%; display: block; border-radius: 7px; background: linear-gradient(180deg, #D9B675, #bd843f); }
 .trendDay small { color: var(--color-text-secondary); font-size: 0.65rem; white-space: nowrap; }
 .trendScroller[aria-label*="30 days"] { grid-template-columns: repeat(30, minmax(20px, 1fr)); }
 .chartCaption { color: var(--color-text-secondary); font-size: 0.72rem; line-height: 1.5; margin: 0.4rem 0 0; }

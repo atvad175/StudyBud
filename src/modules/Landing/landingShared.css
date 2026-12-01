@@ -3,8 +3,8 @@
 /* Dark shell only inside .landing-root — rest of app keeps cream body from index.css */
 .landing-root {
     min-height: 100vh;
-    background-color: #050505;
-    color: #f5f1ea;
+    background-color: #0F1513;
+    color: #EDF0EA;
     font-family: var(--font-sans, 'Inter'), sans-serif;
     overflow-x: hidden;
     position: relative;
@@ -40,7 +40,7 @@
     left: -10%;
     width: 70vw;
     height: 70vw;
-    background: radial-gradient(circle, rgba(201, 136, 58, 0.14) 0%, rgba(5, 5, 5, 0) 70%);
+    background: radial-gradient(circle, rgba(217, 182, 117, 0.12) 0%, rgba(15, 21, 19, 0) 70%);
 }
 
 .orb-secondary {
@@ -48,7 +48,7 @@
     right: -10%;
     width: 60vw;
     height: 60vw;
-    background: radial-gradient(circle, rgba(76, 175, 80, 0.1) 0%, rgba(5, 5, 5, 0) 70%);
+    background: radial-gradient(circle, rgba(167, 192, 176, 0.10) 0%, rgba(15, 21, 19, 0) 70%);
     animation-delay: -12s;
 }
 
@@ -57,7 +57,7 @@
     left: 40%;
     width: 50vw;
     height: 50vw;
-    background: radial-gradient(circle, rgba(91, 141, 238, 0.1) 0%, rgba(5, 5, 5, 0) 70%);
+    background: radial-gradient(circle, rgba(30, 61, 52, 0.35) 0%, rgba(15, 21, 19, 0) 70%);
     animation-duration: 35s;
 }
 
@@ -262,7 +262,7 @@
 }
 
 .nav-link.is-active {
-    color: #dda85d;
+    color: #D9B675;
 }
 
 .landing-nav__actions {
@@ -273,7 +273,7 @@
 
 /* Buttons */
 .btn-primary {
-    background: #c9883a;
+    background: #C08F45;
     color: #fff;
     border: none;
     padding: 0.7rem 1.8rem;
@@ -288,7 +288,7 @@
 }
 
 .btn-primary:hover {
-    background: #dda85d;
+    background: #D9B675;
     transform: translateY(-2px);
     box-shadow: 0 10px 25px rgba(201, 136, 58, 0.4);
 }
@@ -382,7 +382,7 @@
 .pulse-dot {
     width: 8px;
     height: 8px;
-    background: #c9883a;
+    background: #C08F45;
     border-radius: 50%;
     display: inline-block;
     box-shadow: 0 0 0 0 rgba(201, 136, 58, 0.7);
@@ -429,7 +429,7 @@
 }
 
 .text-gradient {
-    background: linear-gradient(135deg, #fff 0%, #dda85d 100%);
+    background: linear-gradient(135deg, #fff 0%, #D9B675 100%);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     background-clip: text;
@@ -657,7 +657,7 @@
     font-size: 0.8rem;
     text-transform: uppercase;
     letter-spacing: 0.14em;
-    color: #dda85d;
+    color: #D9B675;
     margin-bottom: 1rem;
     font-weight: 600;
 }
@@ -733,7 +733,7 @@
     height: 56px;
     border-radius: 14px;
     background: rgba(201, 136, 58, 0.15);
-    color: #dda85d;
+    color: #D9B675;
     display: flex;
     align-items: center;
     justify-content: center;

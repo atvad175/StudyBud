@@ -29,7 +29,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    color: #C9883A;
+    color: #C08F45;
     flex-shrink: 0;
 }
 
@@ -74,13 +74,13 @@
 
 .resetBtn {
     background: #fff5ec;
-    border-color: #C9883A;
-    color: #C9883A;
+    border-color: #C08F45;
+    color: #C08F45;
 }
 .resetBtn:hover { background: #ffe8d5; }
 
 .badge {
-    background: #C9883A;
+    background: #C08F45;
     color: white;
     font-size: 0.72rem;
     font-weight: 600;
@@ -218,7 +218,7 @@
 
 .topicInput:focus {
     outline: none;
-    border-color: #C9883A;
+    border-color: #C08F45;
     box-shadow: 0 0 0 3px rgba(201, 136, 58, 0.12);
     background: white;
 }
@@ -271,7 +271,7 @@
     line-height: 1.55;
     margin: 0 0 0.9rem;
     background: #f9f9f9;
-    border-left: 3px solid #C9883A;
+    border-left: 3px solid #C08F45;
     padding: 0.65rem 0.85rem;
     border-radius: 0 8px 8px 0;
 }
@@ -295,7 +295,7 @@
 
 .textArea:focus {
     outline: none;
-    border-color: #C9883A;
+    border-color: #C08F45;
     box-shadow: 0 0 0 3px rgba(201, 136, 58, 0.12);
     background: white;
 }
@@ -333,7 +333,7 @@
     transition: all 0.2s;
     font-family: inherit;
 }
-.submitBtn:hover:not(:disabled) { background: linear-gradient(135deg, #C9883A, #e6a050); transform: translateY(-1px); }
+.submitBtn:hover:not(:disabled) { background: linear-gradient(135deg, #C08F45, #e6a050); transform: translateY(-1px); }
 .submitBtn:disabled { opacity: 0.55; cursor: not-allowed; }
 
 .spinner {
@@ -443,7 +443,7 @@
     transition: all 0.2s;
     font-family: inherit;
 }
-.newTopicBtn:hover { border-color: #C9883A; color: #C9883A; background: #fff8f1; }
+.newTopicBtn:hover { border-color: #C08F45; color: #C08F45; background: #fff8f1; }
 
 /* ─── Empty / Guide State ────────────────────────────── */
 .emptyState {
@@ -469,7 +469,7 @@
 }
 
 .emptyIcon {
-    color: #C9883A;
+    color: #C08F45;
     opacity: 0.7;
 }
 
@@ -616,5 +616,5 @@
 .draftStatus strong { display: block; margin-bottom: 0.2rem; font-size: 0.85rem; }
 .draftStatus p { margin: 0; color: #806d53; font-size: 0.75rem; line-height: 1.5; }
 .draftStatus button { flex-shrink: 0; border: 1px solid #d7c5a5; border-radius: 8px; padding: 0.55rem 0.75rem; background: #fff; color: #604d33; font: inherit; font-size: 0.75rem; font-weight: 700; cursor: pointer; }
-.draftStatus button:focus-visible { outline: 3px solid #c9883a; outline-offset: 3px; }
+.draftStatus button:focus-visible { outline: 3px solid #C08F45; outline-offset: 3px; }
 @media (max-width: 560px) { .draftStatus { align-items: flex-start; flex-direction: column; } }

@@ -1,12 +1,12 @@
 .root {
-    --onb-gold: #dda85d;
+    --onb-gold: #D9B675;
     --onb-gold-deep: #c9964d;
     --onb-ink: #1a1916;
     --onb-ink-soft: #6a655c;
     --onb-line: #ece5d6;
     min-height: 100vh;
     background:
-        radial-gradient(80rem 40rem at 15% -10%, rgba(221, 168, 93, 0.16), transparent 60%),
+        radial-gradient(80rem 40rem at 15% -10%, rgba(30, 61, 52, 0.16), transparent 60%),
         radial-gradient(60rem 36rem at 100% 110%, rgba(107, 157, 100, 0.1), transparent 60%),
         var(--color-cream);
     color: var(--onb-ink);
@@ -34,7 +34,7 @@
 .glowTop {
     top: -14rem;
     left: -10rem;
-    background: rgba(221, 168, 93, 0.22);
+    background: rgba(30, 61, 52, 0.22);
 }
 
 .glowBottom {
@@ -152,8 +152,8 @@
 }
 
 .stepDone .stepNumber {
-    background: rgba(221, 168, 93, 0.16);
-    border-color: rgba(221, 168, 93, 0.4);
+    background: rgba(30, 61, 52, 0.16);
+    border-color: rgba(30, 61, 52, 0.4);
     color: var(--onb-gold-deep);
 }
 
@@ -270,7 +270,7 @@
 .input:hover,
 .select:hover,
 .textarea:hover {
-    border-color: rgba(221, 168, 93, 0.45);
+    border-color: rgba(30, 61, 52, 0.45);
 }
 
 .input:focus,
@@ -279,7 +279,7 @@
     outline: none;
     background: #fff;
     border-color: var(--onb-gold);
-    box-shadow: 0 0 0 3px rgba(221, 168, 93, 0.18);
+    box-shadow: 0 0 0 3px rgba(30, 61, 52, 0.18);
 }
 
 .input::placeholder,
@@ -344,7 +344,7 @@
 }
 
 .roleCard:hover {
-    border-color: rgba(221, 168, 93, 0.5);
+    border-color: rgba(30, 61, 52, 0.5);
     transform: translateY(-1px);
 }
 
@@ -394,7 +394,7 @@
 }
 
 .optionCard:hover {
-    border-color: rgba(221, 168, 93, 0.5);
+    border-color: rgba(30, 61, 52, 0.5);
 }
 
 .optionTitle {
@@ -408,7 +408,7 @@
 }
 
 .selected {
-    background: rgba(221, 168, 93, 0.1);
+    background: rgba(30, 61, 52, 0.1);
     border-color: var(--onb-gold);
 }
 
@@ -442,12 +442,12 @@
 }
 
 .pill:hover {
-    border-color: rgba(221, 168, 93, 0.5);
+    border-color: rgba(30, 61, 52, 0.5);
     color: var(--onb-ink);
 }
 
 .pillSelected {
-    background: rgba(221, 168, 93, 0.14);
+    background: rgba(30, 61, 52, 0.14);
     border-color: var(--onb-gold);
     color: var(--onb-gold-deep);
     font-weight: 600;
@@ -477,7 +477,7 @@
 }
 
 .chip:hover {
-    border-color: rgba(221, 168, 93, 0.5);
+    border-color: rgba(30, 61, 52, 0.5);
     color: var(--onb-ink);
 }
 
@@ -487,13 +487,13 @@
     width: 1.55rem;
     height: 1.55rem;
     border-radius: 8px;
-    background: rgba(221, 168, 93, 0.12);
+    background: rgba(30, 61, 52, 0.12);
     color: var(--onb-gold-deep);
     flex-shrink: 0;
 }
 
 .chip.selected {
-    background: rgba(221, 168, 93, 0.1);
+    background: rgba(30, 61, 52, 0.1);
     border-color: var(--onb-gold);
     color: var(--onb-ink);
 }
@@ -501,8 +501,8 @@
 .noteError {
     margin: 0;
     padding: 0.7rem 0.9rem;
-    background: rgba(221, 168, 93, 0.1);
-    border: 1px solid rgba(221, 168, 93, 0.35);
+    background: rgba(30, 61, 52, 0.1);
+    border: 1px solid rgba(30, 61, 52, 0.35);
     border-radius: 12px;
     color: #8a5a16;
     font-size: 0.82rem;

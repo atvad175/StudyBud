@@ -49,8 +49,8 @@ const EfficiencyGraph = ({ data }) => {
                 {/* Gradient Defs */}
                 <defs>
                     <linearGradient id="gradientGold" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0%" stopColor="#DDA85D" stopOpacity="0.2" />
-                        <stop offset="100%" stopColor="#DDA85D" stopOpacity="0" />
+                        <stop offset="0%" stopColor="#D9B675" stopOpacity="0.2" />
+                        <stop offset="100%" stopColor="#D9B675" stopOpacity="0" />
                     </linearGradient>
                 </defs>
 
@@ -58,7 +58,7 @@ const EfficiencyGraph = ({ data }) => {
                 <path d={`${pathD} L ${width} ${height + 50} L 0 ${height + 50} Z`} fill="url(#gradientGold)" />
 
                 {/* Stroke Line */}
-                <path d={pathD} fill="none" stroke="#DDA85D" strokeWidth="3" strokeLinecap="round" />
+                <path d={pathD} fill="none" stroke="#D9B675" strokeWidth="3" strokeLinecap="round" />
 
                 {/* Labels */}
                 <g className={styles.graphLabels}>
@@ -212,7 +212,7 @@ const TrackAtom = () => {
                         <svg className={styles.progressRing} width="260" height="260">
                             <circle stroke="#F7F3E8" strokeWidth="8" fill="transparent" r="120" cx="130" cy="130" />
                             <circle
-                                stroke="#DDA85D"
+                                stroke="#D9B675"
                                 strokeWidth="8"
                                 strokeLinecap="round"
                                 fill="transparent"
@@ -368,8 +368,8 @@ const TrackAtom = () => {
                                                         style={{
                                                             padding: '3px 6px',
                                                             borderRadius: '8px',
-                                                            border: isSelected ? '2px solid #DDA85D' : '1px solid rgba(0,0,0,0.08)',
-                                                            background: isSelected ? 'rgba(221,168,93,0.15)' : 'transparent',
+                                                            border: isSelected ? '2px solid #D9B675' : '1px solid rgba(0,0,0,0.08)',
+                                                            background: isSelected ? 'rgba(30, 61, 52, 0.15)' : 'transparent',
                                                             cursor: 'pointer',
                                                             fontSize: '1rem',
                                                             transition: 'all 0.15s',

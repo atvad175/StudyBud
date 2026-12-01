@@ -14,7 +14,7 @@ const STAGES = [
 
 const DIFFICULTY = [
     { id: 'beginner', label: 'Beginner', color: '#27C93F', desc: '6th grader' },
-    { id: 'intermediate', label: 'Intermediate', color: '#FFB347', desc: 'High school student' },
+    { id: 'intermediate', label: 'Intermediate', color: '#D9B675', desc: 'High school student' },
     { id: 'advanced', label: 'Advanced', color: '#FF5F56', desc: 'University professor' },
 ];
 
@@ -248,7 +248,7 @@ const FeynmanSandbox = () => {
     const scoreColor = (s) => {
         if (!s) return '#888';
         if (s >= 8) return '#27C93F';
-        if (s >= 5) return '#FFB347';
+        if (s >= 5) return '#D9B675';
         return '#FF5F56';
     };
 

@@ -57,9 +57,9 @@ const CognitiveOffload = () => {
             </header>
 
             {loadError && (
-                <div role="alert" style={{ margin: '0 0 1.25rem', padding: '0.9rem 1rem', border: '1px solid #e2b9a1', borderRadius: '12px', background: '#fff4ec', color: '#754a35' }}>
+                <div role="alert" style={{ margin: '0 0 1.25rem', padding: '0.9rem 1rem', border: '1px solid #E0C7BE', borderRadius: '12px', background: '#F7EFEA', color: '#7A3A27' }}>
                     {loadError}
-                    <button type="button" onClick={() => window.location.reload()} style={{ display: 'block', marginTop: '0.55rem', border: '1px solid #c99a7f', borderRadius: '7px', padding: '0.45rem 0.7rem', background: '#fff', color: '#754a35', cursor: 'pointer' }}>Retry</button>
+                    <button type="button" onClick={() => window.location.reload()} style={{ display: 'block', marginTop: '0.55rem', border: '1px solid #C9A595', borderRadius: '7px', padding: '0.45rem 0.7rem', background: '#fff', color: '#7A3A27', cursor: 'pointer' }}>Retry</button>
                 </div>
             )}
 
@@ -67,7 +67,7 @@ const CognitiveOffload = () => {
                 {/* Input Zone */}
                 <div style={{ background: 'white', padding: '2.5rem', borderRadius: '32px', height: 'fit-content', boxShadow: '0 8px 24px rgba(0,0,0,0.03)' }}>
                     <h3 style={{ marginBottom: '1.5rem', display: 'flex', alignItems: 'center', gap: '12px', fontSize: '1.4rem', fontFamily: 'var(--font-serif)' }}>
-                        <Archive size={24} color="#6c5ce7" />
+                        <Archive size={24} color="#1E3D34" />
                         Clear Your Mind
                     </h3>
                     <form onSubmit={handleOffload}>

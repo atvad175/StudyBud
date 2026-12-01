@@ -106,7 +106,7 @@
     width: 12px;
     height: 12px;
     background-color: var(--color-cream);
-    border: 2px solid var(--color-gold);
+    border: 2px solid var(--color-primary);
     border-radius: 50%;
 }
 
@@ -164,7 +164,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    border: 2px dashed rgba(221, 168, 93, 0.3);
+    border: 2px dashed rgba(30, 61, 52, 0.3);
     position: relative;
     transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
     color: var(--color-text-secondary);
@@ -172,14 +172,14 @@
 
 .squircleBtn:hover {
     transform: translateY(-4px);
-    border-color: var(--color-gold);
+    border-color: var(--color-primary);
 }
 
 .squircleComplete {
-    background-color: var(--color-gold);
-    border: 2px solid var(--color-gold);
+    background-color: var(--color-primary);
+    border: 2px solid var(--color-primary);
     color: white;
-    box-shadow: 0 8px 20px rgba(221, 168, 93, 0.4);
+    box-shadow: 0 8px 20px rgba(30, 61, 52, 0.28);
 }
 
 .checkBadge {
@@ -334,7 +334,7 @@
 }
 
 .editingRow {
-    background-color: rgba(221, 168, 93, 0.05) !important;
+    background-color: rgba(30, 61, 52, 0.05) !important;
     border: 1px solid var(--color-gold) !important;
 }
 
@@ -350,11 +350,11 @@
 
 .inlineInput:focus, .inlineSelect:focus {
     outline: none;
-    border-color: var(--color-gold);
+    border-color: var(--color-primary);
 }
 
 .saveBtn {
-    background: var(--color-gold);
+    background: var(--color-primary);
     color: white;
     border: none;
     padding: 6px 16px;

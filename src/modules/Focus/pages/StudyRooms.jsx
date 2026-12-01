@@ -13,7 +13,7 @@ const ROOMS = [
         desc: 'For when you need stillness. No chat, no noise — only the quiet signal that others are reading and writing beside you, somewhere in the world.',
         meaning:
             'Psychologists call this “co-presence”: you focus better when you sense others are working too, even if you never speak. This room is for exams, essays, and proof-heavy subjects.',
-        color: '#C9883A',
+        color: '#C08F45',
     },
     {
         id: 'cafe',
@@ -35,7 +35,7 @@ const ROOMS = [
         desc: 'Symbolic group energy: you are not performing for anyone; you are riding the same wave as people tackling hard problems.',
         meaning:
             'Best before a test or deadline. The room stands for mutual effort — “we are all in the grind” — which can reduce loneliness and procrastination.',
-        color: '#4CAF50',
+        color: '#6F927E',
     },
     {
         id: 'latenight',
