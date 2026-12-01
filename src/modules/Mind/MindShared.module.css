@@ -1,12 +1,12 @@
 /* Mind Module: Epic Premium Styles */
 
 :root {
-    --glass-surface: rgba(255, 255, 255, 0.7);
-    --glass-border: rgba(255, 255, 255, 0.5);
-    --glass-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.07);
-    --primary-mind: #6c5ce7;
-    --accent-mind: #00cec9;
-    --text-dark: #2d3436;
+    --glass-surface: #FFFFFF;
+    --glass-border: var(--color-border, #E5E0D4);
+    --glass-shadow: 0 1px 2px rgba(27, 25, 23, 0.04);
+    --primary-mind: #B0772F;
+    --accent-mind: #5E7358;
+    --text-dark: #1B1917;
 }
 
 .container {
@@ -47,15 +47,12 @@
 }
 
 .header h1 {
-    font-size: 4rem;
+    font-size: clamp(2rem, 3.4vw, 2.6rem);
     font-family: var(--font-serif);
     color: var(--text-dark);
-    line-height: 1;
-    letter-spacing: -0.03em;
-    background: linear-gradient(135deg, #2d3436 0%, #636e72 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    text-shadow: 0 20px 40px rgba(0, 0, 0, 0.05);
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    font-weight: 600;
 }
 
 /* --- Premium Glass Cards --- */
@@ -69,13 +66,11 @@
 
 .card {
     background: var(--glass-surface);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    border-radius: 32px;
-    padding: 2.5rem;
+    border-radius: 14px;
+    padding: 1.75rem;
     border: 1px solid var(--glass-border);
     box-shadow: var(--glass-shadow);
-    transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
     text-decoration: none;
     position: relative;
     overflow: hidden;
@@ -86,9 +81,9 @@
 .card:hover {
     transform: translateY(-8px) scale(1.02);
     box-shadow:
-        0 20px 40px rgba(108, 92, 231, 0.15),
+        0 20px 40px rgba(176, 119, 47, 0.15),
         0 1px 3px rgba(0, 0, 0, 0.05);
-    border-color: rgba(108, 92, 231, 0.3);
+    border-color: rgba(176, 119, 47, 0.3);
     background: rgba(255, 255, 255, 0.9);
 }
 
@@ -116,7 +111,7 @@
 }
 
 .card p {
-    color: #636e72;
+    color: #635F56;
     line-height: 1.6;
     font-size: 1.05rem;
     font-weight: 400;
@@ -126,12 +121,12 @@
 .heroSection {
     margin-bottom: 4rem;
     padding: 4rem;
-    background: linear-gradient(120deg, #6c5ce7 0%, #a29bfe 100%);
-    border-radius: 40px;
+    background: #221E19;
+    border-radius: 18px;
     color: white;
     position: relative;
     overflow: hidden;
-    box-shadow: 0 30px 60px -12px rgba(108, 92, 231, 0.4);
+    box-shadow: var(--shadow-soft);
     transition: transform 0.3s ease;
 }
 
@@ -147,21 +142,11 @@
 
 /* Background Gizmos */
 .aliveBackground {
-    background: radial-gradient(circle at 50% 50%, #f3f0ff 0%, #fff 70%);
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    z-index: -1;
+    display: none;
 }
 
 .particle {
-    position: absolute;
-    border-radius: 50%;
-    background: linear-gradient(45deg, rgba(108, 92, 231, 0.2), rgba(0, 206, 201, 0.2));
-    filter: blur(20px);
-    animation: floatParticle 20s infinite linear;
+    display: none;
 }
 
 @keyframes floatParticle {
@@ -176,11 +161,10 @@
 
 /* --- Interactive Elements --- */
 .mainInput {
-    border: 2px solid transparent;
-    background: rgba(255, 255, 255, 0.8);
-    backdrop-filter: blur(4px);
-    padding: 1.2rem 1.8rem;
-    border-radius: 20px;
+    border: 1px solid var(--glass-border);
+    background: #FFFFFF;
+    padding: 1rem 1.1rem;
+    border-radius: 10px;
     font-size: 1.1rem;
     font-family: inherit;
     outline: none;
@@ -191,24 +175,24 @@
 .mainInput:focus {
     background: white;
     border-color: var(--primary-mind);
-    box-shadow: 0 0 0 4px rgba(108, 92, 231, 0.1);
+    box-shadow: 0 0 0 4px rgba(176, 119, 47, 0.1);
 }
 
 .sendBtn {
-    background: linear-gradient(135deg, var(--primary-mind), #a29bfe);
+    background: var(--primary-mind);
     color: white;
     border: none;
     cursor: pointer;
     font-weight: 600;
     letter-spacing: 0.05em;
     text-transform: uppercase;
-    box-shadow: 0 10px 20px rgba(108, 92, 231, 0.3);
+    box-shadow: 0 10px 20px rgba(176, 119, 47, 0.3);
     transition: all 0.3s ease;
 }
 
 .sendBtn:hover {
     transform: translateY(-2px);
-    box-shadow: 0 15px 30px rgba(108, 92, 231, 0.4);
+    box-shadow: 0 15px 30px rgba(176, 119, 47, 0.4);
 }
 
 /* --- Charts / Gizmos --- */
@@ -218,7 +202,7 @@
     width: 250px;
     height: 250px;
     border-radius: 50%;
-    background: radial-gradient(circle, #a29bfe 0%, transparent 70%);
+    background: radial-gradient(circle, #C79A58 0%, transparent 70%);
     filter: blur(20px);
     animation: breatheDeep 8s infinite ease-in-out;
 }
@@ -278,11 +262,10 @@
     display: flex;
     flex-direction: column;
     height: 70vh;
-    border: none;
-    background: rgba(255, 255, 255, 0.85);
-    backdrop-filter: blur(20px);
-    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.05);
-    border-radius: 32px;
+    border: 1px solid var(--glass-border);
+    background: #FFFFFF;
+    box-shadow: var(--shadow-soft);
+    border-radius: 16px;
     overflow: hidden;
 }
 
@@ -321,13 +304,13 @@
 }
 
 .buddyAvatar {
-    background: #6c5ce7;
+    background: #9A6A2C;
     color: white;
 }
 
 .userAvatar {
     background: #dfe6e9;
-    color: #636e72;
+    color: #635F56;
 }
 
 .bubble {
@@ -345,7 +328,7 @@
 }
 
 .userBubble {
-    background: linear-gradient(135deg, var(--primary-mind), #a29bfe);
+    background: var(--primary-mind);
     color: white;
     border-top-right-radius: 4px;
 }
@@ -437,7 +420,7 @@
     gap: clamp(0.35rem, 2vw, 1rem);
     min-height: 120px;
     padding: 0.8rem 0.4rem 0;
-    border-bottom: 1px solid rgba(108, 92, 231, 0.12);
+    border-bottom: 1px solid rgba(176, 119, 47, 0.12);
 }
 
 .activityDay {
@@ -467,15 +450,15 @@
     align-items: flex-end;
     justify-content: center;
     border-radius: 9px 9px 3px 3px;
-    background: rgba(108, 92, 231, 0.055);
+    background: rgba(176, 119, 47, 0.055);
     overflow: hidden;
 }
 
 .activityBar {
     width: min(70%, 34px);
     min-height: 4px;
-    border-radius: 8px 8px 2px 2px;
-    background: linear-gradient(180deg, #988bf2 0%, #6c5ce7 100%);
+    border-radius: 6px 6px 2px 2px;
+    background: var(--primary-mind);
     transition: height 240ms ease;
 }
 
