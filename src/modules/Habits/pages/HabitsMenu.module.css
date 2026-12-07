@@ -46,7 +46,7 @@
 .ctaBtn:hover {
     transform: translateY(-2px);
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-    background-color: #1E3D34;
+    background-color: #23272C;
 }
 
 /* Stats Row */
@@ -94,12 +94,12 @@
 }
 
 .orange {
-    background-color: #F1F4EF;
-    color: #9A6520;
+    background-color: #F7F3EB;
+    color: #B8411F;
 }
 
 .purple {
-    background-color: #EEF2EC;
+    background-color: #F1EBE1;
     color: #7B1FA2;
 }
 

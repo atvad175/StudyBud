@@ -4,8 +4,8 @@
     left: 0;
     width: 100vw;
     height: 100vh;
-    background: linear-gradient(165deg, #244A3F 0%, #1E3D34 45%, #16302A 100%);
-    color: #F5F7F3;
+    background: linear-gradient(165deg, #2A2F35 0%, #23272C 45%, #181B1F 100%);
+    color: #F7F3EB;
     z-index: 9999;
     display: flex;
     flex-direction: column;
@@ -33,16 +33,16 @@
 }
 
 .categoryBadge {
-    background-color: rgba(30, 61, 52, 0.1);
+    background-color: rgba(35, 39, 44, 0.1);
     padding: 8px 20px;
     border-radius: 100px;
     font-size: 0.9rem;
     letter-spacing: 0.1em;
     text-transform: uppercase;
     font-weight: 600;
-    color: #D9B675;
-    border: 1px solid rgba(30, 61, 52, 0.3);
-    box-shadow: 0 0 20px rgba(30, 61, 52, 0.05);
+    color: #F0A184;
+    border: 1px solid rgba(35, 39, 44, 0.3);
+    box-shadow: 0 0 20px rgba(35, 39, 44, 0.05);
 }
 
 .controls {
@@ -157,9 +157,9 @@
     font-size: 0.9rem;
     letter-spacing: 0.05em;
     text-transform: uppercase;
-    color: #D9B675;
+    color: #F0A184;
     /* Gold accent */
-    border: 1px solid rgba(30, 61, 52, 0.2);
+    border: 1px solid rgba(35, 39, 44, 0.2);
 }
 
 .controls {
@@ -235,9 +235,9 @@
     box-sizing: border-box;
     margin: 1rem auto 0;
     padding: 0.85rem 1rem;
-    border: 1px solid rgba(30, 61, 52, 0.35);
+    border: 1px solid rgba(35, 39, 44, 0.35);
     border-radius: 14px;
-    background: rgba(30, 61, 52, 0.1);
+    background: rgba(35, 39, 44, 0.1);
     color: #f5d6a1;
     font-size: 0.9rem;
     line-height: 1.55;
@@ -339,7 +339,7 @@
 
 .iconBtn:focus-visible,
 .toggleBtn:focus-visible {
-    outline: 3px solid #D9B675;
+    outline: 3px solid #F0A184;
     outline-offset: 4px;
 }
 

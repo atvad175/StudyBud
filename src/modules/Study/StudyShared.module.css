@@ -1,11 +1,11 @@
 /* Study Module - Extraordinary Premium Design */
 
 :root {
-    --study-primary: #171C19;
+    --study-primary: #14171A;
     --study-secondary: #635F56;
-    --study-accent: #9A6520;
-    --study-surface: #F1F4EF;
-    --study-border: #DDE3DC;
+    --study-accent: #B8411F;
+    --study-surface: #F7F3EB;
+    --study-border: #E2DACC;
 }
 
 .container {
@@ -124,7 +124,7 @@
 }
 
 .card:hover .iconBox {
-    background: var(--color-gold-light, #EADCC0);
+    background: var(--color-gold-light, #EFE4D6);
     color: var(--study-accent);
 }
 
@@ -220,7 +220,7 @@
 }
 
 .badgeMedium {
-    background: #F1F4EF;
+    background: #F7F3EB;
     color: #e65100;
 }
 
@@ -365,7 +365,7 @@
 }
 
 .reviewDay.completed {
-    background: #4A6B58;
+    background: #4C6B7D;
     color: white;
 }
 
@@ -538,7 +538,7 @@
 }
 
 .step:hover {
-    background: #DDE3DC;
+    background: #E2DACC;
 }
 
 .stepCheckbox {
@@ -591,20 +591,20 @@
 }
 
 .mistakeRushed {
-    background: #F1F4EF;
+    background: #F7F3EB;
     color: #c05621;
     border-color: #fbd38d;
 }
 
 .mistakeCareless {
-    background: #EFF2EC;
-    color: #4A6B58;
+    background: #F1EBE1;
+    color: #4C6B7D;
     border-color: #CBD5C3;
 }
 
 .mistakeSkippedStep {
-    background: #EEF2EC;
-    color: #4A6B58;
+    background: #F1EBE1;
+    color: #4C6B7D;
     border-color: #E3D3B8;
 }
 
@@ -768,23 +768,23 @@
 }
 
 .hubTone_blue .hubActionIcon {
-    background: #EFF2EC;
-    color: #4A6B58;
+    background: #F1EBE1;
+    color: #4C6B7D;
 }
 
 .hubTone_green .hubActionIcon {
-    background: #EFF2EC;
-    color: #4A6B58;
+    background: #F1EBE1;
+    color: #4C6B7D;
 }
 
 .hubTone_gold .hubActionIcon {
-    background: var(--color-gold-light, #EADCC0);
-    color: var(--color-gold-hover, #7E5115);
+    background: var(--color-gold-light, #EFE4D6);
+    color: var(--color-gold-hover, #9C3418);
 }
 
 .hubTone_purple .hubActionIcon {
-    background: #EEF2EC;
-    color: #4A6B58;
+    background: #F1EBE1;
+    color: #4C6B7D;
 }
 
 .hubActionTitle {
@@ -839,7 +839,7 @@
     align-items: center;
     justify-content: center;
     border-radius: 12px;
-    background: #F1F4EF;
+    background: #F7F3EB;
     color: #6c61bf;
 }
 
@@ -893,7 +893,7 @@
 
 .hubTabActive {
     border-color: #e0dcff;
-    background: #F1F4EF;
+    background: #F7F3EB;
     color: #5e52b0;
 }
 
@@ -1074,7 +1074,7 @@
     justify-content: center;
     margin-bottom: 0.75rem;
     border-radius: 15px;
-    background: #F1F4EF;
+    background: #F7F3EB;
     color: #7267c4;
 }
 
@@ -1118,7 +1118,7 @@
     height: 34px;
     margin-bottom: 1.2rem;
     border-radius: 10px;
-    background: #F1F4EF;
+    background: #F7F3EB;
     color: #6a5fc0;
     font-size: 0.8rem;
     font-weight: 800;
@@ -1285,7 +1285,7 @@
     margin: 0.85rem 0 0;
     padding-left: 0.75rem;
     border-left: 2px solid #d5d0f5;
-    color: #66716A;
+    color: #6A655C;
     font-size: 0.76rem;
     line-height: 1.55;
 }
@@ -1300,16 +1300,16 @@
 .hubPriorityGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin: 1.25rem 0 2.5rem; }
 .hubPriorityCard { min-width: 0; padding: clamp(1.15rem, 3vw, 1.6rem); border: 1px solid var(--color-border); border-radius: 22px; background: linear-gradient(145deg, #fff, #fcfaf6); box-shadow: var(--shadow-soft); display: flex; flex-direction: column; align-items: flex-start; }
 .hubPriorityTop { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; }
-.hubPriorityIcon { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 13px; background: rgba(30, 61, 52, 0.15); color: #9c6b30; }
+.hubPriorityIcon { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 13px; background: rgba(35, 39, 44, 0.15); color: #9c6b30; }
 .hubPriorityBadge, .hubPriorityBadgeQuiet { display: inline-flex; border-radius: 999px; padding: 0.35rem 0.6rem; background: #fff0df; color: #86501a; font-size: 0.7rem; font-weight: 800; }
 .hubPriorityBadgeQuiet { background: #edf5ee; color: #376a45; }
 .hubPriorityCard h2 { margin: 1rem 0 0.45rem; font-family: var(--font-serif); font-size: 1.45rem; color: var(--color-soft-black); }
 .hubPriorityCard > p { min-height: 3rem; margin: 0 0 0.7rem; color: var(--color-text-secondary); font-size: 0.86rem; line-height: 1.6; }
-.hubPriorityDetail { width: 100%; display: flex; flex-direction: column; gap: 0.2rem; margin: 0.25rem 0 1rem; padding: 0.75rem 0.85rem; border-radius: 12px; background: #F5F7F3; box-sizing: border-box; }
-.hubPriorityDetail strong { color: #9A6520; font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.06em; }
+.hubPriorityDetail { width: 100%; display: flex; flex-direction: column; gap: 0.2rem; margin: 0.25rem 0 1rem; padding: 0.75rem 0.85rem; border-radius: 12px; background: #F7F3EB; box-sizing: border-box; }
+.hubPriorityDetail strong { color: #B8411F; font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.06em; }
 .hubPriorityDetail span { color: var(--color-soft-black); font-size: 0.84rem; font-weight: 700; overflow-wrap: anywhere; }
 .hubPriorityDetail small { color: var(--color-text-secondary); font-size: 0.75rem; }
-.hubPriorityAction { display: inline-flex; align-items: center; gap: 0.45rem; margin-top: auto; border: 1px solid #1E3D34; border-radius: 999px; padding: 0.65rem 0.9rem; background: #1E3D34; color: white; font-size: 0.8rem; font-weight: 750; cursor: pointer; }
+.hubPriorityAction { display: inline-flex; align-items: center; gap: 0.45rem; margin-top: auto; border: 1px solid #23272C; border-radius: 999px; padding: 0.65rem 0.9rem; background: #23272C; color: white; font-size: 0.8rem; font-weight: 750; cursor: pointer; }
 .hubPriorityAction:hover { background: #4b4134; }
 .hubPriorityAction:focus-visible { outline: 3px solid var(--color-gold); outline-offset: 3px; }
 @media (max-width: 680px) { .hubPriorityGrid { grid-template-columns: minmax(0, 1fr); } .hubPriorityCard > p { min-height: 0; } }

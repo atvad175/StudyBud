@@ -83,10 +83,10 @@ const MindDashboard = () => {
             </header>
 
             {loadError && (
-                <div role="alert" style={{ margin: '0 0 1.5rem', padding: '1rem 1.1rem', border: '1px solid #E0C7BE', borderRadius: '14px', background: '#F7EFEA', color: '#7A3A27' }}>
+                <div role="alert" style={{ margin: '0 0 1.5rem', padding: '1rem 1.1rem', border: '1px solid #EBD8CF', borderRadius: '14px', background: '#FAF4EC', color: '#8C2F1C' }}>
                     <strong>Saved Mind entries could not be loaded.</strong>
                     <p style={{ margin: '0.35rem 0 0.8rem', lineHeight: 1.5, fontSize: '0.88rem' }}>{loadError}</p>
-                    <button type="button" onClick={() => window.location.reload()} style={{ border: '1px solid #C9A595', borderRadius: '8px', padding: '0.55rem 0.75rem', background: '#fff', color: '#7A3A27', cursor: 'pointer' }}>Retry</button>
+                    <button type="button" onClick={() => window.location.reload()} style={{ border: '1px solid #C9A899', borderRadius: '8px', padding: '0.55rem 0.75rem', background: '#fff', color: '#8C2F1C', cursor: 'pointer' }}>Retry</button>
                 </div>
             )}
 
@@ -134,23 +134,23 @@ const MindDashboard = () => {
 
             <div className={styles.grid}>
                 <NavLink to="meditation" className={styles.card}>
-                    <div className={styles.iconBox} style={{ background: '#EFF2EC', color: '#4A6B58' }}>
+                    <div className={styles.iconBox} style={{ background: '#F1EBE1', color: '#4C6B7D' }}>
                         <Wind size={32} />
                     </div>
                     <h2>Relax</h2>
                     <p>Breathing exercises and guided pauses.</p>
-                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', marginTop: 'auto', color: '#4A6B58', fontWeight: 600 }}>
+                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', marginTop: 'auto', color: '#4C6B7D', fontWeight: 600 }}>
                         Explore <ArrowRight size={15} />
                     </span>
                 </NavLink>
 
                 <NavLink to="reflection" className={styles.card}>
-                    <div className={styles.iconBox} style={{ background: '#EEF2EC', color: '#4A6B58' }}>
+                    <div className={styles.iconBox} style={{ background: '#F1EBE1', color: '#4C6B7D' }}>
                         <Feather size={32} />
                     </div>
                     <h2>Reflect</h2>
                     <p>Capture thoughts and look back on what matters.</p>
-                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', marginTop: 'auto', color: '#4A6B58', fontWeight: 600 }}>
+                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', marginTop: 'auto', color: '#4C6B7D', fontWeight: 600 }}>
                         Start reflecting <ArrowRight size={15} />
                     </span>
                 </NavLink>
@@ -167,12 +167,12 @@ const MindDashboard = () => {
                 </NavLink>
 
                 <NavLink to="growth" className={styles.card}>
-                    <div className={styles.iconBox} style={{ background: '#F7EFDD', color: '#7E5115' }}>
+                    <div className={styles.iconBox} style={{ background: '#F7EFDD', color: '#9C3418' }}>
                         <Smile size={32} />
                     </div>
                     <h2>Wins</h2>
                     <p>Keep track of positive moments and progress.</p>
-                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', marginTop: 'auto', color: '#7E5115', fontWeight: 600 }}>
+                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', marginTop: 'auto', color: '#9C3418', fontWeight: 600 }}>
                         Record a win <ArrowRight size={15} />
                     </span>
                 </NavLink>

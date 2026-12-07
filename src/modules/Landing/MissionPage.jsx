@@ -11,7 +11,7 @@ const MISSION_SECTIONS = [
         id: 'problem',
         eyebrow: 'The Problem',
         icon: <AlertTriangle size={28} />,
-        iconColor: '#FF5F56',
+        iconColor: '#E4572E',
         iconBg: 'rgba(255,95,86,0.12)',
         title: 'People are distracted. We are handing them more noise.',
         body: [
@@ -20,13 +20,13 @@ const MISSION_SECTIONS = [
             'Meanwhile, AI tools are making it worse — flooding us with shortcuts instead of building discipline. Copy-paste living creates the illusion of progress without the substance.',
         ],
         highlight: '73% of students report feeling overwhelmed by technology, not helped by it.',
-        highlightColor: '#FF5F56',
+        highlightColor: '#E4572E',
     },
     {
         id: 'solution',
         eyebrow: 'Our Solution',
         icon: <Lightbulb size={28} />,
-        iconColor: '#D9B675',
+        iconColor: '#F0A184',
         iconBg: 'rgba(201,136,58,0.12)',
         title: 'One calm, intelligent workspace to forge an extraordinary life.',
         body: [
@@ -35,13 +35,13 @@ const MISSION_SECTIONS = [
             'And when the pursuit gets heavy — because transformation is hard — the mind module is right there. Mood tracking, breathing exercises, reflection prompts, and cognitive offloading.',
         ],
         highlight: 'One app. Five modules. Infinite clarity.',
-        highlightColor: '#D9B675',
+        highlightColor: '#F0A184',
     },
     {
         id: 'better',
         eyebrow: 'Why We\'re Different',
         icon: <Trophy size={28} />,
-        iconColor: '#A7C0B0',
+        iconColor: '#A9BECC',
         iconBg: 'rgba(91,141,238,0.12)',
         title: 'We compete on depth, not dopamine.',
         body: null,
@@ -53,13 +53,13 @@ const MISSION_SECTIONS = [
             { vs: 'Generic AI life coaches', us: 'Bud knows your schedule, your habits, your goals, and your emotional state.' },
         ],
         highlight: null,
-        highlightColor: '#A7C0B0',
+        highlightColor: '#A9BECC',
     },
     {
         id: 'why',
         eyebrow: 'Why Use StudyBud',
         icon: <Heart size={28} />,
-        iconColor: '#6F927E',
+        iconColor: '#7A8A96',
         iconBg: 'rgba(76,175,80,0.12)',
         title: 'Built for the ambitious. Privacy first. Free first.',
         body: [
@@ -74,13 +74,13 @@ const MISSION_SECTIONS = [
             'Continuously improved based on real student feedback',
         ],
         highlight: null,
-        highlightColor: '#6F927E',
+        highlightColor: '#7A8A96',
     },
     {
         id: 'vision',
         eyebrow: 'Our Future Vision',
         icon: <Rocket size={28} />,
-        iconColor: '#8FA99A',
+        iconColor: '#93A3AE',
         iconBg: 'rgba(155,89,182,0.12)',
         title: 'The OS for lifelong learning.',
         body: [
@@ -92,7 +92,7 @@ const MISSION_SECTIONS = [
             { label: 'Future', items: ['Mobile app (iOS + Android)', 'AI tutor specializations', 'Teacher & institution dashboards', 'Study group AI facilitation'] },
         ],
         highlight: null,
-        highlightColor: '#8FA99A',
+        highlightColor: '#93A3AE',
     },
 ];
 
@@ -120,19 +120,19 @@ const MissionPage = () => {
             <section style={{ padding: 'clamp(8rem,14vh,11rem) 1.5rem 4rem', textAlign: 'center', maxWidth: 860, margin: '0 auto' }}>
                 <p className="fade-in-up" style={{
                     fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '0.18em',
-                    color: '#D9B675', fontWeight: 700, marginBottom: '1.25rem', animationDelay: '0.1s',
+                    color: '#F0A184', fontWeight: 700, marginBottom: '1.25rem', animationDelay: '0.1s',
                 }}>
                     Our Mission
                 </p>
                 <h1 className="fade-in-up" style={{
-                    fontFamily: "'Cormorant Garamond', serif",
+                    fontFamily: "var(--font-serif), serif",
                     fontSize: 'clamp(3rem,7vw,5.5rem)', lineHeight: 1.08, color: '#fff',
                     marginBottom: '1.5rem', animationDelay: '0.2s',
                 }}>
                     Make learning feel
                     <br />
                     <span style={{
-                        background: 'linear-gradient(135deg, #fff 0%, #D9B675 100%)',
+                        background: 'linear-gradient(135deg, #fff 0%, #F0A184 100%)',
                         WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text',
                         fontStyle: 'italic',
                     }}>
@@ -174,7 +174,7 @@ const MissionPage = () => {
                                     {section.eyebrow}
                                 </p>
                                 <h2 style={{
-                                    fontFamily: "'Cormorant Garamond', serif",
+                                    fontFamily: "var(--font-serif), serif",
                                     fontSize: 'clamp(1.5rem,3vw,2.25rem)', color: '#fff',
                                     lineHeight: 1.2, margin: 0,
                                 }}>
@@ -231,7 +231,7 @@ const MissionPage = () => {
                                             display: 'flex', alignItems: 'center', justifyContent: 'center',
                                             flexShrink: 0,
                                         }}>
-                                            <Star size={12} color="#A7C0B0" fill="#A7C0B0" />
+                                            <Star size={12} color="#A9BECC" fill="#A9BECC" />
                                         </div>
                                         <div style={{ color: 'rgba(255,255,255,0.88)', fontSize: '0.88rem', lineHeight: 1.4 }}>
                                             {card.us}
@@ -265,7 +265,7 @@ const MissionPage = () => {
                                     }}>
                                         <div style={{
                                             fontSize: '0.72rem', fontWeight: 700, textTransform: 'uppercase',
-                                            letterSpacing: '0.12em', color: i === 0 ? '#D9B675' : 'rgba(255,255,255,0.45)',
+                                            letterSpacing: '0.12em', color: i === 0 ? '#F0A184' : 'rgba(255,255,255,0.45)',
                                             marginBottom: '0.75rem',
                                         }}>
                                             {phase.label}
@@ -278,7 +278,7 @@ const MissionPage = () => {
                                                 }}>
                                                     <span style={{
                                                         width: 5, height: 5, borderRadius: '50%', flexShrink: 0,
-                                                        background: i === 0 ? '#D9B675' : 'rgba(255,255,255,0.2)',
+                                                        background: i === 0 ? '#F0A184' : 'rgba(255,255,255,0.2)',
                                                     }} />
                                                     {item}
                                                 </li>
@@ -311,12 +311,12 @@ const MissionPage = () => {
                                 background: 'rgba(201,136,58,0.12)', border: '1px solid rgba(201,136,58,0.2)',
                                 display: 'flex', alignItems: 'center', justifyContent: 'center',
                             }}>
-                                <Icon size={20} color="#D9B675" />
+                                <Icon size={20} color="#F0A184" />
                             </div>
                         ))}
                     </div>
                     <h2 style={{
-                        fontFamily: "'Cormorant Garamond', serif",
+                        fontFamily: "var(--font-serif), serif",
                         fontSize: 'clamp(2rem,4.5vw,3rem)',
                         color: '#fff', marginBottom: '1rem', lineHeight: 1.15,
                     }}>

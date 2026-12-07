@@ -93,7 +93,7 @@ const ReflectionLoop = () => {
                                 </button>
                             </div>
                         ))}
-                        {readyTasks.length === 0 && <div style={{ padding: '2rem', textAlign: 'center', background: '#f5f5f5', borderRadius: '16px', color: '#999' }}>Queue empty. Plan more tasks!</div>}
+                        {readyTasks.length === 0 && <div style={{ padding: '2rem', textAlign: 'center', background: '#F7F3EA', borderRadius: '16px', color: '#999' }}>Queue empty. Plan more tasks!</div>}
                     </div>
                 </div>
 
@@ -123,13 +123,13 @@ const ReflectionLoop = () => {
                                     <div style={{ marginBottom: '1.5rem' }}>
                                         <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '6px', fontSize: '0.8rem', fontWeight: '600', color: '#888' }}>
                                             <span>Target: {est}m</span>
-                                            <span style={{ color: isOver ? '#9E4A33' : '#6F927E' }}>Actual: {act}m ({Math.round(percentage)}% of plan)</span>
+                                            <span style={{ color: isOver ? '#9E4A33' : '#7A8A96' }}>Actual: {act}m ({Math.round(percentage)}% of plan)</span>
                                         </div>
                                         <div style={{ height: '8px', background: '#f0f0f0', borderRadius: '100px', overflow: 'hidden', position: 'relative' }}>
                                             {/* Target Marker */}
                                             <div style={{ position: 'absolute', left: `${Math.min(100, (est / Math.max(act, est)) * 100)}%`, height: '100%', width: '2px', background: '#000', zIndex: 2 }}></div>
                                             {/* Actual Bar */}
-                                            <div style={{ width: `${(act / Math.max(act, est)) * 100}%`, height: '100%', background: isOver ? '#9E4A33' : '#6F927E', transition: 'width 0.3s' }}></div>
+                                            <div style={{ width: `${(act / Math.max(act, est)) * 100}%`, height: '100%', background: isOver ? '#9E4A33' : '#7A8A96', transition: 'width 0.3s' }}></div>
                                         </div>
                                     </div>
 
@@ -176,7 +176,7 @@ const ReflectionLoop = () => {
                                 </div>
                             );
                         })}
-                        {executedTasks.length === 0 && <div style={{ padding: '2rem', textAlign: 'center', background: '#f5f5f5', borderRadius: '16px', color: '#999' }}>No tasks pending reflection.</div>}
+                        {executedTasks.length === 0 && <div style={{ padding: '2rem', textAlign: 'center', background: '#F7F3EA', borderRadius: '16px', color: '#999' }}>No tasks pending reflection.</div>}
                     </div>
                 </div>
             </div>
@@ -188,7 +188,7 @@ const sectionHeader = { fontFamily: 'var(--font-serif)', fontSize: '1.4rem', mar
 const pill = { background: '#f0f0f0', padding: '4px 8px', borderRadius: '6px', fontSize: '0.75rem', color: '#666' };
 
 const executeCard = { background: 'white', padding: '1.5rem', borderRadius: '16px', border: '1px solid #eee', display: 'flex', justifyContent: 'space-between', alignItems: 'center' };
-const checkBtn = { width: '48px', height: '48px', borderRadius: '50%', background: '#f8f9fa', border: '2px solid #eee', color: '#ccc', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', transition: 'all 0.2s' };
+const checkBtn = { width: '48px', height: '48px', borderRadius: '50%', background: '#FAF7F1', border: '2px solid #eee', color: '#ccc', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', transition: 'all 0.2s' };
 
 const reflectCard = { background: 'white', padding: '2rem', borderRadius: '24px', boxShadow: '0 8px 30px rgba(0,0,0,0.06)', border: '1px solid rgba(0,0,0,0.02)' };
 const inputStyle = { width: '100%', padding: '10px', borderRadius: '8px', border: '1px solid #ddd', fontSize: '0.9rem' };

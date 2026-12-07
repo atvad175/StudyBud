@@ -49,11 +49,11 @@ const ReflectionEngine = () => {
         return (
             <div className={styles.container} style={{ textAlign: 'center', paddingTop: '5rem' }}>
                 <div style={{ background: '#eafaf1', width: '80px', height: '80px', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 2rem' }}>
-                    <CheckCircle size={40} color="#6F927E" />
+                    <CheckCircle size={40} color="#7A8A96" />
                 </div>
                 <h2>Reflection Captured.</h2>
                 <p style={{ color: '#666', marginBottom: '2rem' }}>Your clarity has been logged.</p>
-                <button onClick={() => { setSubmitted(false); setAnswers({}); }} className={styles.modeBtn} style={{ background: '#1E3D34', color: 'white' }}>
+                <button onClick={() => { setSubmitted(false); setAnswers({}); }} className={styles.modeBtn} style={{ background: '#23272C', color: 'white' }}>
                     New Reflection
                 </button>
             </div>
@@ -79,7 +79,7 @@ const ReflectionEngine = () => {
 
             <div className={styles.chatContainer} style={{ height: 'auto', padding: '3rem', maxWidth: '800px', margin: '0 auto' }}>
                 <div style={{ textAlign: 'center', marginBottom: '3rem' }}>
-                    <Feather size={48} color="#1E3D34" style={{ opacity: 0.8 }} />
+                    <Feather size={48} color="#23272C" style={{ opacity: 0.8 }} />
                     <h2 style={{ fontSize: '2rem', marginTop: '1rem', fontFamily: 'var(--font-serif)' }}>
                         {mode === 'daily' ? "Decode Your Day" : "Decode Your Week"}
                     </h2>

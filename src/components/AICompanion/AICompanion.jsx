@@ -4,9 +4,9 @@ import { supabase } from '../../supabaseClient';
 import { chatCompanion, getCompanionWelcome } from '../../services/aiService';
 
 const PERSONAS = [
-    { id: 'candid', emoji: '🤝', label: 'Candid Buddy', desc: 'Direct, honest, gets to the point', color: '#A7C0B0' },
-    { id: 'ruthless', emoji: '🔥', label: 'Ruthless Mentor', desc: 'High standards, pushes you constructively', color: '#FF5F56' },
-    { id: 'warm', emoji: '🌸', label: 'Warm Guide', desc: 'Nurturing, patient, encouraging', color: '#6F927E' },
+    { id: 'candid', emoji: '🤝', label: 'Candid Buddy', desc: 'Direct, honest, gets to the point', color: '#A9BECC' },
+    { id: 'ruthless', emoji: '🔥', label: 'Ruthless Mentor', desc: 'High standards, pushes you constructively', color: '#E4572E' },
+    { id: 'warm', emoji: '🌸', label: 'Warm Guide', desc: 'Nurturing, patient, encouraging', color: '#7A8A96' },
 ];
 
 const readStoredList = (key) => {
@@ -389,7 +389,7 @@ const AICompanion = () => {
                                         </div>
                                         <div style={{ padding: '0.75rem 1rem', borderRadius: 16, borderBottomLeftRadius: 4, background: 'white', border: '1px solid var(--color-border)', boxShadow: '0 2px 8px rgba(0,0,0,0.06)', display: 'flex', gap: 4 }}>
                                             {[0, 0.2, 0.4].map((delay, i) => (
-                                                <div key={i} style={{ width: 6, height: 6, borderRadius: '50%', background: '#C08F45', animation: `budBounce 1.2s ${delay}s infinite` }} />
+                                                <div key={i} style={{ width: 6, height: 6, borderRadius: '50%', background: '#E4572E', animation: `budBounce 1.2s ${delay}s infinite` }} />
                                             ))}
                                         </div>
                                     </div>

@@ -67,7 +67,7 @@ const TaskIntelligence = () => {
                 {/* Creation Panel */}
                 <div style={{ background: 'white', padding: '2.5rem', borderRadius: '32px', border: '1px solid rgba(0,0,0,0.05)', boxShadow: '0 8px 24px rgba(0,0,0,0.03)' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '2rem' }}>
-                        <div style={{ background: '#f8f9fa', padding: '10px', borderRadius: '12px' }}><Layers size={24} color="#555" /></div>
+                        <div style={{ background: '#FAF7F1', padding: '10px', borderRadius: '12px' }}><Layers size={24} color="#555" /></div>
                         <h2 style={{ fontSize: '1.5rem', fontFamily: 'var(--font-serif)', margin: 0 }}>New Task</h2>
                     </div>
 
@@ -167,7 +167,7 @@ const TaskIntelligence = () => {
                                     <span style={{ ...tagStyle, background: 'rgba(0,0,0,0.03)', fontWeight: '600' }}>{task.time_estimate}m</span>
                                 </div>
 
-                                <div style={{ marginTop: '1rem', paddingTop: '1rem', borderTop: '1px solid #f5f5f5', display: 'flex', justifyContent: 'space-between', fontSize: '0.8rem', color: '#999' }}>
+                                <div style={{ marginTop: '1rem', paddingTop: '1rem', borderTop: '1px solid #F7F3EA', display: 'flex', justifyContent: 'space-between', fontSize: '0.8rem', color: '#999' }}>
                                     <span>{task.difficulty}</span>
                                     <span style={{ color: task.emotional_friction === 'High' ? '#9E4A33' : '#999' }}>{task.emotional_friction} Load</span>
                                 </div>
@@ -184,7 +184,7 @@ const TaskIntelligence = () => {
 const labelStyle = { display: 'block', marginBottom: '8px', fontSize: '0.75rem', textTransform: 'uppercase', letterSpacing: '0.1em', color: '#999', fontWeight: '700' };
 const inputStyle = { width: '100%', padding: '14px', borderRadius: '12px', border: '1px solid #eee', fontSize: '1rem', fontFamily: 'inherit', background: '#fcfcfc', color: '#333' };
 const rowStyle = { display: 'flex', gap: '1.5rem' };
-const btnStyle = { padding: '16px', borderRadius: '16px', background: 'var(--color-gold)', color: 'white', border: 'none', cursor: 'pointer', fontWeight: '600', display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '8px', fontSize: '1rem', marginTop: '1rem', boxShadow: '0 8px 16px rgba(30, 61, 52, 0.3)', transition: 'transform 0.2s' };const sectionBox = { background: '#fcfcfc', padding: '1.5rem', borderRadius: '16px', border: '1px solid #f0f0f0' };
+const btnStyle = { padding: '16px', borderRadius: '16px', background: 'var(--color-gold)', color: 'white', border: 'none', cursor: 'pointer', fontWeight: '600', display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '8px', fontSize: '1rem', marginTop: '1rem', boxShadow: '0 8px 16px rgba(35, 39, 44, 0.3)', transition: 'transform 0.2s' };const sectionBox = { background: '#fcfcfc', padding: '1.5rem', borderRadius: '16px', border: '1px solid #f0f0f0' };
 
 const chipGrid = { display: 'flex', flexWrap: 'wrap', gap: '8px' };
 const chip = { padding: '8px 16px', borderRadius: '100px', border: '1px solid #eee', background: 'white', cursor: 'pointer', fontSize: '0.9rem', color: '#666', transition: 'all 0.2s' };

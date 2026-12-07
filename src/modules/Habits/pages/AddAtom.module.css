@@ -99,7 +99,7 @@
 .field textarea:focus {
     background: white;
     border-color: var(--color-gold);
-    box-shadow: 0 0 0 4px rgba(30, 61, 52, 0.1);
+    box-shadow: 0 0 0 4px rgba(35, 39, 44, 0.1);
 }
 
 .field input::placeholder {
@@ -156,7 +156,7 @@
 .submitButton:hover {
     transform: translateY(-2px);
     box-shadow: var(--shadow-medium);
-    background-color: #1E3D34;
+    background-color: #23272C;
 }
 
 .helperText {

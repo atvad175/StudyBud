@@ -1,52 +1,57 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&display=swap');
 
 :root {
   /* ------------------------------------------------------------------
-     Four colours, one job each. Nothing else is allowed to be a colour.
+     Three voices, one accent.
 
-     Chalk    #F4F6F3  the page. A cool, low-chroma off-white: saturated
-                       fields over large areas increase visual fatigue, so
-                       the ground keeps only a trace of green.
-     Graphite #171C19  text. A near-black with a green-slate undertone.
-     Pine     #1E3D34  structure and action. Cool hues measurably raise
-                       arousal and improve sustained attention and
-                       working-memory accuracy, and tint the neutrals.
-     Brass    #9A6520  the only warm voice, kept under ~10% of the
-                       surface: it marks the one thing to do next.
+     Bone     #F4F0E8  the page. A warm paper neutral; large cool fields
+                       fatigue the eye, and warm paper reads as printed
+                       matter rather than software.
+     Ink      #14171A  text and structure. Near-black, never pure black:
+                       pure black on a light ground vibrates.
+     Ember    #E4572E  the single warm accent. Used on the one control
+                       you want pressed, never as decoration.
+     Haze     #C6D8E6  a cool tint of the neutral, for large display type
+                       on dark surfaces only.
+
+     Buttons are ember with ink text (5.0:1), not white on orange (3.2:1).
+     Two colours do the work; ember stays under a tenth of the surface.
      ------------------------------------------------------------------ */
-  --chalk: #F4F6F3;
-  --graphite: #171C19;
-  --pine: #1E3D34;
-  --brass: #9A6520;
+  --bone: #F4F0E8;
+  --ink: #14171A;
+  --ember: #E4572E;
+  --haze: #C6D8E6;
 
-  /* Historical token names, now aliases so every module follows the four. */
-  --color-cream: var(--chalk);
-  --color-beige: #E8ECE6;
-  --color-surface: #FFFFFF;
-  --color-surface-muted: #EDF0EB;
-  --color-warm-gray: #5C6660;
-  --color-soft-black: var(--graphite);
-  --color-gold: var(--brass);
-  --color-gold-light: #EADCC0;
-  --color-gold-hover: #7E5115;
-  --color-border: #DDE3DC;
-  --color-border-strong: #C6CFC6;
+  /* Historical token names, now aliases so every module follows the three. */
+  --color-cream: var(--bone);
+  --color-beige: #EDE7DC;
+  --color-surface: #FBF8F2;
+  --color-surface-muted: #EFE9DF;
+  --color-warm-gray: #5E5A52;
+  --color-soft-black: var(--ink);
+  --color-gold: #B8411F;
+  --color-gold-light: #F0A184;
+  --color-gold-hover: #9C3418;
+  --color-border: #E2DACC;
+  --color-border-strong: #C9C0AF;
 
   /* Roles */
-  --color-primary: var(--pine);
-  --color-primary-hover: #16302A;
-  --color-primary-soft: #DCE6DF;
-  --color-on-primary: #F7FAF7;
-  --color-accent: var(--brass);
-  --color-accent-light: #D9B675;
+  --color-primary: var(--ink);
+  --color-primary-hover: #262A2F;
+  --color-primary-soft: #EDE6DA;
+  --color-on-primary: #FBF8F2;
+  --color-accent: var(--ember);
+  --color-accent-light: #F0A184;
+  --color-stone: #23272C;
+  --color-haze: var(--haze);
 
-  /* Semantic accents — muted, drawn from the same earth range. */
-  --color-sage: #4A6B58;
-  --color-rust: #9E4A33;
-  --color-success: #3F6B4E;
-  --color-danger: #9E4A33;
+  /* Semantic accents — cool positive, warm negative, nothing neon. */
+  --color-sage: #4C6B7D;
+  --color-rust: #A83A22;
+  --color-success: #3F6172;
+  --color-danger: #A83A22;
 
-  --color-accent-soft: rgba(154, 101, 32, 0.10);
+  --color-accent-soft: rgba(228, 87, 46, 0.10);
   --color-text-primary: var(--color-soft-black);
   --color-text-secondary: var(--color-warm-gray);
 
@@ -62,9 +67,9 @@
   --spacing-xl: 2.75rem;
 
   /* Shadows & radius: hairline borders carry the structure, shadows stay quiet. */
-  --shadow-soft: 0 1px 2px rgba(23, 28, 25, 0.04), 0 10px 28px -22px rgba(23, 28, 25, 0.35);
-  --shadow-card: 0 1px 2px rgba(23, 28, 25, 0.04);
-  --shadow-medium: 0 2px 4px rgba(23, 28, 25, 0.05), 0 14px 32px -24px rgba(23, 28, 25, 0.4);
+  --shadow-soft: 0 1px 2px rgba(20, 23, 26, 0.04), 0 10px 28px -22px rgba(20, 23, 26, 0.35);
+  --shadow-card: 0 1px 2px rgba(20, 23, 26, 0.04);
+  --shadow-medium: 0 2px 4px rgba(20, 23, 26, 0.05), 0 14px 32px -24px rgba(20, 23, 26, 0.4);
   --radius-card: 14px;
   --radius-squircle: 10px;
   --radius-pill: 999px;
@@ -135,8 +140,8 @@ a {
 }
 
 ::selection {
-  background: var(--color-primary-soft);
-  color: var(--color-primary);
+  background: #F7DCD1;
+  color: var(--ink);
 }
 
 :focus-visible {
@@ -155,13 +160,13 @@ a {
 }
 
 ::-webkit-scrollbar-thumb {
-  background-color: #D4DBD4;
+  background-color: #D6CDBE;
   border-radius: 999px;
   border: 2px solid var(--color-cream);
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background-color: #BCC7BE;
+  background-color: #BFB4A2;
 }
 
 .page-container {

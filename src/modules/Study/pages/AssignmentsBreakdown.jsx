@@ -76,7 +76,7 @@ const AssignmentsBreakdown = () => {
                             padding: '12px 24px',
                             borderRadius: '12px',
                             border: 'none',
-                            background: '#9A6520',
+                            background: '#B8411F',
                             color: 'white',
                             fontWeight: '600',
                             cursor: 'pointer',
@@ -141,7 +141,7 @@ const AssignmentsBreakdown = () => {
                         </button>
                     </div>
 
-                    <button type="submit" disabled={isSaving} style={{ padding: '12px 24px', borderRadius: '12px', border: 'none', background: '#9A6520', color: 'white', fontWeight: '600', cursor: isSaving ? 'wait' : 'pointer', opacity: isSaving ? 0.7 : 1 }}>
+                    <button type="submit" disabled={isSaving} style={{ padding: '12px 24px', borderRadius: '12px', border: 'none', background: '#B8411F', color: 'white', fontWeight: '600', cursor: isSaving ? 'wait' : 'pointer', opacity: isSaving ? 0.7 : 1 }}>
                         {isSaving ? 'Saving…' : 'Create Assignment'}
                     </button>
                 </form>

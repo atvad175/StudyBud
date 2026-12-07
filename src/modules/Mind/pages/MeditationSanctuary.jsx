@@ -151,7 +151,7 @@ const MeditationSanctuary = () => {
                         <p style={instructionText}>{activeSession.instructions.do}</p>
                     </div>
 
-                    <div style={{ background: '#f8f9fa', padding: '1rem', borderRadius: '12px' }}>
+                    <div style={{ background: '#FAF7F1', padding: '1rem', borderRadius: '12px' }}>
                         <h3 style={{ ...instructionTitle, marginBottom: '0.25rem', display: 'flex', alignItems: 'center', gap: '6px' }}>
                             <Info size={14} /> Why this works
                         </h3>

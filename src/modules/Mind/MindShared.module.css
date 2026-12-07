@@ -2,11 +2,11 @@
 
 :root {
     --glass-surface: #FFFFFF;
-    --glass-border: var(--color-border, #DDE3DC);
+    --glass-border: var(--color-border, #E2DACC);
     --glass-shadow: 0 1px 2px rgba(27, 25, 23, 0.04);
-    --primary-mind: #9A6520;
-    --accent-mind: #4A6B58;
-    --text-dark: #171C19;
+    --primary-mind: #B8411F;
+    --accent-mind: #4C6B7D;
+    --text-dark: #14171A;
 }
 
 .container {
@@ -121,7 +121,7 @@
 .heroSection {
     margin-bottom: 4rem;
     padding: 4rem;
-    background: #1E3D34;
+    background: #23272C;
     border-radius: 18px;
     color: white;
     position: relative;
@@ -390,7 +390,7 @@
 
 .activityChartHeader p {
     margin: 0.35rem 0 0;
-    color: #66716A;
+    color: #6A655C;
     font-size: 0.83rem;
     line-height: 1.5;
 }
@@ -409,7 +409,7 @@
 }
 
 .activityChartTotal span {
-    color: #66716A;
+    color: #6A655C;
     font-size: 0.8rem;
 }
 
@@ -429,7 +429,7 @@
     flex-direction: column;
     align-items: center;
     gap: 0.4rem;
-    color: #66716A;
+    color: #6A655C;
     font-size: 0.72rem;
 }
 

@@ -39,7 +39,7 @@ const AboutPage = () => {
                         <img src="/atharv_pic.jpg" alt="Atharv Mittal" style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'center 25%' }} />
                     </div>
                     <div>
-                        <h2 style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: '1.75rem', marginBottom: '0.75rem' }}>
+                        <h2 style={{ fontFamily: "var(--font-serif), serif", fontSize: '1.75rem', marginBottom: '0.75rem' }}>
                             Hi! I’m Atharv Mittal, the creator of StudyBud.
                         </h2>
                         <p style={{ marginBottom: '1rem', lineHeight: 1.6, fontSize: '1.1rem', color: 'rgba(255,255,255,0.9)' }}>
@@ -56,20 +56,20 @@ const AboutPage = () => {
 
                 {/* Personal Section / Philosophy */}
                 <div style={{ marginTop: '4rem' }}>
-                    <h2 style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: '2.5rem', textAlign: 'center', marginBottom: '3rem' }}>The StudyBud Philosophy</h2>
+                    <h2 style={{ fontFamily: "var(--font-serif), serif", fontSize: '2.5rem', textAlign: 'center', marginBottom: '3rem' }}>The StudyBud Philosophy</h2>
                     <div className="landing-split">
                         <div className="landing-glass-panel" style={{ textAlign: 'center', padding: '3rem' }}>
                             <div style={{ background: 'rgba(201,136,58,0.1)', width: '60px', height: '60px', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 1.5rem' }}>
                                 <span style={{ fontSize: '1.5rem' }}>🎯</span>
                             </div>
-                            <h3 style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: '1.5rem', marginBottom: '1rem' }}>Clarity Over Clutter</h3>
+                            <h3 style={{ fontFamily: "var(--font-serif), serif", fontSize: '1.5rem', marginBottom: '1rem' }}>Clarity Over Clutter</h3>
                             <p style={{ color: 'rgba(255,255,255,0.8)' }}>I believe your study space should be as clean as your mind needs to be. No useless features, just what works.</p>
                         </div>
                         <div className="landing-glass-panel" style={{ textAlign: 'center', padding: '3rem' }}>
                             <div style={{ background: 'rgba(201,136,58,0.1)', width: '60px', height: '60px', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 1.5rem' }}>
                                 <span style={{ fontSize: '1.5rem' }}>🌱</span>
                             </div>
-                            <h3 style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: '1.5rem', marginBottom: '1rem' }}>Growth is Atomic</h3>
+                            <h3 style={{ fontFamily: "var(--font-serif), serif", fontSize: '1.5rem', marginBottom: '1rem' }}>Growth is Atomic</h3>
                             <p style={{ color: 'rgba(255,255,255,0.8)' }}>Big dreams are built on tiny actions. StudyBud helps you master the small steps that lead to an extraordinary life.</p>
                         </div>
                     </div>

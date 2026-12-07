@@ -21,14 +21,14 @@ const MoodTimeline = () => {
       } else if (log.type === 'weekly') {
         const score = log.content?.score || 0;
         let moodColor = '#ffb300';
-        if (score >= 70) moodColor = '#6F927E';
+        if (score >= 70) moodColor = '#7A8A96';
         else if (score < 40) moodColor = '#f44336';
         
         return {
             id: log.id,
             date: new Date(log.created_at),
             type: 'Weekly',
-            tagColor: '#F5F7F3',
+            tagColor: '#F7F3EB',
             tagTextColor: '#f57f17',
             content: log.content?.wentWell ? `Wins: ${log.content.wentWell}` : `Weekly score: ${score}`,
             moodDot: moodColor
@@ -39,9 +39,9 @@ const MoodTimeline = () => {
               date: new Date(log.created_at),
               type: 'Meditation',
               tagColor: '#e0fcf5',
-              tagTextColor: '#3F6B4E',
+              tagTextColor: '#3F6172',
               content: log.content || 'Took a moment to breathe.',
-              moodDot: '#3F6B4E'
+              moodDot: '#3F6172'
           };
       } else if (log.type === 'win') {
           return {
@@ -49,9 +49,9 @@ const MoodTimeline = () => {
               date: new Date(log.created_at),
               type: 'Win',
               tagColor: '#fff9e6',
-              tagTextColor: '#9A6520',
+              tagTextColor: '#B8411F',
               content: log.content || 'Logged a victory!',
-              moodDot: '#9A6520'
+              moodDot: '#B8411F'
           };
       } else {
         // generic
@@ -93,9 +93,9 @@ const MoodTimeline = () => {
         </header>
 
         {loadError && (
-            <div role="alert" style={{ marginBottom: '1.5rem', padding: '1rem', border: '1px solid #E0C7BE', borderRadius: '12px', background: '#F7EFEA', color: '#7A3A27' }}>
+            <div role="alert" style={{ marginBottom: '1.5rem', padding: '1rem', border: '1px solid #EBD8CF', borderRadius: '12px', background: '#FAF4EC', color: '#8C2F1C' }}>
                 {loadError}
-                <button type="button" onClick={() => window.location.reload()} style={{ display: 'block', marginTop: '0.6rem', border: '1px solid #C9A595', borderRadius: '7px', padding: '0.5rem 0.75rem', background: '#fff', color: '#7A3A27', cursor: 'pointer' }}>Retry loading history</button>
+                <button type="button" onClick={() => window.location.reload()} style={{ display: 'block', marginTop: '0.6rem', border: '1px solid #C9A899', borderRadius: '7px', padding: '0.5rem 0.75rem', background: '#fff', color: '#8C2F1C', cursor: 'pointer' }}>Retry loading history</button>
             </div>
         )}
 

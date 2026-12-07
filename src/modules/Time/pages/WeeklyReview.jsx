@@ -109,7 +109,7 @@ const WeeklyReview = () => {
     <div className="page-container" style={{ paddingBottom: '80px' }}>
       
       {isSunday && (
-        <div style={{ backgroundColor: '#F5F7F3', borderLeft: '4px solid #ffb300', padding: '1rem 1.5rem', borderRadius: '8px', marginBottom: '2rem', display: 'flex', alignItems: 'center', gap: '1rem', color: '#b27d00' }}>
+        <div style={{ backgroundColor: '#F7F3EB', borderLeft: '4px solid #ffb300', padding: '1rem 1.5rem', borderRadius: '8px', marginBottom: '2rem', display: 'flex', alignItems: 'center', gap: '1rem', color: '#b27d00' }}>
           <AlertCircle size={24} />
           <span style={{ fontWeight: 600, fontSize: '1.1rem' }}>It's Sunday — time for your weekly review.</span>
         </div>
@@ -208,7 +208,7 @@ const WeeklyReview = () => {
               display: 'inline-block',
               padding: '0.4rem 1rem', 
               borderRadius: '100px', 
-              backgroundColor: score > 70 ? '#e8f5e9' : score >= 40 ? '#F5F7F3' : '#ffebee', 
+              backgroundColor: score > 70 ? '#e8f5e9' : score >= 40 ? '#F7F3EB' : '#ffebee', 
               color: score > 70 ? '#2e7d32' : score >= 40 ? '#f57f17' : '#c62828',
               fontWeight: 600,
               fontSize: '0.9rem'

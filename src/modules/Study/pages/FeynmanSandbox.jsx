@@ -13,9 +13,9 @@ const STAGES = [
 ];
 
 const DIFFICULTY = [
-    { id: 'beginner', label: 'Beginner', color: '#27C93F', desc: '6th grader' },
-    { id: 'intermediate', label: 'Intermediate', color: '#D9B675', desc: 'High school student' },
-    { id: 'advanced', label: 'Advanced', color: '#FF5F56', desc: 'University professor' },
+    { id: 'beginner', label: 'Beginner', color: '#3F6172', desc: '6th grader' },
+    { id: 'intermediate', label: 'Intermediate', color: '#F0A184', desc: 'High school student' },
+    { id: 'advanced', label: 'Advanced', color: '#E4572E', desc: 'University professor' },
 ];
 
 const buildPrompt = (stage, topic, explanation, difficulty, previousFeedback) => {
@@ -247,9 +247,9 @@ const FeynmanSandbox = () => {
 
     const scoreColor = (s) => {
         if (!s) return '#888';
-        if (s >= 8) return '#27C93F';
-        if (s >= 5) return '#D9B675';
-        return '#FF5F56';
+        if (s >= 8) return '#3F6172';
+        if (s >= 5) return '#F0A184';
+        return '#E4572E';
     };
 
     const difficultyConfig = DIFFICULTY.find(d => d.id === difficulty);

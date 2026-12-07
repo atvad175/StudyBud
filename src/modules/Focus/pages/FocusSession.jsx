@@ -150,7 +150,7 @@ const FocusSession = () => {
                     padding: '1rem 1.25rem',
                     borderRadius: '14px',
                     background: '#F2F4F0',
-                    color: '#7E5115',
+                    color: '#9C3418',
                     textAlign: 'center',
                 }}>
                     <p style={{ lineHeight: 1.55, margin: 0 }}>{saveError}</p>
@@ -159,7 +159,7 @@ const FocusSession = () => {
                             type="button"
                             onClick={() => { void retryPendingSessionSave(); }}
                             disabled={isSavingSession}
-                            style={{ padding: '0.7rem 1rem', borderRadius: '999px', border: '1px solid #7E5115', background: '#7E5115', color: '#fff', cursor: isSavingSession ? 'wait' : 'pointer' }}
+                            style={{ padding: '0.7rem 1rem', borderRadius: '999px', border: '1px solid #9C3418', background: '#9C3418', color: '#fff', cursor: isSavingSession ? 'wait' : 'pointer' }}
                         >
                             <RotateCcw size={14} style={{ display: 'inline', marginRight: 6, verticalAlign: 'middle' }} aria-hidden="true" />
                             {isSavingSession ? 'Saving…' : 'Retry saving session'}
@@ -168,7 +168,7 @@ const FocusSession = () => {
                             type="button"
                             onClick={handleDiscard}
                             disabled={isSavingSession}
-                            style={{ padding: '0.7rem 1rem', borderRadius: '999px', border: '1px solid #7E5115', background: 'transparent', color: '#7E5115', cursor: isSavingSession ? 'wait' : 'pointer' }}
+                            style={{ padding: '0.7rem 1rem', borderRadius: '999px', border: '1px solid #9C3418', background: 'transparent', color: '#9C3418', cursor: isSavingSession ? 'wait' : 'pointer' }}
                         >
                             Discard unsaved session
                         </button>
@@ -224,7 +224,7 @@ const FocusSession = () => {
                     width: '100%',
                     padding: '18px 20px',
                     background: 'linear-gradient(145deg, #302a25, #1f1b18)',
-                    color: '#F5F7F3',
+                    color: '#F7F3EB',
                     fontFamily: 'system-ui, sans-serif',
                     display: 'flex',
                     flexDirection: 'column',
@@ -236,7 +236,7 @@ const FocusSession = () => {
                         alignItems: 'center',
                         justifyContent: 'space-between',
                         gap: '12px',
-                        color: '#D9B675',
+                        color: '#F0A184',
                         fontSize: '12px',
                         letterSpacing: '0.08em',
                         textTransform: 'uppercase',
@@ -276,10 +276,10 @@ const FocusSession = () => {
                             type="button"
                             onClick={() => pipWindowRef.current?.close()}
                             style={{
-                                border: '1px solid rgba(30, 61, 52, 0.5)',
+                                border: '1px solid rgba(35, 39, 44, 0.5)',
                                 borderRadius: '999px',
                                 padding: '8px 14px',
-                                background: 'rgba(30, 61, 52, 0.12)',
+                                background: 'rgba(35, 39, 44, 0.12)',
                                 color: '#f5d6a1',
                                 cursor: 'pointer',
                             }}

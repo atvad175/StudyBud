@@ -3,8 +3,8 @@
 /* Dark shell only inside .landing-root — rest of app keeps cream body from index.css */
 .landing-root {
     min-height: 100vh;
-    background-color: #0F1513;
-    color: #EDF0EA;
+    background-color: #0B0D0F;
+    color: #F4F0E8;
     font-family: var(--font-sans, 'Inter'), sans-serif;
     overflow-x: hidden;
     position: relative;
@@ -40,7 +40,7 @@
     left: -10%;
     width: 70vw;
     height: 70vw;
-    background: radial-gradient(circle, rgba(217, 182, 117, 0.12) 0%, rgba(15, 21, 19, 0) 70%);
+    background: radial-gradient(circle, rgba(240, 161, 132, 0.12) 0%, rgba(15, 21, 19, 0) 70%);
 }
 
 .orb-secondary {
@@ -48,7 +48,7 @@
     right: -10%;
     width: 60vw;
     height: 60vw;
-    background: radial-gradient(circle, rgba(167, 192, 176, 0.10) 0%, rgba(15, 21, 19, 0) 70%);
+    background: radial-gradient(circle, rgba(169, 190, 204, 0.10) 0%, rgba(15, 21, 19, 0) 70%);
     animation-delay: -12s;
 }
 
@@ -57,7 +57,7 @@
     left: 40%;
     width: 50vw;
     height: 50vw;
-    background: radial-gradient(circle, rgba(30, 61, 52, 0.35) 0%, rgba(15, 21, 19, 0) 70%);
+    background: radial-gradient(circle, rgba(35, 39, 44, 0.35) 0%, rgba(15, 21, 19, 0) 70%);
     animation-duration: 35s;
 }
 
@@ -141,7 +141,7 @@
 }
 
 .landing-nav.is-scrolled {
-    background-color: rgba(5, 5, 5, 0.82);
+    background-color: rgba(11, 13, 15, 0.82);
     backdrop-filter: blur(20px) saturate(1.5);
     border-bottom: 1px solid rgba(255, 255, 255, 0.06);
 }
@@ -206,7 +206,7 @@
         grid-template-rows: auto auto auto;
         justify-items: stretch;
         padding: 0.85rem 1.25rem;
-        background-color: rgba(5, 5, 5, 0.92);
+        background-color: rgba(11, 13, 15, 0.92);
         backdrop-filter: blur(18px) saturate(1.35);
         border-bottom: 1px solid rgba(255, 255, 255, 0.08);
     }
@@ -262,7 +262,7 @@
 }
 
 .nav-link.is-active {
-    color: #D9B675;
+    color: #F0A184;
 }
 
 .landing-nav__actions {
@@ -273,8 +273,8 @@
 
 /* Buttons */
 .btn-primary {
-    background: #C08F45;
-    color: #171C19;
+    background: #e4572e;
+    color: #14171A;
     border: none;
     padding: 0.7rem 1.8rem;
     border-radius: 100px;
@@ -288,10 +288,10 @@
 }
 
 .btn-primary:hover {
-    background: #D9B675;
-    color: #171C19;
+    background: #F0A184;
+    color: #14171A;
     transform: translateY(-2px);
-    box-shadow: 0 10px 25px rgba(154, 101, 32, 0.28);
+    box-shadow: 0 10px 25px rgba(200, 69, 31, 0.28);
 }
 
 .btn-secondary {
@@ -334,19 +334,19 @@
 }
 
 .pulse-glow {
-    box-shadow: 0 0 0 0 rgba(201, 136, 58, 0.5);
+    box-shadow: 0 0 0 0 rgba(228, 87, 46, 0.5);
     animation: btnPulse 2.5s infinite;
 }
 
 @keyframes btnPulse {
     0% {
-        box-shadow: 0 0 0 0 rgba(201, 136, 58, 0.7);
+        box-shadow: 0 0 0 0 rgba(228, 87, 46, 0.7);
     }
     70% {
-        box-shadow: 0 0 0 20px rgba(201, 136, 58, 0);
+        box-shadow: 0 0 0 20px rgba(228, 87, 46, 0);
     }
     100% {
-        box-shadow: 0 0 0 0 rgba(201, 136, 58, 0);
+        box-shadow: 0 0 0 0 rgba(228, 87, 46, 0);
     }
 }
 
@@ -383,25 +383,25 @@
 .pulse-dot {
     width: 8px;
     height: 8px;
-    background: #C08F45;
+    background: #e4572e;
     border-radius: 50%;
     display: inline-block;
-    box-shadow: 0 0 0 0 rgba(201, 136, 58, 0.7);
+    box-shadow: 0 0 0 0 rgba(228, 87, 46, 0.7);
     animation: dotPulse 2s infinite;
 }
 
 @keyframes dotPulse {
     0% {
         transform: scale(0.95);
-        box-shadow: 0 0 0 0 rgba(201, 136, 58, 0.7);
+        box-shadow: 0 0 0 0 rgba(228, 87, 46, 0.7);
     }
     70% {
         transform: scale(1);
-        box-shadow: 0 0 0 8px rgba(201, 136, 58, 0);
+        box-shadow: 0 0 0 8px rgba(228, 87, 46, 0);
     }
     100% {
         transform: scale(0.95);
-        box-shadow: 0 0 0 0 rgba(201, 136, 58, 0);
+        box-shadow: 0 0 0 0 rgba(228, 87, 46, 0);
     }
 }
 
@@ -410,11 +410,11 @@
     align-items: center;
     gap: 0.7rem;
     padding: 0.6rem 1.2rem;
-    background: rgba(201, 136, 58, 0.12);
-    border: 1px solid rgba(201, 136, 58, 0.28);
+    background: rgba(228, 87, 46, 0.12);
+    border: 1px solid rgba(228, 87, 46, 0.28);
     border-radius: 100px;
     font-size: 0.9rem;
-    color: #e8b86a;
+    color: #F0A184;
     margin-bottom: 2.5rem;
     backdrop-filter: blur(10px);
 }
@@ -430,7 +430,7 @@
 }
 
 .text-gradient {
-    background: linear-gradient(135deg, #fff 0%, #D9B675 100%);
+    background: linear-gradient(135deg, #fff 0%, #F0A184 100%);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     background-clip: text;
@@ -553,8 +553,8 @@
 }
 
 .chat-bubble.ai {
-    background: rgba(201, 136, 58, 0.12);
-    border: 1px solid rgba(201, 136, 58, 0.25);
+    background: rgba(228, 87, 46, 0.12);
+    border: 1px solid rgba(228, 87, 46, 0.25);
 }
 
 .chat-bubble.user {
@@ -641,7 +641,7 @@
     transform: translate(-50%, -50%);
     width: 320px;
     height: 320px;
-    background: rgba(201, 136, 58, 0.35);
+    background: rgba(228, 87, 46, 0.35);
     filter: blur(100px);
     z-index: -1;
     border-radius: 50%;
@@ -658,7 +658,7 @@
     font-size: 0.8rem;
     text-transform: uppercase;
     letter-spacing: 0.14em;
-    color: #D9B675;
+    color: #F0A184;
     margin-bottom: 1rem;
     font-weight: 600;
 }
@@ -726,15 +726,15 @@
 
 .landing-feature-card:hover {
     transform: translateY(-4px);
-    border-color: rgba(201, 136, 58, 0.35);
+    border-color: rgba(228, 87, 46, 0.35);
 }
 
 .landing-feature-card__icon {
     width: 56px;
     height: 56px;
     border-radius: 14px;
-    background: rgba(201, 136, 58, 0.15);
-    color: #D9B675;
+    background: rgba(228, 87, 46, 0.15);
+    color: #F0A184;
     display: flex;
     align-items: center;
     justify-content: center;

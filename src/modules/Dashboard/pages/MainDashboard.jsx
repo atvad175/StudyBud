@@ -57,7 +57,7 @@ const MainDashboard = () => {
             name: 'Habits',
             path: '/habits',
             icon: Layers,
-            color: '#9A6520',
+            color: '#B8411F',
             desc: 'Small steps you repeat until they feel easy.',
         },
         {
@@ -65,7 +65,7 @@ const MainDashboard = () => {
             name: 'Focus',
             path: '/focus',
             icon: Brain,
-            color: '#1E3D34',
+            color: '#23272C',
             desc: 'Timers and rooms to help you stay on task.',
         },
         {
@@ -73,7 +73,7 @@ const MainDashboard = () => {
             name: 'Time',
             path: '/time',
             icon: Clock,
-            color: '#4A6B58',
+            color: '#4C6B7D',
             desc: 'Tasks and reviews that match your energy.',
         },
         {
@@ -89,7 +89,7 @@ const MainDashboard = () => {
             name: 'Study',
             path: '/study',
             icon: BookOpen,
-            color: '#7E5115',
+            color: '#9C3418',
             desc: 'Flashcards, exams, and your courses in one place.',
         },
     ];

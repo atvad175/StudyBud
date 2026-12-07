@@ -5,7 +5,7 @@
 .authContainer {
     --auth-ink: #2a2119;
     --auth-muted: #7a7166;
-    --auth-gold: #D9B675;
+    --auth-gold: #F0A184;
     --auth-gold-deep: #b0701f;
     --auth-line: #e9dfcd;
     --auth-panel: #fdf9f1;
@@ -21,7 +21,7 @@
     color: var(--auth-ink);
     font-family: var(--font-sans);
     background:
-        radial-gradient(70rem 44rem at 8% -10%, rgba(30, 61, 52, 0.22), transparent 62%),
+        radial-gradient(70rem 44rem at 8% -10%, rgba(35, 39, 44, 0.22), transparent 62%),
         radial-gradient(60rem 40rem at 100% 108%, rgba(150, 108, 58, 0.14), transparent 60%),
         #f7f1e6;
     overflow-x: hidden;
@@ -37,7 +37,7 @@
     border-radius: 30px;
     overflow: hidden;
     background: var(--auth-panel);
-    border: 1px solid rgba(30, 61, 52, 0.22);
+    border: 1px solid rgba(35, 39, 44, 0.22);
     box-shadow:
         0 60px 120px -70px rgba(58, 40, 22, 0.55),
         0 18px 48px -32px rgba(58, 40, 22, 0.35);
@@ -62,11 +62,11 @@
     display: flex;
     flex-direction: column;
     padding: clamp(2rem, 3.8vw, 3.2rem);
-    color: #F1F4EF;
+    color: #F7F3EB;
     overflow: hidden;
     isolation: isolate;
     background:
-        radial-gradient(38rem 30rem at 96% 4%, rgba(30, 61, 52, 0.28), transparent 58%),
+        radial-gradient(38rem 30rem at 96% 4%, rgba(35, 39, 44, 0.28), transparent 58%),
         radial-gradient(30rem 26rem at 0% 100%, rgba(150, 96, 40, 0.24), transparent 62%),
         linear-gradient(155deg, #35271b 0%, #241b14 52%, #171210 100%);
 }
@@ -75,7 +75,7 @@
     content: '';
     position: absolute;
     inset: 14px;
-    border: 1px solid rgba(30, 61, 52, 0.2);
+    border: 1px solid rgba(35, 39, 44, 0.2);
     border-radius: 22px;
     pointer-events: none;
     z-index: 0;
@@ -90,7 +90,7 @@
     background: repeating-radial-gradient(
         circle at 50% 50%,
         transparent 0 34px,
-        rgba(30, 61, 52, 0.07) 34px 35px
+        rgba(35, 39, 44, 0.07) 34px 35px
     );
     pointer-events: none;
     z-index: 0;
@@ -112,9 +112,9 @@
     border-radius: 14px;
     color: #f9efdd;
     background:
-        radial-gradient(120% 120% at 30% 18%, rgba(246, 212, 155, 0.3) 0%, rgba(30, 61, 52, 0) 60%),
+        radial-gradient(120% 120% at 30% 18%, rgba(246, 212, 155, 0.3) 0%, rgba(35, 39, 44, 0) 60%),
         linear-gradient(150deg, #3b2c1e 0%, #241b14 60%, #191310 100%);
-    border: 1px solid rgba(30, 61, 52, 0.45);
+    border: 1px solid rgba(35, 39, 44, 0.45);
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 8px 18px -10px rgba(0, 0, 0, 0.7);
 }
 
@@ -136,7 +136,7 @@
 }
 
 .logoName span {
-    color: #F1F4EF;
+    color: #F7F3EB;
 }
 
 .logoName strong {
@@ -173,7 +173,7 @@
     line-height: 1.06;
     letter-spacing: -0.025em;
     font-weight: 700;
-    color: #F1F4EF;
+    color: #F7F3EB;
 }
 
 .brandStory h2 em {
@@ -212,8 +212,8 @@
     height: 2.15rem;
     border-radius: 11px;
     color: var(--auth-gold);
-    background: rgba(30, 61, 52, 0.1);
-    border: 1px solid rgba(30, 61, 52, 0.26);
+    background: rgba(35, 39, 44, 0.1);
+    border: 1px solid rgba(35, 39, 44, 0.26);
 }
 
 .benefitItem span:last-child {
@@ -225,7 +225,7 @@
 .benefitItem strong {
     font-size: 0.86rem;
     font-weight: 600;
-    color: #F1F4EF;
+    color: #F7F3EB;
 }
 
 .benefitItem small {
@@ -257,7 +257,7 @@
     right: -5rem;
     width: 16rem;
     height: 16rem;
-    background: rgba(30, 61, 52, 0.2);
+    background: rgba(35, 39, 44, 0.2);
 }
 
 .brandOrbTwo {
@@ -277,7 +277,7 @@
     justify-content: center;
     padding: clamp(1.75rem, 3.8vw, 3.2rem);
     background:
-        radial-gradient(30rem 22rem at 100% 0%, rgba(30, 61, 52, 0.1), transparent 60%),
+        radial-gradient(30rem 22rem at 100% 0%, rgba(35, 39, 44, 0.1), transparent 60%),
         var(--auth-panel);
 }
 
@@ -374,11 +374,11 @@
     outline: none;
     border-color: var(--auth-gold);
     background: #fffdf9;
-    box-shadow: 0 0 0 4px rgba(30, 61, 52, 0.18);
+    box-shadow: 0 0 0 4px rgba(35, 39, 44, 0.18);
 }
 
 .input:disabled {
-    background: #F5F7F3;
+    background: #F7F3EB;
     color: #9a9082;
     cursor: not-allowed;
 }
@@ -409,7 +409,7 @@
 }
 
 .passwordToggle:hover:not(:disabled) {
-    background: rgba(30, 61, 52, 0.14);
+    background: rgba(35, 39, 44, 0.14);
     color: #6b5c46;
 }
 
@@ -585,8 +585,8 @@
     margin: 0 auto 1rem;
     border-radius: 50%;
     color: var(--auth-gold-deep);
-    background: rgba(30, 61, 52, 0.14);
-    border: 1px solid rgba(30, 61, 52, 0.32);
+    background: rgba(35, 39, 44, 0.14);
+    border: 1px solid rgba(35, 39, 44, 0.32);
 }
 
 .confirmationState .heading {

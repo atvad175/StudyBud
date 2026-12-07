@@ -125,7 +125,7 @@ const EmotionalBuddy = () => {
                 <div className={styles.chatHistory} ref={scrollRef}>
                     {messages.map(msg => (
                         <div key={msg.id} className={`${styles.messageRow} ${msg.sender === 'user' ? styles.userRow : styles.buddyRow}`}>
-                            {msg.sender === 'buddy' && <div className={`${styles.avatar} ${styles.buddyAvatar}`} style={{ background: '#f8f9fa' }}><Heart size={16} color="var(--color-gold)" /></div>}
+                            {msg.sender === 'buddy' && <div className={`${styles.avatar} ${styles.buddyAvatar}`} style={{ background: '#FAF7F1' }}><Heart size={16} color="var(--color-gold)" /></div>}
                             <div className={`${styles.bubble} ${msg.sender === 'user' ? styles.userBubble : styles.buddyBubble}`}>
                                 {msg.text}
                             </div>
@@ -133,7 +133,7 @@ const EmotionalBuddy = () => {
                     ))}
                     {isTyping && (
                         <div className={`${styles.messageRow} ${styles.buddyRow}`}>
-                            <div className={`${styles.avatar} ${styles.buddyAvatar}`} style={{ background: '#f8f9fa' }}><Heart size={16} color="var(--color-gold)" /></div>
+                            <div className={`${styles.avatar} ${styles.buddyAvatar}`} style={{ background: '#FAF7F1' }}><Heart size={16} color="var(--color-gold)" /></div>
                             <div className={`${styles.bubble} ${styles.buddyBubble}`} style={{ padding: '1rem' }}>
                                 <div className={styles.typingDot}></div>
                                 <div className={styles.typingDot} style={{ margin: '0 4px' }}></div>

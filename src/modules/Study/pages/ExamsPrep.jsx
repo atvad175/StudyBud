@@ -216,15 +216,15 @@ const ExamsPrep = () => {
                                 ))}
 
                                 {/* Custom AI Card */}
-                                <div style={{ ...examCard, background: 'linear-gradient(135deg, #fff, #EEF2EC)', borderColor: '#ce93d8' }}>
+                                <div style={{ ...examCard, background: 'linear-gradient(135deg, #fff, #F1EBE1)', borderColor: '#ce93d8' }}>
                                     <div style={{ marginBottom: '1rem' }}>
-                                        <Sparkles size={24} color="#4A6B58" />
+                                        <Sparkles size={24} color="#4C6B7D" />
                                     </div>
                                     <h3 style={{ fontSize: '1.1rem', marginBottom: '0.5rem', color: '#6a1b9a' }}>AI Custom Exam</h3>
                                     <div style={{ fontSize: '0.9rem', color: 'var(--study-secondary)', marginBottom: '1.5rem' }}>
                                         Paste study material or topics and let AI generate a customized test for you.
                                     </div>
-                                    <button onClick={() => { setRequestedExamLabel('AI Custom Mock Exam'); setMode('config'); }} style={{...startBtn, background: '#4A6B58'}}>
+                                    <button onClick={() => { setRequestedExamLabel('AI Custom Mock Exam'); setMode('config'); }} style={{...startBtn, background: '#4C6B7D'}}>
                                         Configure
                                     </button>
                                 </div>
@@ -308,7 +308,7 @@ const ExamsPrep = () => {
                         <button 
                             onClick={generateAiExam} 
                             disabled={isGenerating}
-                            style={{ padding: '1rem', background: '#4A6B58', color: 'white', border: 'none', borderRadius: '12px', fontSize: '1.1rem', fontWeight: 600, cursor: isGenerating ? 'not-allowed' : 'pointer', opacity: isGenerating ? 0.7 : 1 }}
+                            style={{ padding: '1rem', background: '#4C6B7D', color: 'white', border: 'none', borderRadius: '12px', fontSize: '1.1rem', fontWeight: 600, cursor: isGenerating ? 'not-allowed' : 'pointer', opacity: isGenerating ? 0.7 : 1 }}
                         >
                             {isGenerating ? 'Generating Exam...' : 'Generate AI Mock Exam'}
                         </button>
@@ -346,8 +346,8 @@ const ExamsPrep = () => {
                                                 style={{ 
                                                     padding: '1rem 1.5rem', 
                                                     textAlign: 'left', 
-                                                    background: userAnswers[currentQuestion - 1] === opt ? 'rgba(85,239,196,0.1)' : '#f8f9fa', 
-                                                    border: `2px solid ${userAnswers[currentQuestion - 1] === opt ? '#3F6B4E' : '#e9ecef'}`, 
+                                                    background: userAnswers[currentQuestion - 1] === opt ? 'rgba(85,239,196,0.1)' : '#FAF7F1', 
+                                                    border: `2px solid ${userAnswers[currentQuestion - 1] === opt ? '#3F6172' : '#e9ecef'}`, 
                                                     borderRadius: '12px', 
                                                     cursor: 'pointer', 
                                                     fontSize: '1.05rem',
@@ -408,7 +408,7 @@ const ExamsPrep = () => {
                                     <div key={idx} style={{ padding: '1rem', border: '1px solid #ffeaa7', background: '#fff9e6', borderRadius: '12px' }}>
                                         <div style={{ fontWeight: 600, marginBottom: '0.5rem' }}>Q{idx+1}: {q.question}</div>
                                         <div style={{ color: '#9E4A33', fontSize: '0.9rem' }}>Your answer: {userAnswers[idx] || 'Blank'}</div>
-                                        <div style={{ color: '#3F6B4E', fontSize: '0.9rem', fontWeight: 600 }}>Correct answer: {q.correctAnswer}</div>
+                                        <div style={{ color: '#3F6172', fontSize: '0.9rem', fontWeight: 600 }}>Correct answer: {q.correctAnswer}</div>
                                     </div>
                                 )
                             })}

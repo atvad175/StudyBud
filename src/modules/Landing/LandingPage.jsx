@@ -1,10 +1,66 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowRight, Brain, Users, Flame, Activity } from 'lucide-react';
+import { ArrowRight, Brain, Flame, Activity } from 'lucide-react';
 import LandingLayout from './LandingLayout';
+import ParticleField from '../../components/landing/ParticleField';
+import BlueprintReveal from '../../components/landing/BlueprintReveal';
+import ExplodedView from '../../components/landing/ExplodedView';
+import './landingEffects.css';
+
+/**
+ * Jelly scroll: cards lean into the direction of travel, then settle.
+ * One shared rAF writes a single custom property; CSS does the rest.
+ */
+const useJellyScroll = (rootRef) => {
+    useEffect(() => {
+        const root = rootRef.current;
+        if (!root) return undefined;
+        if (window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches) return undefined;
+
+        const items = Array.from(root.querySelectorAll('[data-jelly]'));
+        if (!items.length) return undefined;
+
+        let last = window.scrollY;
+        let current = 0;
+        let frame = 0;
+
+        const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+
+        const tick = () => {
+            frame = 0;
+            const now = window.scrollY;
+            const delta = now - last;
+            last = now;
+
+            const target = clamp(delta * 0.055, -2.2, 2.2);
+            current += (target - current) * 0.2;
+            if (Math.abs(current) < 0.008) current = 0;
+
+            for (const item of items) {
+                item.style.setProperty('--jelly', `${current.toFixed(3)}deg`);
+            }
+
+            if (current !== 0) frame = requestAnimationFrame(tick);
+        };
+
+        const onScroll = () => {
+            if (!frame) frame = requestAnimationFrame(tick);
+        };
+
+        window.addEventListener('scroll', onScroll, { passive: true });
+        return () => {
+            window.removeEventListener('scroll', onScroll);
+            if (frame) cancelAnimationFrame(frame);
+            for (const item of items) item.style.removeProperty('--jelly');
+        };
+    }, [rootRef]);
+};
 
 const LandingPage = () => {
     const navigate = useNavigate();
+    const jellyRef = useRef(null);
+
+    useJellyScroll(jellyRef);
 
     useEffect(() => {
         const observerOptions = {
@@ -29,147 +85,72 @@ const LandingPage = () => {
         return () => observer.disconnect();
     }, []);
 
+    const signUp = () => navigate('/login', { state: { mode: 'signup' } });
+    const toBento = () => document.getElementById('bento')?.scrollIntoView({ behavior: 'smooth' });
+
     return (
         <LandingLayout>
             <section className="landing-hero">
-                <h1 className="hero-title fade-in-up" style={{ animationDelay: '0.15s' }}>
-                    Build discipline. <br />
-                    <span>Excel in your studies.</span> <br />
-                    <span className="text-gradient" style={{ fontStyle: 'italic' }}>
-                        Design your dream life.
-                    </span>
-                </h1>
+                <div className="hero-copy">
+                    <p className="hero-eyebrow">Student OS · Spaced repetition</p>
 
-                <p className="hero-subtitle fade-in-up" style={{ animationDelay: '0.35s', maxWidth: '900px', margin: '0 auto', lineHeight: '1.6', fontSize: '1.1rem' }}>
-                    Study, focus, and build better routines in one place. StudyBud brings together subject-specific study strategies, flashcards, exam practice, focus tools, and small habits—so you know what to work on next and can see your progress over time.
-                </p>
+                    <h1 className="hero-title">
+                        Learn it <span className="hero-title__haze">once.</span>
+                        <br />
+                        Keep it <span className="hero-title__ember">forever.</span>
+                    </h1>
 
-                <div
-                    className="fade-in-up"
-                    style={{
-                        animationDelay: '0.5s',
-                        marginTop: '2.5rem',
-                        display: 'flex',
-                        flexWrap: 'wrap',
-                        gap: '1rem',
-                        justifyContent: 'center',
-                        alignItems: 'center',
-                    }}
-                >
-                    <button
-                        type="button"
-                        onClick={() => navigate('/login', { state: { mode: 'signup' } })}
-                        className="btn-primary large-btn pulse-glow"
-                    >
-                        Start free <ArrowRight size={20} aria-hidden />
-                    </button>
-                    <button
-                        type="button"
-                        onClick={() => document.getElementById('bento')?.scrollIntoView({ behavior: 'smooth' })}
-                        className="btn-secondary large-btn"
-                    >
-                        See what is inside
-                    </button>
+                    <p className="hero-lede">
+                        One calm dashboard for your habits, focus sessions, flashcards and exam practice —
+                        built on spaced repetition, so what you study on Monday is still there on Friday.
+                    </p>
+
+                    <div className="hero-actions">
+                        <button type="button" onClick={signUp} className="btn-primary large-btn">
+                            Start free <ArrowRight size={18} aria-hidden />
+                        </button>
+                        <button type="button" onClick={toBento} className="hero-quiet">
+                            See what is inside
+                        </button>
+                    </div>
+
+                    <ul className="hero-spec">
+                        <li>Focus timer</li>
+                        <li>Spaced recall</li>
+                        <li>Exam practice</li>
+                        <li>Free in beta</li>
+                    </ul>
                 </div>
 
-                <div className="hero-mockup fade-in-up" style={{ animationDelay: '0.65s' }}>
-                    <div className="mockup-header">
-                        <div className="dot" style={{ background: '#FF5F56' }} />
-                        <div className="dot" style={{ background: '#FFBD2E' }} />
-                        <div className="dot" style={{ background: '#27C93F' }} />
-                    </div>
-                    <div style={{ display: 'flex', gap: '1.5rem', alignItems: 'center', flexWrap: 'wrap' }}>
-                        <div style={{ flex: '1 1 200px' }}>
-                            <div
-                                style={{
-                                    fontSize: '0.75rem',
-                                    color: '#D9B675',
-                                    textTransform: 'uppercase',
-                                    letterSpacing: '0.12em',
-                                    marginBottom: '0.5rem',
-                                }}
-                            >
-                                Today at a glance
-                            </div>
-                            <div
-                                style={{
-                                    fontSize: '1.35rem',
-                                    fontFamily: "'Cormorant Garamond', serif",
-                                    marginBottom: '0.5rem',
-                                    color: '#fff',
-                                }}
-                            >
-                                Focus session on track
-                            </div>
-                            <div
-                                style={{
-                                    height: '4px',
-                                    width: '100%',
-                                    background: 'rgba(255,255,255,0.1)',
-                                    borderRadius: '2px',
-                                    overflow: 'hidden',
-                                }}
-                            >
-                                <div
-                                    style={{
-                                        height: '100%',
-                                        width: '78%',
-                                        background: 'linear-gradient(90deg, #C08F45, #D9B675)',
-                                    }}
-                                />
-                            </div>
-                        </div>
-                        <div
-                            style={{
-                                width: '72px',
-                                height: '72px',
-                                borderRadius: '50%',
-                                border: '4px solid rgba(201,136,58,0.3)',
-                                borderTopColor: '#C08F45',
-                                animation: 'spin 4s linear infinite',
-                            }}
-                            aria-hidden
-                        />
-                    </div>
+                <div className="hero-stage">
+                    <ParticleField src="/media/hero-desk.jpg" />
+                    <span className="hero-stage__note">90,000 points — move your cursor</span>
                 </div>
+
+                <span className="hero-scroll" aria-hidden="true">
+                    Scroll
+                </span>
             </section>
 
             <section
                 id="bento"
-                className="reveal-section"
-                style={{ padding: '6rem 1.5rem 5rem', maxWidth: '1400px', margin: '0 auto' }}
+                ref={jellyRef}
+                className="reveal-section bento-section"
             >
-                <div className="text-center stagger-item" style={{ marginBottom: '4rem' }}>
-                    <h2
-                        style={{
-                            fontSize: 'clamp(2.25rem, 5vw, 3.5rem)',
-                            fontFamily: "'Cormorant Garamond', serif",
-                            marginBottom: '1rem',
-                            lineHeight: 1.12,
-                            color: '#fff',
-                        }}
-                    >
-                        Everything in one calm dashboard
-                    </h2>
-                    <p
-                        style={{
-                            fontSize: '1.15rem',
-                            color: 'rgba(255,255,255,0.82)',
-                            maxWidth: '36rem',
-                            margin: '0 auto',
-                            lineHeight: 1.65,
-                        }}
-                    >
-                        Each part of StudyBud works together: your habits, your focus timer, your schedule, your
-                        mood, and your subjects — so you spend less time juggling apps and more time learning.
+                <div className="text-center stagger-item bento-head">
+                    <h2>Everything in one calm dashboard</h2>
+                    <p>
+                        Each part of StudyBud works together: your habits, your focus timer, your schedule,
+                        your mood, and your subjects — so you spend less time juggling apps and more time
+                        learning.
                     </p>
                 </div>
 
-                <div className="bento-grid">
-                    <div className="bento-box bento-large stagger-item">
+                <div className="bento-grid stagger-item">
+                    <div className="bento-box bento-large" data-jelly style={{ '--jelly-depth': 0.7 }}>
                         <div className="bento-content">
-                            <Brain color="#C08F45" size={40} style={{ marginBottom: '1.25rem' }} />
-                            <h3 className="bento-title">AI Life & Skill Coach (Gemini)</h3>
+                            <Brain color="#e4572e" size={40} strokeWidth={1.5} style={{ marginBottom: '1.25rem' }} />
+                            <h3 className="bento-title">AI Life &amp; Skill Coach (Gemini)</h3>
                             <p className="bento-desc">
                                 Chat with an AI that coaches you on discipline, habits, and skill mastery. It asks
                                 the right questions so you cultivate a growth mindset and overcome your limits.
@@ -189,11 +170,9 @@ const LandingPage = () => {
                         </div>
                     </div>
 
-
-
-                    <div className="bento-box bento-medium stagger-item">
+                    <div className="bento-box bento-medium" data-jelly style={{ '--jelly-depth': 1.4 }}>
                         <div className="bento-content">
-                            <Flame color="#FF5F56" size={32} style={{ marginBottom: '1rem' }} />
+                            <Flame color="#f0a184" size={32} strokeWidth={1.5} style={{ marginBottom: '1rem' }} />
                             <h3 className="bento-title">Tiny habits, clear streaks</h3>
                             <p className="bento-desc">
                                 Pick one small habit. Mark it done. Watch your streak grow. Small steps beat big
@@ -202,27 +181,15 @@ const LandingPage = () => {
                         </div>
                         <div className="bento-visual">
                             <div className="streak-mock">
-                                <div
-                                    style={{
-                                        fontSize: '2.75rem',
-                                        fontWeight: 700,
-                                        color: '#FF5F56',
-                                        fontFamily: 'Outfit, sans-serif',
-                                    }}
-                                >
-                                    42<span style={{ fontSize: '1rem' }}> days</span>
+                                <div className="streak-mock__count">
+                                    42<span> days</span>
                                 </div>
-                                <div style={{ display: 'flex', gap: '4px', marginTop: '10px' }}>
+                                <div className="streak-mock__week">
                                     {[1, 1, 1, 1, 1, 1, 0.5].map((val, i) => (
-                                        <div
+                                        <span
                                             key={i}
-                                            style={{
-                                                width: '12px',
-                                                height: '12px',
-                                                borderRadius: '3px',
-                                                background:
-                                                    val === 1 ? '#FF5F56' : 'rgba(255,95,86,0.25)',
-                                            }}
+                                            className="streak-mock__day"
+                                            style={{ opacity: val === 1 ? 1 : 0.28 }}
                                         />
                                     ))}
                                 </div>
@@ -230,63 +197,65 @@ const LandingPage = () => {
                         </div>
                     </div>
 
-                    <div className="bento-box bento-panoramic stagger-item">
+                    <div className="bento-box bento-panoramic" data-jelly style={{ '--jelly-depth': 0.9 }}>
                         <div className="bento-content" style={{ maxWidth: '520px' }}>
-                            <Activity color="#A7C0B0" size={32} style={{ marginBottom: '1rem' }} />
+                            <Activity color="#c6d8e6" size={32} strokeWidth={1.5} style={{ marginBottom: '1rem' }} />
                             <h3 className="bento-title">Time and energy that fit you</h3>
                             <p className="bento-desc">
                                 Note when you focus best. Plan harder work for those hours. StudyBud helps you
                                 match tasks to your real energy — not a perfect schedule you cannot keep.
                             </p>
                         </div>
-                        <div
-                            className="bento-visual"
-                            style={{
-                                position: 'absolute',
-                                right: 0,
-                                bottom: 0,
-                                width: '50%',
-                                height: '100%',
-                                display: 'flex',
-                                alignItems: 'flex-end',
-                                justifyContent: 'flex-end',
-                                padding: '2rem',
-                            }}
-                        >
+                        <div className="bento-visual bento-visual--chart">
                             <svg viewBox="0 0 200 100" style={{ width: '100%', height: 'auto', overflow: 'visible' }}>
                                 <path
                                     d="M0,80 Q20,20 50,20 T100,50 T150,10 T200,80"
                                     fill="none"
-                                    stroke="#A7C0B0"
-                                    strokeWidth="4"
+                                    stroke="#c6d8e6"
+                                    strokeWidth="2.5"
                                     strokeLinecap="round"
                                     className="svg-draw"
                                 />
-                                <circle cx="150" cy="10" r="6" fill="#A7C0B0" />
+                                <circle cx="150" cy="10" r="5" fill="#e4572e" />
                             </svg>
                         </div>
                     </div>
                 </div>
             </section>
 
-            <section className="reveal-section" style={{ padding: '2rem 1.5rem 4rem', maxWidth: '900px', margin: '0 auto' }}>
+            <section className="reveal-section motion-section" aria-labelledby="surface-title">
+                <div className="motion-section__head">
+                    <h2 id="surface-title">Look underneath.</h2>
+                    <p>
+                        The interface is the surface of a system that already knows what you should do next.
+                        Move the cursor across the desk to see what it is sitting on.
+                    </p>
+                </div>
+
+                <BlueprintReveal
+                    src="/media/desk-flatlay.jpg"
+                    eyebrow="Under the surface"
+                    title="Every tool shares one memory of you."
+                    note="Move your cursor to look underneath"
+                >
+                    <p>
+                        Your streak, your focus minutes and your recall history are the same data, read three
+                        ways. That is why the app can pick the next task instead of handing you a blank planner.
+                    </p>
+                </BlueprintReveal>
+            </section>
+
+            <ExplodedView />
+
+            <section className="reveal-section motion-section" style={{ paddingBottom: 'clamp(2rem, 6vh, 4rem)' }}>
                 <div className="landing-glass-panel stagger-item">
-                    <h2
-                        style={{
-                            fontFamily: "'Cormorant Garamond', serif",
-                            fontSize: 'clamp(1.75rem, 4vw, 2.25rem)',
-                            marginBottom: '1rem',
-                            color: '#fff',
-                        }}
-                    >
-                        Who is StudyBud for?
-                    </h2>
-                    <p style={{ marginBottom: '1rem', color: 'rgba(255,255,255,0.85)', lineHeight: 1.7 }}>
+                    <h2>Who is StudyBud for?</h2>
+                    <p style={{ marginBottom: '1rem' }}>
                         StudyBud is for students and lifelong learners who want a calmer way to plan their work,
                         practise what they learn, and build routines that last. Start with one task, use the tools
                         that help, and grow your system as you go.
                     </p>
-                    <p style={{ margin: 0, color: 'rgba(255,255,255,0.82)', lineHeight: 1.7 }}>
+                    <p style={{ margin: 0 }}>
                         Create an account to save your profile and study progress across sessions. StudyBud
                         currently uses email-and-password sign-in; Google and Microsoft sign-in are not available yet.
                     </p>
@@ -296,36 +265,19 @@ const LandingPage = () => {
             <section className="reveal-section" style={{ padding: '2rem 1.5rem 6rem', textAlign: 'center' }}>
                 <div className="stagger-item cta-glass">
                     <div className="glow-behind" aria-hidden />
-                    <h2
-                        style={{
-                            fontSize: 'clamp(2rem, 5vw, 3.25rem)',
-                            fontFamily: "'Cormorant Garamond', serif",
-                            marginBottom: '1.25rem',
-                            lineHeight: 1.12,
-                        }}
-                    >
-                        Ready to design your dream life?
-                    </h2>
-                    <p
-                        style={{
-                            fontSize: '1.15rem',
-                            marginBottom: '2rem',
-                            maxWidth: '32rem',
-                            margin: '0 auto 2rem',
-                            lineHeight: 1.65,
-                        }}
-                    >
+                    <h2>Ready to design your dream life?</h2>
+                    <p className="cta-glass__lede">
                         Set up your profile in a few short steps. No credit card. Free while we are in beta.
                     </p>
                     <button
                         type="button"
-                        onClick={() => navigate('/login', { state: { mode: 'signup' } })}
-                        className="btn-primary large-btn pulse-glow"
-                        style={{ fontSize: '1.15rem', padding: '1.1rem 2.75rem' }}
+                        onClick={signUp}
+                        className="btn-primary large-btn"
+                        style={{ fontSize: '1.05rem', padding: '1.05rem 2.5rem' }}
                     >
                         Create your free account
                     </button>
-                    <p style={{ marginTop: '1.75rem', fontSize: '0.95rem', color: 'rgba(255,255,255,0.65)' }}>
+                    <p className="cta-glass__foot">
                         Use your email to join the community — no complex setup required.
                     </p>
                 </div>

@@ -360,7 +360,7 @@ const Flashcards = () => {
                 </div>
             )}
             {loadError && (
-                <div role="alert" style={{ padding: '1rem', marginBottom: '1.5rem', borderRadius: '12px', background: '#F1F4EF', color: '#7a4b00' }}>
+                <div role="alert" style={{ padding: '1rem', marginBottom: '1.5rem', borderRadius: '12px', background: '#F7F3EB', color: '#7a4b00' }}>
                     <p>{loadError}</p>
                     <button type="button" onClick={() => window.location.reload()} style={{ marginTop: '0.75rem', padding: '0.65rem 1rem', borderRadius: '10px', border: '1px solid currentColor', background: 'transparent', cursor: 'pointer' }}>Retry</button>
                 </div>
@@ -442,7 +442,7 @@ const Flashcards = () => {
                                             <Layers size={24} />
                                         </div>
                                         {due > 0 && (
-                                            <span style={{ backgroundColor: '#F1F4EF', color: '#9A6520', padding: '0.3rem 0.8rem', borderRadius: '100px', fontSize: '0.8rem', fontWeight: 600 }}>
+                                            <span style={{ backgroundColor: '#F7F3EB', color: '#B8411F', padding: '0.3rem 0.8rem', borderRadius: '100px', fontSize: '0.8rem', fontWeight: 600 }}>
                                                 {due} due for review
                                             </span>
                                         )}
@@ -522,7 +522,7 @@ const Flashcards = () => {
                                         <div style={{ fontSize: '1rem', color: 'var(--color-soft-black)' }}>{c.back}</div>
                                     </div>
                                     {isDue && (
-                                        <div style={{ position: 'absolute', top: '10px', right: '10px', width: '8px', height: '8px', borderRadius: '50%', backgroundColor: '#9A6520' }} title="Due for review"></div>
+                                        <div style={{ position: 'absolute', top: '10px', right: '10px', width: '8px', height: '8px', borderRadius: '50%', backgroundColor: '#B8411F' }} title="Due for review"></div>
                                     )}
                                 </div>
                             );

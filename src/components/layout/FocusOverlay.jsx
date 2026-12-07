@@ -42,18 +42,18 @@ const FocusOverlay = () => {
                     position: 'relative'
                 }}>
                     {isActive ? (
-                        <div style={{ color: '#C08F45', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+                        <div style={{ color: '#E4572E', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
                             <Timer size={24} />
                         </div>
                     ) : (
-                        <div style={{ color: '#C08F45' }}>
+                        <div style={{ color: '#E4572E' }}>
                             <Music size={24} style={{ animation: isPlaying ? 'rotate 4s linear infinite' : 'none' }} />
                         </div>
                     )}
                     {/* Activity dot */}
                     <div style={{
                         position: 'absolute', top: '15px', right: '15px', width: '8px', height: '8px',
-                        borderRadius: '50%', background: isPlaying || (isActive && !isPaused) ? '#6F927E' : '#C08F45',
+                        borderRadius: '50%', background: isPlaying || (isActive && !isPaused) ? '#7A8A96' : '#E4572E',
                         border: '2px solid white'
                     }} />
                 </div>
@@ -68,7 +68,7 @@ const FocusOverlay = () => {
                                 width: '36px', height: '36px', borderRadius: '12px', 
                                 background: 'var(--color-gold)', 
                                 color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center',
-                                boxShadow: '0 4px 12px rgba(201, 136, 58, 0.2)'
+                                boxShadow: '0 4px 12px rgba(228, 87, 46, 0.2)'
                             }}>
                                 {isActive ? <Timer size={18} /> : <Headphones size={18} />}
                             </div>
@@ -100,10 +100,10 @@ const FocusOverlay = () => {
                     {/* Timer Section */}
                     {isActive && (
                         <div style={{ 
-                            background: 'rgba(201, 136, 58, 0.05)', 
+                            background: 'rgba(228, 87, 46, 0.05)', 
                             padding: '1rem', 
                             borderRadius: '20px',
-                            border: '1px solid rgba(201, 136, 58, 0.1)',
+                            border: '1px solid rgba(228, 87, 46, 0.1)',
                             display: 'flex', 
                             justifyContent: 'space-between', 
                             alignItems: 'center'
@@ -120,9 +120,9 @@ const FocusOverlay = () => {
                                 onClick={(e) => { e.stopPropagation(); isPaused ? resumeSession() : pauseSession(); }}
                                 style={{ 
                                     width: '48px', height: '48px', borderRadius: '16px', 
-                                    background: '#C08F45', color: '#fff',
+                                    background: '#E4572E', color: '#fff',
                                     border: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center', 
-                                    cursor: 'pointer', boxShadow: '0 4px 15px rgba(201, 136, 58, 0.3)',
+                                    cursor: 'pointer', boxShadow: '0 4px 15px rgba(228, 87, 46, 0.3)',
                                     transition: 'transform 0.2s'
                                 }}
                                 onMouseEnter={(e) => e.currentTarget.style.transform = 'scale(1.05)'}
@@ -162,7 +162,7 @@ const FocusOverlay = () => {
                                 </div>
                                 <button 
                                     onClick={(e) => { e.stopPropagation(); togglePlay(activePlaylist); }}
-                                    style={{ background: 'white', border: 'none', width: '36px', height: '36px', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', color: '#C08F45', boxShadow: '0 2px 8px rgba(0,0,0,0.05)' }}
+                                    style={{ background: 'white', border: 'none', width: '36px', height: '36px', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', color: '#E4572E', boxShadow: '0 2px 8px rgba(0,0,0,0.05)' }}
                                 >
                                     {isPlaying ? <Pause size={18} fill="currentColor" /> : <Play size={18} fill="currentColor" />}
                                 </button>
