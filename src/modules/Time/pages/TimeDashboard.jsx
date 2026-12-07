@@ -158,10 +158,10 @@ const TimeDashboard = () => {
             {/* Suggested tasks — restored the previously computed but hidden recommendation list. */}
             <section className={styles.briefingCard} aria-labelledby="suggested-tasks-title">
                 <div style={{ position: 'relative', zIndex: 1 }}>
-                    <span style={{ display: 'block', marginBottom: '0.5rem', color: '#E7BD7B', fontSize: '0.72rem', fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase' }}>
+                    <span style={{ display: 'block', marginBottom: '0.5rem', color: '#F0A184', fontSize: '0.72rem', fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase' }}>
                         YOUR NEXT STEP
                     </span>
-                    <h2 id="suggested-tasks-title" style={{ margin: '0 0 0.5rem', fontSize: '1.5rem', fontFamily: 'var(--font-serif)', color: '#FFFAF2' }}>
+                    <h2 id="suggested-tasks-title" style={{ margin: '0 0 0.5rem', fontSize: '1.5rem', fontFamily: 'var(--font-serif)', color: '#FBF8F2' }}>
                         {topTasks.length ? 'A few tasks to consider' : 'Add your first task'}
                     </h2>
                     <p style={{ margin: '0 0 1.25rem', maxWidth: 620, color: 'rgba(255,255,255,0.72)', lineHeight: 1.55, fontSize: '0.9rem' }}>
@@ -223,7 +223,7 @@ const TimeDashboard = () => {
                 </NavLink>
 
                 <NavLink to="energy" className={`${styles.card} ${styles.floatingCard} ${styles.holographic}`} style={{ animationDelay: '0.2s' }}>
-                    <div className={styles.iconBox} style={{ background: 'linear-gradient(135deg, #EDF1EE 0%, #fff 100%)', color: '#2980b9' }}><Zap size={32} /></div>
+                    <div className={styles.iconBox} style={{ background: 'linear-gradient(135deg, #F1EBE1 0%, #fff 100%)', color: '#2980b9' }}><Zap size={32} /></div>
                     <span className={styles.statusTag}>Step 2</span>
                     <h2>Energy Match</h2>
                     <p>Match tasks to your energy levels throughout the day.</p>

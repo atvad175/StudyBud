@@ -208,8 +208,8 @@ const WeeklyReview = () => {
               display: 'inline-block',
               padding: '0.4rem 1rem', 
               borderRadius: '100px', 
-              backgroundColor: score > 70 ? '#e8f5e9' : score >= 40 ? '#F7F3EB' : '#ffebee', 
-              color: score > 70 ? '#2e7d32' : score >= 40 ? '#f57f17' : '#c62828',
+              backgroundColor: score > 70 ? '#FBF3EC' : score >= 40 ? '#F7F3EB' : '#ffebee', 
+              color: score > 70 ? '#3F6172' : score >= 40 ? '#f57f17' : '#c62828',
               fontWeight: 600,
               fontSize: '0.9rem'
             }}>

@@ -639,7 +639,7 @@ const Flashcards = () => {
                         <button 
                             onClick={(e) => { e.stopPropagation(); handleRateCard(true); }}
                             disabled={isSaving}
-                            style={{ flex: 1, padding: '1.2rem', borderRadius: '16px', border: '1px solid #c8e6c9', backgroundColor: '#e8f5e9', color: '#2e7d32', fontSize: '1.1rem', fontWeight: 600, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem' }}
+                            style={{ flex: 1, padding: '1.2rem', borderRadius: '16px', border: '1px solid #c8e6c9', backgroundColor: '#FBF3EC', color: '#3F6172', fontSize: '1.1rem', fontWeight: 600, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem' }}
                         >
                             <Check size={20} /> Easy <span style={{ fontSize: '0.8rem', fontWeight: 400 }}>(in 3 days)</span>
                         </button>

@@ -196,7 +196,7 @@
 }
 
 .errorMessage {
-    background: #F2F4F0;
+    background: #F7F3EB;
     border: 1px solid #e8c28d;
     color: #9C3418;
 }
@@ -283,7 +283,7 @@
     padding: 1.15rem 1.25rem;
     border: 1px solid #e8c28d;
     border-radius: 18px;
-    background: #F2F4F0;
+    background: #F7F3EB;
     color: #9C3418;
 }
 

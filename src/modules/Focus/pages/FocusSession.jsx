@@ -149,7 +149,7 @@ const FocusSession = () => {
                     boxSizing: 'border-box',
                     padding: '1rem 1.25rem',
                     borderRadius: '14px',
-                    background: '#F2F4F0',
+                    background: '#F7F3EB',
                     color: '#9C3418',
                     textAlign: 'center',
                 }}>

@@ -2,7 +2,7 @@
 
 :root {
     --study-primary: #14171A;
-    --study-secondary: #635F56;
+    --study-secondary: #5E5A52;
     --study-accent: #B8411F;
     --study-surface: #F7F3EB;
     --study-border: #E2DACC;
@@ -216,7 +216,7 @@
 
 .badgeEasy {
     background: #EDF2EA;
-    color: #2e7d32;
+    color: #3F6172;
 }
 
 .badgeMedium {

@@ -225,7 +225,7 @@ const StreakBoard = () => {
                 </div>
 
                 <div style={{ backgroundColor: 'white', borderRadius: '24px', padding: '2rem', boxShadow: 'var(--shadow-soft)', display: 'flex', alignItems: 'center', gap: '1.5rem' }}>
-                    <div style={{ width: '56px', height: '56px', borderRadius: '16px', backgroundColor: '#EDF1EE', color: '#1e88e5', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                    <div style={{ width: '56px', height: '56px', borderRadius: '16px', backgroundColor: '#F1EBE1', color: '#1e88e5', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                         <Percent size={28} />
                     </div>
                     <div>

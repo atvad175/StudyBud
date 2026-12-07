@@ -344,7 +344,7 @@
 
 .passwordHint {
     font-size: 0.7rem;
-    color: #7C867F;
+    color: #6A655C;
 }
 
 .input {
@@ -403,7 +403,7 @@
     border: none;
     border-radius: 9px;
     background: transparent;
-    color: #7C867F;
+    color: #6A655C;
     cursor: pointer;
     transition: background-color 0.2s, color 0.2s;
 }
@@ -516,7 +516,7 @@
     margin: 0;
     text-align: center;
     font-size: 0.72rem;
-    color: #7C867F;
+    color: #6A655C;
 }
 
 .modeSwitch {

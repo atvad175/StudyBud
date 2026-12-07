@@ -34,10 +34,10 @@ const SPOTIFY_PLAYLISTS = [
         description: 'Quiet, space-like sounds that fade into the background so you can focus.',
         icon: '🌌',
         mood: 'Flow State',
-        moodColor: '#3F51B5',
+        moodColor: '#23272C',
         spotifyId: '37i9dQZF1DX3Ogo9pFvBkY',
         gradient: 'linear-gradient(135deg, #0a1a3a 0%, #050d1e 100%)',
-        accentColor: '#3F51B5',
+        accentColor: '#23272C',
     },
     {
         id: 'nature',
@@ -240,7 +240,7 @@ const Beats = () => {
                                     <span style={{
                                         fontSize: '0.72rem',
                                         fontWeight: 700,
-                                        color: '#1DB954',
+                                        color: '#4C6B7D',
                                         display: 'flex',
                                         alignItems: 'center',
                                         gap: 4,

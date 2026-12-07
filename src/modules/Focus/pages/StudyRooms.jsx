@@ -46,7 +46,7 @@ const ROOMS = [
         desc: 'For night owls and odd schedules. Dim visual tone; the point is permission to work when the world is quiet.',
         meaning:
             'If your peak hours are late, this room aligns your environment with that reality instead of fighting it — less guilt, steadier sessions.',
-        color: '#3F51B5',
+        color: '#23272C',
     },
     {
         id: 'reading',

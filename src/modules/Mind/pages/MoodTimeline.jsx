@@ -13,7 +13,7 @@ const MoodTimeline = () => {
             id: log.id,
             date: new Date(log.created_at),
             type: 'Reflection',
-            tagColor: '#EDF1EE',
+            tagColor: '#F1EBE1',
             tagTextColor: '#1976d2',
             content: answerText || 'Deep insights logged.',
             moodDot: '#1976d2'

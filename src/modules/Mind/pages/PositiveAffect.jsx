@@ -122,7 +122,7 @@ const GrowthEngine = () => {
                         onClick={() => setActiveTab('journal')}
                         style={activeTab === 'journal' ? activeNavBtn : navBtn}
                     >
-                        <div style={iconBox(activeTab === 'journal' ? '#0984e3' : '#ccc')}>
+                        <div style={iconBox(activeTab === 'journal' ? '#3F6172' : '#ccc')}>
                             <BookOpen size={18} color="white" />
                         </div>
                         <div>
@@ -209,7 +209,7 @@ const GrowthEngine = () => {
                             <div style={{ ...feed, flex: 1, borderTop: '1px solid #eee', paddingTop: '1.5rem' }}>
                                 <h3 style={{ fontSize: '1.2rem', marginBottom: '1.5rem', color: '#444' }}>Previous Entries</h3>
                                 {filterEntries('journal').map((entry, i) => (
-                                    <div key={i} style={entryCard('#0984e3')}>
+                                    <div key={i} style={entryCard('#3F6172')}>
                                         <p style={{ whiteSpace: 'pre-wrap' }}>{entry.content}</p>
                                         <span style={dateStamp}>{new Date(entry.date).toLocaleDateString()}</span>
                                     </div>

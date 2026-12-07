@@ -234,13 +234,13 @@
 }
 
 .sectionAccentGreen {
-    --section-accent: #4C6B7D;
-    --toggle-on: #6b9d64;
+    --section-accent: #23272C;
+    --toggle-on: var(--color-gold);
 }
 
 .sectionAccentBlue {
     --section-accent: #23272C;
-    --toggle-on: #7b8fd4;
+    --toggle-on: var(--color-gold);
 }
 
 .sectionAccentRose {

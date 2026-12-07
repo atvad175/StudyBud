@@ -91,7 +91,7 @@ const FEATURES = [
                     </div>
                 </div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: '0.8rem', color: 'rgba(255,255,255,0.6)' }}>
-                    <Music2 size={13} color="#1DB954" />
+                    <Music2 size={13} color="#4C6B7D" />
                     Lo-fi Study Beats · playing
                 </div>
             </div>

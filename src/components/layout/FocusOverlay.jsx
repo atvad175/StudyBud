@@ -156,7 +156,7 @@ const FocusOverlay = () => {
                                         {activePlaylist.title}
                                     </div>
                                     <div style={{ fontSize: '0.7rem', color: '#666', display: 'flex', alignItems: 'center', gap: '4px' }}>
-                                        <div style={{ width: '6px', height: '6px', borderRadius: '50%', background: isPlaying ? '#1DB954' : '#ccc' }} />
+                                        <div style={{ width: '6px', height: '6px', borderRadius: '50%', background: isPlaying ? '#4C6B7D' : '#ccc' }} />
                                         Spotify Stream
                                     </div>
                                 </div>
