@@ -104,7 +104,6 @@ const ExplodedView = () => {
                         <p>{layer.body}</p>
                     </article>
                 ))}
-                <div className="explode__shadow" aria-hidden="true" />
             </div>
         </section>
     );

@@ -1,63 +1,74 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Inter+Tight:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
 
 :root {
   /* ------------------------------------------------------------------
-     Three voices, one accent.
+     Paper and ink.
 
-     Bone     #F4F0E8  the page. A warm paper neutral; large cool fields
-                       fatigue the eye, and warm paper reads as printed
-                       matter rather than software.
-     Ink      #14171A  text and structure. Near-black, never pure black:
-                       pure black on a light ground vibrates.
-     Ember    #E4572E  the single warm accent. Used on the one control
-                       you want pressed, never as decoration.
-     Haze     #C6D8E6  a cool tint of the neutral, for large display type
-                       on dark surfaces only.
+     Paper    #FBFAF7  the page. Not pure white: white is a screen, paper
+                       is a surface. Everything sits on it.
+     Surface  #FFFFFF  only cards that must lift off the paper.
+     Ink      #16181B  text and structure. Near-black, never pure black.
+     Ember    #E4572E  the single accent, and only on the button you want
+                       pressed or a mark that points at something.
+     Ember    #B8411F  the same accent as text: 4.8:1 on paper.
 
-     Buttons are ember with ink text (5.0:1), not white on orange (3.2:1).
-     Two colours do the work; ember stays under a tenth of the surface.
+     Structure is drawn with hairlines, not with shadows or glows. Type is
+     Inter Tight for display, Inter for reading, JetBrains Mono for labels.
      ------------------------------------------------------------------ */
-  --bone: #F4F0E8;
-  --ink: #14171A;
+  --paper: #FBFAF7;
+  --paper-2: #F3F0E9;
+  --surface: #FFFFFF;
+  --ink: #16181B;
+  --ink-2: #57595D;
+  --ink-3: #77736C;
+  --line: #E8E3D9;
+  --line-2: #D8D1C4;
   --ember: #E4572E;
-  --haze: #C6D8E6;
+  --ember-ink: #B8411F;
+  --ember-wash: #FBEAE3;
+  --ember-line: #F1CBB9;
+  --cool-ink: #4C6B7D;
+
+  --font-display: 'Inter Tight', 'Inter', -apple-system, 'Segoe UI', sans-serif;
+  --font-sans: 'Inter', -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', monospace;
+  /* Legacy alias: every heading that still asks for the serif now gets the
+     display sans, so no page is left in a different typographic voice. */
+  --font-serif: var(--font-display);
 
   /* Historical token names, now aliases so every module follows the three. */
-  --color-cream: var(--bone);
-  --color-beige: #EDE7DC;
-  --color-surface: #FBF8F2;
-  --color-surface-muted: #EFE9DF;
-  --color-warm-gray: #5E5A52;
+  --bone: var(--paper);
+  --color-cream: var(--paper);
+  --color-beige: var(--paper-2);
+  --color-surface: var(--surface);
+  --color-surface-muted: var(--paper-2);
+  --color-warm-gray: var(--ink-2);
   --color-soft-black: var(--ink);
-  --color-gold: #B8411F;
-  --color-gold-light: #F0A184;
+  --color-gold: var(--ember-ink);
+  --color-gold-light: var(--ember);
   --color-gold-hover: #9C3418;
-  --color-border: #E2DACC;
-  --color-border-strong: #C9C0AF;
+  --color-border: var(--line);
+  --color-border-strong: var(--line-2);
 
   /* Roles */
   --color-primary: var(--ink);
   --color-primary-hover: #262A2F;
-  --color-primary-soft: #EDE6DA;
-  --color-on-primary: #FBF8F2;
+  --color-primary-soft: #E9E5DC;
+  --color-on-primary: var(--paper);
   --color-accent: var(--ember);
-  --color-accent-light: #F0A184;
+  --color-accent-light: #E4572E;
   --color-stone: #23272C;
-  --color-haze: var(--haze);
+  --color-haze: #C6D8E6;
 
   /* Semantic accents — cool positive, warm negative, nothing neon. */
-  --color-sage: #4C6B7D;
+  --color-sage: var(--cool-ink);
   --color-rust: #A83A22;
   --color-success: #3F6172;
   --color-danger: #A83A22;
 
-  --color-accent-soft: rgba(228, 87, 46, 0.10);
-  --color-text-primary: var(--color-soft-black);
-  --color-text-secondary: var(--color-warm-gray);
-
-  /* Typography */
-  --font-serif: 'Playfair Display', Georgia, serif;
-  --font-sans: 'Inter', -apple-system, 'Segoe UI', sans-serif;
+  --color-accent-soft: rgba(228, 87, 46, 0.08);
+  --color-text-primary: var(--ink);
+  --color-text-secondary: var(--ink-2);
 
   /* Spacing */
   --spacing-xs: 0.5rem;
@@ -67,11 +78,11 @@
   --spacing-xl: 2.75rem;
 
   /* Shadows & radius: hairline borders carry the structure, shadows stay quiet. */
-  --shadow-soft: 0 1px 2px rgba(20, 23, 26, 0.04), 0 10px 28px -22px rgba(20, 23, 26, 0.35);
-  --shadow-card: 0 1px 2px rgba(20, 23, 26, 0.04);
-  --shadow-medium: 0 2px 4px rgba(20, 23, 26, 0.05), 0 14px 32px -24px rgba(20, 23, 26, 0.4);
-  --radius-card: 14px;
-  --radius-squircle: 10px;
+  --shadow-soft: 0 1px 2px rgba(22, 24, 27, 0.04), 0 12px 32px -24px rgba(22, 24, 27, 0.28);
+  --shadow-card: 0 1px 2px rgba(22, 24, 27, 0.04);
+  --shadow-medium: 0 2px 4px rgba(22, 24, 27, 0.05), 0 18px 40px -28px rgba(22, 24, 27, 0.32);
+  --radius-card: 12px;
+  --radius-squircle: 8px;
   --radius-pill: 999px;
 
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
@@ -85,11 +96,11 @@
 
 body {
   font-family: var(--font-sans);
-  background-color: var(--color-cream);
-  color: var(--color-text-primary);
+  background-color: var(--paper);
+  color: var(--ink);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  line-height: 1.6;
+  line-height: 1.55;
   position: relative;
 }
 
@@ -113,22 +124,21 @@ h3,
 h4,
 h5,
 h6 {
-  font-family: var(--font-serif);
+  font-family: var(--font-display);
   font-weight: 600;
-  color: var(--color-text-primary);
-  line-height: 1.2;
-  letter-spacing: -0.01em;
+  color: var(--ink);
+  line-height: 1.15;
+  letter-spacing: -0.022em;
 }
 
-/* Marketing pages set their own colours on dark backgrounds */
-.landing-root h1,
-.landing-root h2,
-.landing-root h3 {
-  color: inherit;
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
 }
 
 button {
-  font-family: var(--font-sans);
   cursor: pointer;
   border: none;
   background: none;
@@ -145,14 +155,14 @@ a {
 }
 
 :focus-visible {
-  outline: 2px solid var(--color-gold);
+  outline: 2px solid var(--ember-ink);
   outline-offset: 2px;
 }
 
 /* Scrollbar styling */
 ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 10px;
+  height: 10px;
 }
 
 ::-webkit-scrollbar-track {
@@ -160,13 +170,13 @@ a {
 }
 
 ::-webkit-scrollbar-thumb {
-  background-color: #D6CDBE;
+  background-color: #DAD3C6;
   border-radius: 999px;
-  border: 2px solid var(--color-cream);
+  border: 3px solid var(--paper);
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background-color: #BFB4A2;
+  background-color: #C3BAAB;
 }
 
 .page-container {

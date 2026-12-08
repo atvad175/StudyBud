@@ -9,7 +9,8 @@ const LandingLayout = ({ children }) => {
     const [scrolled, setScrolled] = useState(false);
 
     useEffect(() => {
-        const handleScroll = () => setScrolled(window.scrollY > 50);
+        const handleScroll = () => setScrolled(window.scrollY > 8);
+        handleScroll();
         window.addEventListener('scroll', handleScroll, { passive: true });
         return () => window.removeEventListener('scroll', handleScroll);
     }, []);
@@ -19,37 +20,33 @@ const LandingLayout = ({ children }) => {
     const navClass = (path) =>
         location.pathname === path ? 'nav-link is-active' : 'nav-link';
 
+    const LINKS = [
+        { path: '/features', label: 'Features' },
+        { path: '/mission', label: 'Mission' },
+        { path: '/about', label: 'Story' },
+        { path: '/community', label: 'Community' },
+    ];
+
     return (
         <div className="landing-root">
-            <div className="dynamic-bg" aria-hidden>
-                <div className="bg-orb orb-primary" />
-                <div className="bg-orb orb-secondary" />
-                <div className="bg-orb orb-tertiary" />
-                <div className="mesh-cortex" />
-            </div>
             <div className="noise-overlay" aria-hidden />
 
             <nav className={`landing-nav ${scrolled ? 'is-scrolled' : ''}`}>
-                <div
-                    className="landing-nav__left"
-                    style={{ display: 'flex', alignItems: 'center', height: '100%' }}
-                >
-                    <StudyBudLogo variant="onDark" size="sm" onClick={go('/landing')} />
+                <div className="landing-nav__left">
+                    <StudyBudLogo variant="onLight" size="xs" onClick={go('/landing')} />
                 </div>
 
                 <div className="landing-nav__center landing-nav__links">
-                    <button type="button" className={navClass('/features')} onClick={go('/features')}>
-                        Features
-                    </button>
-                    <button type="button" className={navClass('/mission')} onClick={go('/mission')}>
-                        Our Mission
-                    </button>
-                    <button type="button" className={navClass('/about')} onClick={go('/about')}>
-                        Our Story
-                    </button>
-                    <button type="button" className={navClass('/community')} onClick={go('/community')}>
-                        Community
-                    </button>
+                    {LINKS.map((link) => (
+                        <button
+                            key={link.path}
+                            type="button"
+                            className={navClass(link.path)}
+                            onClick={go(link.path)}
+                        >
+                            {link.label}
+                        </button>
+                    ))}
                 </div>
 
                 <div className="landing-nav__right landing-nav__actions">
@@ -67,8 +64,25 @@ const LandingLayout = ({ children }) => {
             </nav>
 
             <div className="landing-main">{children}</div>
+
+            <footer className="landing-footer">
+                <div className="landing-footer__inner">
+                    <StudyBudLogo variant="onLight" size="xs" onClick={go('/landing')} />
+                    <div className="landing-footer__links">
+                        {LINKS.map((link) => (
+                            <button key={link.path} type="button" onClick={go(link.path)}>
+                                {link.label}
+                            </button>
+                        ))}
+                        <button type="button" onClick={go('/login')}>
+                            Sign in
+                        </button>
+                    </div>
+                    <span className="landing-footer__note">© 2026 StudyBud</span>
+                </div>
+            </footer>
         </div>
     );
 };
 
-export default LandingLayout; 
+export default LandingLayout;

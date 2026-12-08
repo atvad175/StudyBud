@@ -3,6 +3,7 @@ import { Brain } from 'lucide-react';
 import styles from './StudyBudLogo.module.css';
 
 const sizeClass = {
+    xs: styles.sizeXs,
     sm: styles.sizeSm,
     md: styles.sizeMd,
     lg: styles.sizeLg,

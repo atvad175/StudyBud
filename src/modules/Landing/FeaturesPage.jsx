@@ -10,10 +10,10 @@ const FEATURES = [
     {
         id: 'ai',
         badge: 'Live Now',
-        badgeColor: '#3F6172',
+        badgeColor: 'var(--cool-ink)',
         icon: <Brain size={32} />,
-        iconBg: 'rgba(201,136,58,0.15)',
-        iconColor: '#F0A184',
+        iconBg: 'var(--ember-wash)',
+        iconColor: 'var(--ember-ink)',
         title: 'Bud — Your AI Life & Discipline Coach',
         tagline: 'Not Google. Not ChatGPT. Your personal mentor.',
         description: 'Bud doesn\'t give you the answer. Bud asks you the right questions — so you actually grow. Ask for a habit breakdown, get a skill explained, or just vent when things get hard. Bud adapts to your mood: candid, ruthless, or warm.',
@@ -23,25 +23,25 @@ const FEATURES = [
                 <div style={{ display: 'flex', gap: '0.75rem', alignItems: 'flex-end' }}>
                     <div style={{
                         width: 32, height: 32, borderRadius: '50%',
-                        background: 'linear-gradient(135deg, rgba(201,136,58,0.3), rgba(201,136,58,0.1))',
-                        border: '2px solid rgba(201,136,58,0.4)',
+                        background: 'linear-gradient(135deg, var(--ember-line), var(--ember-wash))',
+                        border: '2px solid var(--ember-line)',
                         display: 'flex', alignItems: 'center', justifyContent: 'center',
                         flexShrink: 0,
                     }}>
-                        <Sparkles size={14} color="#F0A184" />
+                        <Sparkles size={14} color="var(--ember-ink)" />
                     </div>
                     <div style={{
-                        background: 'rgba(201,136,58,0.12)', border: '1px solid rgba(201,136,58,0.25)',
+                        background: 'var(--ember-wash)', border: '1px solid var(--ember-line)',
                         borderRadius: '16px 16px 16px 4px', padding: '0.85rem 1.1rem',
-                        fontSize: '0.88rem', color: 'rgba(255,255,255,0.9)', maxWidth: '80%', lineHeight: 1.5,
+                        fontSize: '0.88rem', color: 'var(--ink-2)', maxWidth: '80%', lineHeight: 1.5,
                     }}>
                         Can you explain Newton's 3rd law in your own words — without looking it up?
                     </div>
                 </div>
                 <div style={{ display: 'flex', gap: '0.75rem', alignItems: 'flex-end', justifyContent: 'flex-end' }}>
                     <div style={{
-                        background: 'rgba(255,255,255,0.06)', borderRadius: '16px 16px 4px 16px',
-                        padding: '0.85rem 1.1rem', fontSize: '0.88rem', color: 'rgba(255,255,255,0.9)',
+                        background: 'var(--line)', borderRadius: '16px 16px 4px 16px',
+                        padding: '0.85rem 1.1rem', fontSize: '0.88rem', color: 'var(--ink-2)',
                         maxWidth: '75%', lineHeight: 1.5,
                     }}>
                         For every action there's an equal and opposite reaction...
@@ -51,7 +51,7 @@ const FEATURES = [
                     {[1,2,3].map(i => (
                         <div key={i} style={{
                             width: 6, height: 6, borderRadius: '50%',
-                            background: '#F0A184', opacity: 0.7,
+                            background: 'var(--ember-ink)', opacity: 0.7,
                             animation: `budDot ${0.6 + i*0.2}s infinite alternate ease-in-out`,
                         }} />
                     ))}
@@ -62,10 +62,10 @@ const FEATURES = [
     {
         id: 'focus',
         badge: 'Live Now',
-        badgeColor: '#3F6172',
+        badgeColor: 'var(--cool-ink)',
         icon: <Zap size={32} />,
-        iconBg: 'rgba(255,95,86,0.12)',
-        iconColor: '#E4572E',
+        iconBg: 'var(--ember-wash)',
+        iconColor: 'var(--ember)',
         title: 'Focus Timer + Sonic Landscapes',
         tagline: 'Deep work mode, beautifully designed.',
         description: 'Start a Pomodoro or deep-work session with one tap. Pair it with your Beats playlist — lo-fi, classical, ambient, nature sounds, or jazz — all streaming from Spotify directly inside the app.',
@@ -74,8 +74,8 @@ const FEATURES = [
             <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '1rem' }}>
                 <div style={{ position: 'relative', width: 100, height: 100 }}>
                     <svg viewBox="0 0 100 100" style={{ width: '100%', height: '100%', transform: 'rotate(-90deg)' }}>
-                        <circle cx="50" cy="50" r="42" fill="none" stroke="rgba(255,255,255,0.08)" strokeWidth="6"/>
-                        <circle cx="50" cy="50" r="42" fill="none" stroke="#E4572E" strokeWidth="6"
+                        <circle cx="50" cy="50" r="42" fill="none" stroke="var(--line)" strokeWidth="6"/>
+                        <circle cx="50" cy="50" r="42" fill="none" stroke="var(--ember)" strokeWidth="6"
                             strokeLinecap="round"
                             strokeDasharray={`${2 * Math.PI * 42}`}
                             strokeDashoffset={`${2 * Math.PI * 42 * 0.28}`}
@@ -86,11 +86,11 @@ const FEATURES = [
                         position: 'absolute', top: '50%', left: '50%', transform: 'translate(-50%,-50%)',
                         textAlign: 'center',
                     }}>
-                        <div style={{ fontSize: '1.5rem', fontWeight: 700, color: '#fff', fontFamily: 'monospace' }}>24:18</div>
-                        <div style={{ fontSize: '0.65rem', color: 'rgba(255,255,255,0.5)', textTransform: 'uppercase', letterSpacing: '0.08em' }}>remaining</div>
+                        <div style={{ fontSize: '1.5rem', fontWeight: 700, color: 'var(--ink)', fontFamily: 'monospace' }}>24:18</div>
+                        <div style={{ fontSize: '0.65rem', color: 'var(--ink-3)', textTransform: 'uppercase', letterSpacing: '0.08em' }}>remaining</div>
                     </div>
                 </div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: '0.8rem', color: 'rgba(255,255,255,0.6)' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: '0.8rem', color: 'var(--ink-3)' }}>
                     <Music2 size={13} color="#4C6B7D" />
                     Lo-fi Study Beats · playing
                 </div>
@@ -100,10 +100,10 @@ const FEATURES = [
     {
         id: 'habits',
         badge: 'Live Now',
-        badgeColor: '#3F6172',
+        badgeColor: 'var(--cool-ink)',
         icon: <Flame size={32} />,
-        iconBg: 'rgba(255,95,86,0.12)',
-        iconColor: '#E4572E',
+        iconBg: 'var(--ember-wash)',
+        iconColor: 'var(--ember)',
         title: 'Atomic Habits & Streak Engine',
         tagline: 'Small daily wins compound into identity change.',
         description: 'Based on James Clear\'s Atomic Habits — pick one tiny habit, mark it done each day, and watch your streak build. The Fission feature breaks big goals into micro-habits you can actually start tomorrow.',
@@ -111,7 +111,7 @@ const FEATURES = [
         visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', justifyContent: 'center' }}>
-                    <span style={{ fontSize: '2.5rem', fontWeight: 800, color: '#E4572E', fontFamily: 'Outfit,sans-serif' }}>
+                    <span style={{ fontSize: '2.5rem', fontWeight: 800, color: 'var(--ember)', fontFamily: 'Outfit,sans-serif' }}>
                         42<span style={{ fontSize: '1rem' }}> days</span>
                     </span>
                     <div style={{ display: 'flex', gap: 3, alignItems: 'flex-end' }}>
@@ -119,7 +119,7 @@ const FEATURES = [
                             <div key={i} style={{
                                 width: 10, borderRadius: 3,
                                 height: h,
-                                background: i === 6 ? 'rgba(255,95,86,0.3)' : '#E4572E',
+                                background: i === 6 ? 'var(--ember-line)' : 'var(--ember)',
                                 animation: `barGrow${i} 1s ease-out`,
                             }} />
                         ))}
@@ -129,7 +129,7 @@ const FEATURES = [
                     {Array(21).fill(0).map((_, i) => (
                         <div key={i} style={{
                             width: 10, height: 10, borderRadius: 3,
-                            background: i < 18 ? '#E4572E' : 'rgba(255,95,86,0.2)',
+                            background: i < 18 ? 'var(--ember)' : 'var(--ember-wash)',
                         }} />
                     ))}
                 </div>
@@ -139,10 +139,10 @@ const FEATURES = [
     {
         id: 'mind',
         badge: 'Live Now',
-        badgeColor: '#3F6172',
+        badgeColor: 'var(--cool-ink)',
         icon: <Heart size={32} />,
-        iconBg: 'rgba(91,141,238,0.12)',
-        iconColor: '#A9BECC',
+        iconBg: 'rgba(76,107,125,0.10)',
+        iconColor: 'var(--cool-ink)',
         title: 'Mind & Mood — The Mental Layer',
         tagline: 'Studying is emotional. Let\'s treat it that way.',
         description: 'Track your mood over time, offload anxious thoughts, do a guided breathing session, write reflections, and grow through positive psychology exercises. No therapy-speak — just a quiet corner when you need it.',
@@ -152,9 +152,9 @@ const FEATURES = [
                 <svg viewBox="0 0 220 80" style={{ width: '100%', height: 'auto', overflow: 'visible' }}>
                     <defs>
                         <linearGradient id="moodGrad" x1="0" y1="0" x2="1" y2="0">
-                            <stop offset="0%" stopColor="#E4572E" />
-                            <stop offset="50%" stopColor="#F0A184" />
-                            <stop offset="100%" stopColor="#A9BECC" />
+                            <stop offset="0%" stopColor="var(--ember)" />
+                            <stop offset="50%" stopColor="var(--ember-ink)" />
+                            <stop offset="100%" stopColor="var(--cool-ink)" />
                         </linearGradient>
                     </defs>
                     <path d="M0,60 Q20,50 40,45 T80,30 T120,40 T160,20 T220,25"
@@ -166,7 +166,7 @@ const FEATURES = [
                         return <circle key={i} cx={x} cy={y} r="5" fill="url(#moodGrad)" opacity="0.9" />;
                     })}
                 </svg>
-                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.7rem', color: 'rgba(255,255,255,0.4)', marginTop: 6 }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.7rem', color: 'var(--ink-3)', marginTop: 6 }}>
                     {['Mon','Tue','Wed','Thu','Fri','Sat'].map(d => <span key={d}>{d}</span>)}
                 </div>
             </div>
@@ -175,10 +175,10 @@ const FEATURES = [
     {
         id: 'time',
         badge: 'Live Now',
-        badgeColor: '#3F6172',
+        badgeColor: 'var(--cool-ink)',
         icon: <Clock size={32} />,
-        iconBg: 'rgba(76,175,80,0.12)',
-        iconColor: '#7A8A96',
+        iconBg: 'var(--paper-2)',
+        iconColor: 'var(--cool-ink)',
         title: 'Time & Energy Matching',
         tagline: 'Work with your biology, not against it.',
         description: 'Not all hours are equal. StudyBud helps you discover your peak energy windows, then schedules hard cognitive work for those slots. Miss a deadline? The system adapts — no shame, just an adjusted plan.',
@@ -196,12 +196,12 @@ const FEATURES = [
                     <div key={i} style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4 }}>
                         <div style={{
                             width: '100%', height: bar.h, borderRadius: '6px 6px 2px 2px',
-                            background: bar.active ? 'linear-gradient(180deg,#7A8A96,#3F6172)' : 'rgba(255,255,255,0.1)',
-                            border: bar.active ? '1px solid rgba(76,175,80,0.5)' : '1px solid rgba(255,255,255,0.08)',
+                            background: bar.active ? 'linear-gradient(180deg,#7A8A96,#3F6172)' : 'var(--line)',
+                            border: bar.active ? '1px solid var(--line-2)' : '1px solid var(--line)',
                             transition: 'all 0.3s',
-                            boxShadow: bar.active ? '0 4px 12px rgba(76,175,80,0.3)' : 'none',
+                            boxShadow: bar.active ? '0 4px 12px var(--line-2)' : 'none',
                         }} />
-                        <span style={{ fontSize: '0.62rem', color: 'rgba(255,255,255,0.4)' }}>{bar.label}</span>
+                        <span style={{ fontSize: '0.62rem', color: 'var(--ink-3)' }}>{bar.label}</span>
                     </div>
                 ))}
             </div>
@@ -210,10 +210,10 @@ const FEATURES = [
     {
         id: 'study',
         badge: 'Live Now',
-        badgeColor: '#3F6172',
+        badgeColor: 'var(--cool-ink)',
         icon: <BookOpen size={32} />,
-        iconBg: 'rgba(155,89,182,0.12)',
-        iconColor: '#93A3AE',
+        iconBg: 'rgba(76,107,125,0.10)',
+        iconColor: 'var(--ink-3)',
         title: 'Skill Mastery — Flashcards & Active Recall',
         tagline: 'Master what matters. Stop passive re-reading.',
         description: 'Create flashcard decks, run AI-generated quizzes on any skill, break large goals into steps, and track macro progress. Real learning science, built in.',
@@ -221,20 +221,20 @@ const FEATURES = [
         visual: (
             <div style={{ perspective: '600px' }}>
                 <div style={{
-                    background: 'rgba(155,89,182,0.15)', border: '1px solid rgba(155,89,182,0.3)',
+                    background: 'rgba(76,107,125,0.12)', border: '1px solid rgba(76,107,125,0.28)',
                     borderRadius: 16, padding: '1.25rem 1.5rem',
                     transform: 'rotateY(-8deg) rotateX(4deg)',
-                    boxShadow: '8px 8px 24px rgba(0,0,0,0.3)',
+                    boxShadow: '8px 8px 24px rgba(22,24,27,0.14)',
                 }}>
-                    <div style={{ fontSize: '0.7rem', color: 'rgba(255,255,255,0.5)', marginBottom: 8, textTransform: 'uppercase', letterSpacing: '0.1em' }}>
+                    <div style={{ fontSize: '0.7rem', color: 'var(--ink-3)', marginBottom: 8, textTransform: 'uppercase', letterSpacing: '0.1em' }}>
                         Flashcard · Biochemistry
                     </div>
-                    <div style={{ fontSize: '1rem', color: '#fff', fontWeight: 600, lineHeight: 1.4 }}>
+                    <div style={{ fontSize: '1rem', color: 'var(--ink)', fontWeight: 600, lineHeight: 1.4 }}>
                         What enzyme catalyzes the phosphorylation of glucose in glycolysis?
                     </div>
                     <div style={{
-                        marginTop: 12, paddingTop: 12, borderTop: '1px solid rgba(255,255,255,0.1)',
-                        fontSize: '0.9rem', color: 'rgba(155,89,182,0.9)', fontStyle: 'italic',
+                        marginTop: 12, paddingTop: 12, borderTop: '1px solid var(--line)',
+                        fontSize: '0.9rem', color: 'var(--cool-ink)', fontStyle: 'italic',
                     }}>
                         Hexokinase (Glucokinase in liver)
                     </div>
@@ -245,10 +245,10 @@ const FEATURES = [
     {
         id: 'community',
         badge: 'Coming Soon',
-        badgeColor: '#F0A184',
+        badgeColor: 'var(--ember-ink)',
         icon: <Users size={32} />,
-        iconBg: 'rgba(76,175,80,0.12)',
-        iconColor: '#7A8A96',
+        iconBg: 'var(--paper-2)',
+        iconColor: 'var(--cool-ink)',
         title: 'Community — The Campus',
         tagline: 'Same energy as an elite workspace. No chat noise.',
         description: 'Virtual rooms where you can sit alongside others who are building their future. See their timer running, feel the collective momentum. No pressure to talk — just the quiet company of driven peers.',
@@ -302,7 +302,7 @@ const FeaturesPage = () => {
             }}>
                 <p className="fade-in-up" style={{
                     fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '0.18em',
-                    color: '#F0A184', fontWeight: 700, marginBottom: '1.25rem',
+                    color: 'var(--ember-ink)', fontWeight: 700, marginBottom: '1.25rem',
                     animationDelay: '0.1s',
                 }}>
                     Features
@@ -311,25 +311,19 @@ const FeaturesPage = () => {
                     fontFamily: "var(--font-serif), serif",
                     fontSize: 'clamp(3rem,7vw,5.5rem)',
                     lineHeight: 1.08,
-                    color: '#fff',
+                    color: 'var(--ink)',
                     marginBottom: '1.5rem',
                     animationDelay: '0.2s',
                 }}>
                     Everything you need
                     <br />
-                    <span style={{
-                        background: 'linear-gradient(135deg, #fff 0%, #F0A184 100%)',
-                        WebkitBackgroundClip: 'text',
-                        WebkitTextFillColor: 'transparent',
-                        backgroundClip: 'text',
-                        fontStyle: 'italic',
-                    }}>
+                    <span style={{ color: 'var(--ink-3)' }}>
                         in one calm space.
                     </span>
                 </h1>
                 <p className="fade-in-up" style={{
                     fontSize: 'clamp(1.1rem,2vw,1.3rem)',
-                    color: 'rgba(255,255,255,0.82)',
+                    color: 'var(--ink-2)',
                     lineHeight: 1.7,
                     maxWidth: 580,
                     margin: '0 auto 2.5rem',
@@ -341,11 +335,11 @@ const FeaturesPage = () => {
 
                 {/* Stats bar */}
                 <div className="fade-in-up" style={{
-                    display: 'flex', justifyContent: 'center', gap: '3rem', flexWrap: 'wrap',
+                    display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: '1.5rem',
                     animationDelay: '0.5s',
                     padding: '2rem 2.5rem',
-                    background: 'rgba(255,255,255,0.03)',
-                    border: '1px solid rgba(255,255,255,0.08)',
+                    background: 'var(--paper-2)',
+                    border: '1px solid var(--line)',
                     borderRadius: '24px',
                     backdropFilter: 'blur(12px)',
                     maxWidth: 600,
@@ -358,8 +352,8 @@ const FeaturesPage = () => {
                         { n: '∞', label: 'Streaks possible' },
                     ].map(({ n, label }) => (
                         <div key={label} style={{ textAlign: 'center' }}>
-                            <div style={{ fontSize: '2rem', fontWeight: 800, color: '#F0A184', fontFamily: 'Outfit,sans-serif' }}>{n}</div>
-                            <div style={{ fontSize: '0.78rem', color: 'rgba(255,255,255,0.55)', textTransform: 'uppercase', letterSpacing: '0.08em' }}>{label}</div>
+                            <div style={{ fontSize: '2rem', fontWeight: 800, color: 'var(--ember-ink)', fontFamily: 'Outfit,sans-serif' }}>{n}</div>
+                            <div style={{ fontSize: '0.78rem', color: 'var(--ink-3)', textTransform: 'uppercase', letterSpacing: '0.08em' }}>{label}</div>
                         </div>
                     ))}
                 </div>
@@ -402,17 +396,17 @@ const FeaturesPage = () => {
                             <h2 style={{
                                 fontFamily: "var(--font-serif), serif",
                                 fontSize: 'clamp(2rem,4vw,2.75rem)',
-                                color: '#fff', lineHeight: 1.15,
+                                color: 'var(--ink)', lineHeight: 1.15,
                                 marginBottom: '1.25rem',
                             }}>
                                 {feat.title}
                             </h2>
-                            <p style={{ color: 'rgba(255,255,255,0.82)', lineHeight: 1.75, fontSize: '1.05rem', marginBottom: '1.5rem' }}>
+                            <p style={{ color: 'var(--ink-2)', lineHeight: 1.75, fontSize: '1.05rem', marginBottom: '1.5rem' }}>
                                 {feat.description}
                             </p>
                             <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
                                 {feat.bullets.map((b) => (
-                                    <li key={b} style={{ display: 'flex', alignItems: 'flex-start', gap: '0.6rem', color: 'rgba(255,255,255,0.78)', fontSize: '0.95rem' }}>
+                                    <li key={b} style={{ display: 'flex', alignItems: 'flex-start', gap: '0.6rem', color: 'var(--ink-2)', fontSize: '0.95rem' }}>
                                         <CheckCircle2 size={16} color={feat.iconColor} style={{ marginTop: 3, flexShrink: 0 }} />
                                         {b}
                                     </li>
@@ -425,8 +419,8 @@ const FeaturesPage = () => {
                             className="stagger-item"
                             style={{
                                 order: idx % 2 !== 0 ? 1 : 2,
-                                background: 'rgba(255,255,255,0.03)',
-                                border: '1px solid rgba(255,255,255,0.08)',
+                                background: 'var(--paper-2)',
+                                border: '1px solid var(--line)',
                                 borderRadius: '28px',
                                 padding: '2.5rem',
                                 backdropFilter: 'blur(16px)',
@@ -456,7 +450,7 @@ const FeaturesPage = () => {
                     {/* Divider */}
                     {idx < FEATURES.length - 1 && (
                         <div style={{
-                            height: 1, background: 'linear-gradient(90deg,transparent,rgba(255,255,255,0.07),transparent)',
+                            height: 1, background: 'linear-gradient(90deg,transparent,var(--line),transparent)',
                             marginTop: '4rem',
                         }} />
                     )}
@@ -470,11 +464,11 @@ const FeaturesPage = () => {
                     <h2 style={{
                         fontFamily: "var(--font-serif), serif",
                         fontSize: 'clamp(2.25rem,5vw,3.5rem)',
-                        color: '#fff', marginBottom: '1rem', lineHeight: 1.12,
+                        color: 'var(--ink)', marginBottom: '1rem', lineHeight: 1.12,
                     }}>
                         Ready to start?
                     </h2>
-                    <p style={{ color: 'rgba(255,255,255,0.82)', fontSize: '1.1rem', marginBottom: '2rem', lineHeight: 1.65 }}>
+                    <p style={{ color: 'var(--ink-2)', fontSize: '1.1rem', marginBottom: '2rem', lineHeight: 1.65 }}>
                         Set up your profile in 2 minutes. No credit card. Free while we're in beta.
                     </p>
                     <button

@@ -16,31 +16,31 @@ const CommunityPage = () => {
 
     const PANELS = [
         {
-            icon: <Users size={28} color="#F0A184" />,
+            icon: <Users size={28} color="var(--ember-ink)" />,
             title: 'Virtual Study Rooms',
             body: 'Join a room, start a focus session, and feel the quiet energy of others working alongside you. No pressure to chat — just shared momentum.',
             status: 'live',
         },
         {
-            icon: <MessagesSquare size={28} color="#F0A184" />,
+            icon: <MessagesSquare size={28} color="var(--ember-ink)" />,
             title: 'Study Tips & Method Sharing',
             body: 'A space to swap proven techniques, flashcard strategies, and weekly plan breakdowns — peer wisdom at scale.',
             status: 'soon',
         },
         {
-            icon: <Globe size={28} color="#F0A184" />,
+            icon: <Globe size={28} color="var(--ember-ink)" />,
             title: 'Discord Community',
             body: 'A dedicated Discord server for announcements, accountability check-ins, study sprints, and friendly help.',
             status: 'soon',
         },
         {
-            icon: <Sparkles size={28} color="#F0A184" />,
+            icon: <Sparkles size={28} color="var(--ember-ink)" />,
             title: 'AI Group Sessions',
             body: 'Study alongside others with Bud acting as a shared tutor — group inquiry-based sessions, collaborative mock exams.',
             status: 'soon',
         },
         {
-            icon: <Clock size={28} color="#F0A184" />,
+            icon: <Clock size={28} color="var(--ember-ink)" />,
             title: 'StudyBud Calendar & Day Planner',
             body: 'A comprehensive calendar and day planner to help you map out your long-term goals and daily actions in one beautiful interface.',
             status: 'soon',
@@ -56,48 +56,48 @@ const CommunityPage = () => {
                 <div className="fade-in-up" style={{
                     display: 'inline-flex', alignItems: 'center', gap: '0.75rem',
                     padding: '0.65rem 1.5rem',
-                    background: 'rgba(255,179,71,0.1)',
-                    border: '1px solid rgba(255,179,71,0.35)',
+                    background: 'var(--ember-wash)',
+                    border: '1px solid var(--ember-line)',
                     borderRadius: 100, marginBottom: '2rem',
                     animationDelay: '0.1s',
                 }}>
                     <span style={{ position: 'relative', display: 'inline-flex' }}>
                         <span style={{
-                            width: 8, height: 8, borderRadius: '50%', background: '#F0A184', display: 'block',
+                            width: 8, height: 8, borderRadius: '50%', background: 'var(--ember-ink)', display: 'block',
                         }} />
                         <span style={{
                             position: 'absolute', top: 0, left: 0,
-                            width: 8, height: 8, borderRadius: '50%', background: '#F0A184',
+                            width: 8, height: 8, borderRadius: '50%', background: 'var(--ember-ink)',
                             animation: 'communityPing 1.5s infinite',
                         }} />
                     </span>
-                    <span style={{ fontSize: '0.82rem', fontWeight: 700, color: '#F0A184', letterSpacing: '0.08em', textTransform: 'uppercase' }}>
+                    <span style={{ fontSize: '0.82rem', fontWeight: 700, color: 'var(--ember-ink)', letterSpacing: '0.08em', textTransform: 'uppercase' }}>
                         Under Construction
                     </span>
-                    <Clock size={13} color="#F0A184" />
+                    <Clock size={13} color="var(--ember-ink)" />
                 </div>
 
                 {/* Globe icon */}
                 <div className="fade-in-up" style={{
                     width: 80, height: 80, borderRadius: '50%',
-                    background: 'linear-gradient(135deg, rgba(201,136,58,0.2), rgba(201,136,58,0))',
-                    border: '1px solid rgba(201,136,58,0.35)',
+                    background: 'linear-gradient(135deg, var(--ember-line), rgba(228,87,46,0))',
+                    border: '1px solid var(--ember-line)',
                     display: 'flex', alignItems: 'center', justifyContent: 'center',
                     margin: '0 auto 1.5rem',
                     animationDelay: '0.15s',
                 }}>
-                    <Globe size={38} color="#F0A184" />
+                    <Globe size={38} color="var(--ember-ink)" />
                 </div>
 
                 <p className="landing-inner__eyebrow fade-in-up" style={{ animationDelay: '0.2s' }}>Community</p>
                 <h1 className="fade-in-up" style={{
                     fontFamily: "var(--font-serif), serif",
                     fontSize: 'clamp(2.75rem,6vw,4.5rem)',
-                    color: '#fff', lineHeight: 1.1, margin: '0 auto 1.25rem',
+                    color: 'var(--ink)', lineHeight: 1.1, margin: '0 auto 1.25rem',
                     animationDelay: '0.3s',
                 }}>
                     Coming shortly
-                    <span style={{ color: '#F0A184' }}>
+                    <span style={{ color: 'var(--ember-ink)' }}>
                         {'...'.slice(0, dots)}
                     </span>
                 </h1>
@@ -120,14 +120,14 @@ const CommunityPage = () => {
                         margin: '0 auto 1.25rem',
                         padding: '0.95rem 1.25rem',
                         textAlign: 'left',
-                        background: 'rgba(255,255,255,0.04)',
-                        border: '1px solid rgba(255,255,255,0.12)',
+                        background: 'var(--paper-2)',
+                        border: '1px solid var(--line)',
                         borderRadius: 18,
                         animationDelay: '0.5s',
                     }}
                 >
-                    <Bell size={18} color="#F0A184" style={{ flexShrink: 0 }} />
-                    <p style={{ color: 'rgba(255,255,255,0.8)', lineHeight: 1.55, margin: 0, fontSize: '0.92rem' }}>
+                    <Bell size={18} color="var(--ember-ink)" style={{ flexShrink: 0 }} />
+                    <p style={{ color: 'var(--ink-2)', lineHeight: 1.55, margin: 0, fontSize: '0.92rem' }}>
                         Launch notifications aren't open yet. We won't collect your email until we can actually send updates.
                     </p>
                 </div>
@@ -155,8 +155,8 @@ const CommunityPage = () => {
                                 key={panel.title}
                                 style={{
                                     position: 'relative',
-                                    background: 'rgba(255,255,255,0.03)',
-                                    border: '1px solid rgba(255,255,255,0.08)',
+                                    background: 'var(--paper-2)',
+                                    border: '1px solid var(--line)',
                                     borderRadius: 24, padding: '2rem',
                                     backdropFilter: 'blur(12px)',
                                     overflow: 'hidden',
@@ -167,7 +167,7 @@ const CommunityPage = () => {
                                 {!isLive && (
                                     <div style={{
                                         position: 'absolute', inset: 0,
-                                        background: 'rgba(5,5,5,0.3)',
+                                        background: 'rgba(251,250,247,0.72)',
                                         backdropFilter: 'blur(1px)',
                                         borderRadius: 24,
                                         display: 'flex', alignItems: 'center', justifyContent: 'center',
@@ -175,9 +175,9 @@ const CommunityPage = () => {
                                     }}>
                                         <span style={{
                                             fontSize: '0.72rem', fontWeight: 700,
-                                            color: '#F0A184',
-                                            background: 'rgba(255,179,71,0.12)',
-                                            border: '1px solid rgba(255,179,71,0.3)',
+                                            color: 'var(--ember-ink)',
+                                            background: 'var(--ember-wash)',
+                                            border: '1px solid var(--ember-line)',
                                             padding: '4px 14px', borderRadius: 100,
                                             textTransform: 'uppercase', letterSpacing: '0.1em',
                                         }}>
@@ -188,11 +188,11 @@ const CommunityPage = () => {
                                 <div style={{ marginBottom: '0.75rem' }}>{panel.icon}</div>
                                 <h3 style={{
                                     fontFamily: "var(--font-serif), serif",
-                                    fontSize: '1.4rem', color: '#fff', marginBottom: '0.6rem',
+                                    fontSize: '1.4rem', color: 'var(--ink)', marginBottom: '0.6rem',
                                 }}>
                                     {panel.title}
                                 </h3>
-                                <p style={{ color: 'rgba(255,255,255,0.75)', lineHeight: 1.65, margin: 0, fontSize: '0.95rem' }}>
+                                <p style={{ color: 'var(--ink-2)', lineHeight: 1.65, margin: 0, fontSize: '0.95rem' }}>
                                     {panel.body}
                                 </p>
                                 {isLive && (

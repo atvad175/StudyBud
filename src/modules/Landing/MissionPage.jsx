@@ -11,8 +11,8 @@ const MISSION_SECTIONS = [
         id: 'problem',
         eyebrow: 'The Problem',
         icon: <AlertTriangle size={28} />,
-        iconColor: '#E4572E',
-        iconBg: 'rgba(255,95,86,0.12)',
+        iconColor: 'var(--ember)',
+        iconBg: 'var(--ember-wash)',
         title: 'People are distracted. We are handing them more noise.',
         body: [
             'The average person uses 6–10 different apps to manage their life. A to-do list here. A timer there. Notes on one platform, and maybe a meditation app for the anxiety in between.',
@@ -20,14 +20,14 @@ const MISSION_SECTIONS = [
             'Meanwhile, AI tools are making it worse — flooding us with shortcuts instead of building discipline. Copy-paste living creates the illusion of progress without the substance.',
         ],
         highlight: '73% of students report feeling overwhelmed by technology, not helped by it.',
-        highlightColor: '#E4572E',
+        highlightColor: 'var(--ember)',
     },
     {
         id: 'solution',
         eyebrow: 'Our Solution',
         icon: <Lightbulb size={28} />,
-        iconColor: '#F0A184',
-        iconBg: 'rgba(201,136,58,0.12)',
+        iconColor: 'var(--ember-ink)',
+        iconBg: 'var(--ember-wash)',
         title: 'One calm, intelligent workspace to forge an extraordinary life.',
         body: [
             'StudyBud integrates everything you need to build discipline into a single, beautifully designed hub. Habits. Focus. Time. Mind. Skill Mastery. All in one dashboard.',
@@ -35,14 +35,14 @@ const MISSION_SECTIONS = [
             'And when the pursuit gets heavy — because transformation is hard — the mind module is right there. Mood tracking, breathing exercises, reflection prompts, and cognitive offloading.',
         ],
         highlight: 'One app. Five modules. Infinite clarity.',
-        highlightColor: '#F0A184',
+        highlightColor: 'var(--ember-ink)',
     },
     {
         id: 'better',
         eyebrow: 'Why We\'re Different',
         icon: <Trophy size={28} />,
-        iconColor: '#A9BECC',
-        iconBg: 'rgba(91,141,238,0.12)',
+        iconColor: 'var(--cool-ink)',
+        iconBg: 'rgba(76,107,125,0.10)',
         title: 'We compete on depth, not dopamine.',
         body: null,
         cards: [
@@ -53,14 +53,14 @@ const MISSION_SECTIONS = [
             { vs: 'Generic AI life coaches', us: 'Bud knows your schedule, your habits, your goals, and your emotional state.' },
         ],
         highlight: null,
-        highlightColor: '#A9BECC',
+        highlightColor: 'var(--cool-ink)',
     },
     {
         id: 'why',
         eyebrow: 'Why Use StudyBud',
         icon: <Heart size={28} />,
-        iconColor: '#7A8A96',
-        iconBg: 'rgba(76,175,80,0.12)',
+        iconColor: 'var(--cool-ink)',
+        iconBg: 'var(--paper-2)',
         title: 'Built for the ambitious. Privacy first. Free first.',
         body: [
             'StudyBud was born from the desire to break out of mediocrity, and the desperate search for a system that forged real discipline. We got tired of switching tools every week and making no progress.',
@@ -74,14 +74,14 @@ const MISSION_SECTIONS = [
             'Continuously improved based on real student feedback',
         ],
         highlight: null,
-        highlightColor: '#7A8A96',
+        highlightColor: 'var(--cool-ink)',
     },
     {
         id: 'vision',
         eyebrow: 'Our Future Vision',
         icon: <Rocket size={28} />,
-        iconColor: '#93A3AE',
-        iconBg: 'rgba(155,89,182,0.12)',
+        iconColor: 'var(--ink-3)',
+        iconBg: 'rgba(76,107,125,0.10)',
         title: 'The OS for lifelong learning.',
         body: [
             'StudyBud is just getting started. We\'re building toward a world where every ambitious person has a personalized AI life coach that understands them as deeply as the best human mentor, keeping them on the path to their dream life.',
@@ -92,7 +92,7 @@ const MISSION_SECTIONS = [
             { label: 'Future', items: ['Mobile app (iOS + Android)', 'AI tutor specializations', 'Teacher & institution dashboards', 'Study group AI facilitation'] },
         ],
         highlight: null,
-        highlightColor: '#93A3AE',
+        highlightColor: 'var(--ink-3)',
     },
 ];
 
@@ -120,27 +120,23 @@ const MissionPage = () => {
             <section style={{ padding: 'clamp(8rem,14vh,11rem) 1.5rem 4rem', textAlign: 'center', maxWidth: 860, margin: '0 auto' }}>
                 <p className="fade-in-up" style={{
                     fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '0.18em',
-                    color: '#F0A184', fontWeight: 700, marginBottom: '1.25rem', animationDelay: '0.1s',
+                    color: 'var(--ember-ink)', fontWeight: 700, marginBottom: '1.25rem', animationDelay: '0.1s',
                 }}>
                     Our Mission
                 </p>
                 <h1 className="fade-in-up" style={{
                     fontFamily: "var(--font-serif), serif",
-                    fontSize: 'clamp(3rem,7vw,5.5rem)', lineHeight: 1.08, color: '#fff',
+                    fontSize: 'clamp(3rem,7vw,5.5rem)', lineHeight: 1.08, color: 'var(--ink)',
                     marginBottom: '1.5rem', animationDelay: '0.2s',
                 }}>
                     Make learning feel
                     <br />
-                    <span style={{
-                        background: 'linear-gradient(135deg, #fff 0%, #F0A184 100%)',
-                        WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text',
-                        fontStyle: 'italic',
-                    }}>
+                    <span style={{ color: 'var(--ink-3)' }}>
                         human again.
                     </span>
                 </h1>
                 <p className="fade-in-up" style={{
-                    fontSize: 'clamp(1.1rem,2vw,1.3rem)', color: 'rgba(255,255,255,0.82)',
+                    fontSize: 'clamp(1.1rem,2vw,1.3rem)', color: 'var(--ink-2)',
                     lineHeight: 1.7, maxWidth: 560, margin: '0 auto', animationDelay: '0.35s',
                 }}>
                     Education is the greatest equalizer — but the tools have gotten in the way.
@@ -175,7 +171,7 @@ const MissionPage = () => {
                                 </p>
                                 <h2 style={{
                                     fontFamily: "var(--font-serif), serif",
-                                    fontSize: 'clamp(1.5rem,3vw,2.25rem)', color: '#fff',
+                                    fontSize: 'clamp(1.5rem,3vw,2.25rem)', color: 'var(--ink)',
                                     lineHeight: 1.2, margin: 0,
                                 }}>
                                     {section.title}
@@ -187,7 +183,7 @@ const MissionPage = () => {
                         {section.body && (
                             <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem', marginBottom: section.highlight || section.cards || section.bullets || section.roadmap ? '1.75rem' : 0 }}>
                                 {section.body.map((para, i) => (
-                                    <p key={i} style={{ color: 'rgba(255,255,255,0.82)', lineHeight: 1.75, fontSize: '1.02rem', margin: 0 }}>
+                                    <p key={i} style={{ color: 'var(--ink-2)', lineHeight: 1.75, fontSize: '1.02rem', margin: 0 }}>
                                         {para}
                                     </p>
                                 ))}
@@ -217,23 +213,23 @@ const MissionPage = () => {
                                         display: 'grid', gridTemplateColumns: '1fr auto 1fr',
                                         gap: '1rem', alignItems: 'center',
                                         padding: '1rem 1.25rem',
-                                        background: 'rgba(255,255,255,0.03)',
-                                        border: '1px solid rgba(255,255,255,0.07)',
+                                        background: 'var(--paper-2)',
+                                        border: '1px solid var(--line)',
                                         borderRadius: '16px',
                                     }}>
-                                        <div style={{ color: 'rgba(255,255,255,0.45)', fontSize: '0.88rem', textDecoration: 'line-through' }}>
+                                        <div style={{ color: 'var(--ink-3)', fontSize: '0.88rem', textDecoration: 'line-through' }}>
                                             {card.vs}
                                         </div>
                                         <div style={{
                                             width: 28, height: 28, borderRadius: '50%',
-                                            background: 'rgba(91,141,238,0.15)',
-                                            border: '1px solid rgba(91,141,238,0.3)',
+                                            background: 'rgba(76,107,125,0.12)',
+                                            border: '1px solid rgba(76,107,125,0.28)',
                                             display: 'flex', alignItems: 'center', justifyContent: 'center',
                                             flexShrink: 0,
                                         }}>
-                                            <Star size={12} color="#A9BECC" fill="#A9BECC" />
+                                            <Star size={12} color="var(--cool-ink)" fill="var(--cool-ink)" />
                                         </div>
-                                        <div style={{ color: 'rgba(255,255,255,0.88)', fontSize: '0.88rem', lineHeight: 1.4 }}>
+                                        <div style={{ color: 'var(--ink-2)', fontSize: '0.88rem', lineHeight: 1.4 }}>
                                             {card.us}
                                         </div>
                                     </div>
@@ -245,7 +241,7 @@ const MissionPage = () => {
                         {section.bullets && (
                             <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
                                 {section.bullets.map((b, i) => (
-                                    <li key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: '0.65rem', color: 'rgba(255,255,255,0.82)', fontSize: '1rem', lineHeight: 1.5 }}>
+                                    <li key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: '0.65rem', color: 'var(--ink-2)', fontSize: '1rem', lineHeight: 1.5 }}>
                                         <CheckCircle2 size={16} color={section.iconColor} style={{ marginTop: 3, flexShrink: 0 }} />
                                         {b}
                                     </li>
@@ -259,13 +255,13 @@ const MissionPage = () => {
                                 {section.roadmap.map((phase, i) => (
                                     <div key={phase.label} style={{
                                         padding: '1.25rem',
-                                        background: i === 0 ? 'rgba(201,136,58,0.1)' : 'rgba(255,255,255,0.03)',
-                                        border: `1px solid ${i === 0 ? 'rgba(201,136,58,0.25)' : 'rgba(255,255,255,0.07)'}`,
+                                        background: i === 0 ? 'var(--ember-wash)' : 'var(--paper-2)',
+                                        border: `1px solid ${i === 0 ? 'var(--ember-line)' : 'var(--line)'}`,
                                         borderRadius: '16px',
                                     }}>
                                         <div style={{
                                             fontSize: '0.72rem', fontWeight: 700, textTransform: 'uppercase',
-                                            letterSpacing: '0.12em', color: i === 0 ? '#F0A184' : 'rgba(255,255,255,0.45)',
+                                            letterSpacing: '0.12em', color: i === 0 ? 'var(--ember-ink)' : 'var(--ink-3)',
                                             marginBottom: '0.75rem',
                                         }}>
                                             {phase.label}
@@ -273,12 +269,12 @@ const MissionPage = () => {
                                         <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
                                             {phase.items.map(item => (
                                                 <li key={item} style={{
-                                                    fontSize: '0.85rem', color: i === 0 ? 'rgba(255,255,255,0.88)' : 'rgba(255,255,255,0.5)',
+                                                    fontSize: '0.85rem', color: i === 0 ? 'var(--ink-2)' : 'var(--ink-3)',
                                                     display: 'flex', alignItems: 'center', gap: 6,
                                                 }}>
                                                     <span style={{
                                                         width: 5, height: 5, borderRadius: '50%', flexShrink: 0,
-                                                        background: i === 0 ? '#F0A184' : 'rgba(255,255,255,0.2)',
+                                                        background: i === 0 ? 'var(--ember-ink)' : 'var(--line-2)',
                                                     }} />
                                                     {item}
                                                 </li>
@@ -293,7 +289,7 @@ const MissionPage = () => {
                     {/* Connector line between sections */}
                     {idx < MISSION_SECTIONS.length - 1 && (
                         <div style={{
-                            width: 2, height: 40, background: 'linear-gradient(180deg, rgba(201,136,58,0.3), transparent)',
+                            width: 2, height: 40, background: 'linear-gradient(180deg, var(--ember-line), transparent)',
                             margin: '0 auto',
                         }} />
                     )}
@@ -308,21 +304,21 @@ const MissionPage = () => {
                         {[Brain, Users, Shield].map((Icon, i) => (
                             <div key={i} style={{
                                 width: 44, height: 44, borderRadius: '12px',
-                                background: 'rgba(201,136,58,0.12)', border: '1px solid rgba(201,136,58,0.2)',
+                                background: 'var(--ember-wash)', border: '1px solid var(--ember-line)',
                                 display: 'flex', alignItems: 'center', justifyContent: 'center',
                             }}>
-                                <Icon size={20} color="#F0A184" />
+                                <Icon size={20} color="var(--ember-ink)" />
                             </div>
                         ))}
                     </div>
                     <h2 style={{
                         fontFamily: "var(--font-serif), serif",
                         fontSize: 'clamp(2rem,4.5vw,3rem)',
-                        color: '#fff', marginBottom: '1rem', lineHeight: 1.15,
+                        color: 'var(--ink)', marginBottom: '1rem', lineHeight: 1.15,
                     }}>
                         Be part of the mission.
                     </h2>
-                    <p style={{ color: 'rgba(255,255,255,0.82)', fontSize: '1.05rem', marginBottom: '2rem', lineHeight: 1.65 }}>
+                    <p style={{ color: 'var(--ink-2)', fontSize: '1.05rem', marginBottom: '2rem', lineHeight: 1.65 }}>
                         Every user who signs up shapes the product. Free during beta. Your feedback builds what comes next.
                     </p>
                     <button

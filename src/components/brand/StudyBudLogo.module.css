@@ -1,4 +1,4 @@
-/* Brand mark: brass “thought” circle + clear wordmark */
+/* Brand mark: ember “thought” circle + clear wordmark */
 .root {
     display: inline-flex;
     align-items: center;
@@ -78,6 +78,26 @@ button.root {
 }
 
 /* Sizes */
+.sizeXs .mark {
+    width: 26px;
+    height: 26px;
+}
+
+.sizeXs .glyph {
+    width: 15px;
+    height: 15px;
+}
+
+.sizeXs .study,
+.sizeXs .bud {
+    font-size: 1.0625rem;
+    letter-spacing: -0.035em;
+}
+
+.root.sizeXs {
+    gap: 0.5rem;
+}
+
 .sizeSm .mark {
     width: 36px;
     height: 36px;

@@ -1,13 +1,13 @@
 .root {
-    --onb-gold: #F0A184;
-    --onb-gold-deep: #c9964d;
-    --onb-ink: #1a1916;
-    --onb-ink-soft: #6a655c;
-    --onb-line: #ece5d6;
+    --onb-gold: var(--ember-ink);
+    --onb-gold-deep: var(--ember-ink);
+    --onb-ink: var(--ink);
+    --onb-ink-soft: var(--ink-2);
+    --onb-line: var(--line);
     min-height: 100vh;
     background:
-        radial-gradient(80rem 40rem at 15% -10%, rgba(35, 39, 44, 0.16), transparent 60%),
-        radial-gradient(60rem 36rem at 100% 110%, rgba(107, 157, 100, 0.1), transparent 60%),
+        radial-gradient(80rem 40rem at 15% -10%, rgba(22, 24, 27, 0.05), transparent 60%),
+        radial-gradient(60rem 36rem at 100% 110%, rgba(228, 87, 46, 0.05), transparent 60%),
         var(--color-cream);
     color: var(--onb-ink);
     font-family: var(--font-sans);
@@ -34,7 +34,7 @@
 .glowTop {
     top: -14rem;
     left: -10rem;
-    background: rgba(35, 39, 44, 0.22);
+    background: rgba(22, 24, 27, 0.05);
 }
 
 .glowBottom {
@@ -152,7 +152,7 @@
 }
 
 .stepDone .stepNumber {
-    background: rgba(35, 39, 44, 0.16);
+    background: rgba(22, 24, 27, 0.05);
     border-color: rgba(35, 39, 44, 0.4);
     color: var(--onb-gold-deep);
 }
