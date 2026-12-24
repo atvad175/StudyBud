@@ -2,12 +2,21 @@ import { createClient } from '@supabase/supabase-js';
 import { GoogleGenerativeAI } from '@google/generative-ai';
 import { isQuotaError, shouldTryNextModel } from './aiFallback.js';
 
-// Both models think by default, and thinking tokens count toward maxOutputTokens.
-// Keep thinking low and give every request enough room for hidden reasoning plus
-// the visible reply. Without this, short limits return empty or cut-off text.
+// Models are tried in this order. The next one is used when a model is out of
+// quota (or busy or unavailable). Free-tier daily limits are counted per model,
+// so the backups keep StudyBud working after the Flash models run out:
+//   gemini-3.8-flash, gemini-3.6-flash: about 20 requests a day each (best answers)
+//   gemini-3.5-flash-lite: about 500 requests a day
+//   gemma-4-31b-it (Gemma 4 31B): about 14,400 requests a day
+// Thinking tokens count toward maxOutputTokens. Keep thinking low and give every
+// request enough room for hidden reasoning plus the visible reply. Without this,
+// short limits return empty or cut-off text. Gemma 4 turns thinking on only with
+// "high", so "minimal" keeps it off for fast backup replies.
 const MODELS = [
     { name: 'gemini-3.8-flash', thinkingLevel: 'low' },
     { name: 'gemini-3.6-flash', thinkingLevel: 'minimal' },
+    { name: 'gemini-3.5-flash-lite', thinkingLevel: 'minimal' },
+    { name: 'gemma-4-31b-it', thinkingLevel: 'minimal' },
 ];
 const MIN_OUTPUT_TOKENS = 2048;
 const generationConfigFor = (model, maxOutputTokens) => ({
