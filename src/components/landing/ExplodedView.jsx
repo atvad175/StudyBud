@@ -7,24 +7,28 @@ import React, { useEffect, useRef } from 'react';
  * the middle of the viewport they separate along Z with labels appearing, then
  * they close back into a single slab as you leave. Driven by one scroll value
  * written to a CSS custom property, so the movement stays on the compositor.
+ * The whole rig also leans gently toward the cursor.
  */
 
 const LAYERS = [
     {
         tag: '01',
         name: 'Today',
+        accent: 'var(--ember)',
         title: 'One card. One next step.',
         body: 'The dashboard reads your schedule, mood and streak, then names the single thing worth doing right now — not twelve tabs of it.',
     },
     {
         tag: '02',
         name: 'Practice',
+        accent: 'var(--cobalt)',
         title: 'Recall before review.',
         body: 'Flashcards and exam questions reschedule themselves by how close you are to forgetting, so revision lands on the day it changes the outcome.',
     },
     {
         tag: '03',
         name: 'Progress',
+        accent: 'var(--ink)',
         title: 'Evidence, not vibes.',
         body: 'Focus minutes, retention and consistency tracked over weeks. Effort stops being a feeling and starts being something you can see.',
     },
@@ -32,6 +36,7 @@ const LAYERS = [
 
 const ExplodedView = () => {
     const rootRef = useRef(null);
+    const stageRef = useRef(null);
 
     useEffect(() => {
         const root = rootRef.current;
@@ -77,8 +82,57 @@ const ExplodedView = () => {
         };
     }, []);
 
+    useEffect(() => {
+        const stage = stageRef.current;
+        if (!stage) return undefined;
+        const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
+        const fine = window.matchMedia?.('(hover: hover) and (pointer: fine)')?.matches;
+        if (reduced || !fine) return undefined;
+
+        let frame = 0;
+        let tx = 0;
+        let ty = 0;
+        let x = 0;
+        let y = 0;
+
+        const tick = () => {
+            frame = 0;
+            x += (tx - x) * 0.1;
+            y += (ty - y) * 0.1;
+            stage.style.setProperty('--tx', `${(-y * 5).toFixed(2)}deg`);
+            stage.style.setProperty('--ty', `${(x * 7).toFixed(2)}deg`);
+            if (Math.abs(tx - x) > 0.002 || Math.abs(ty - y) > 0.002) {
+                frame = requestAnimationFrame(tick);
+            }
+        };
+
+        const move = (event) => {
+            const rect = stage.getBoundingClientRect();
+            tx = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+            ty = ((event.clientY - rect.top) / rect.height) * 2 - 1;
+            if (!frame) frame = requestAnimationFrame(tick);
+        };
+
+        const leave = () => {
+            tx = 0;
+            ty = 0;
+            if (!frame) frame = requestAnimationFrame(tick);
+        };
+
+        stage.addEventListener('pointermove', move, { passive: true });
+        stage.addEventListener('pointerleave', leave);
+
+        return () => {
+            if (frame) cancelAnimationFrame(frame);
+            stage.removeEventListener('pointermove', move);
+            stage.removeEventListener('pointerleave', leave);
+            stage.style.removeProperty('--tx');
+            stage.style.removeProperty('--ty');
+        };
+    }, []);
+
     return (
-        <section className="explode" ref={rootRef} aria-labelledby="explode-title">
+        <section id="layers" className="explode" ref={rootRef} aria-labelledby="explode-title">
             <div className="explode__intro">
                 <p className="explode__eyebrow">The architecture</p>
                 <h2 id="explode-title">Three layers, one system.</h2>
@@ -88,22 +142,29 @@ const ExplodedView = () => {
                 </p>
             </div>
 
-            <div className="explode__stage">
-                {LAYERS.map((layer, index) => (
-                    <article
-                        className="explode__layer"
-                        key={layer.tag}
-                        style={{ '--i': index }}
-                        aria-label={`${layer.name}: ${layer.title}`}
-                    >
-                        <header>
-                            <span className="explode__tag">{layer.tag}</span>
-                            <span className="explode__name">{layer.name}</span>
-                        </header>
-                        <h3>{layer.title}</h3>
-                        <p>{layer.body}</p>
-                    </article>
-                ))}
+            <div className="explode__stage" ref={stageRef}>
+                <div className="explode__rig">
+                    {LAYERS.map((layer, index) => (
+                        <article
+                            className="explode__layer"
+                            key={layer.tag}
+                            style={{ '--i': index, '--accent': layer.accent }}
+                            aria-label={`${layer.name}: ${layer.title}`}
+                        >
+                            <header>
+                                <span className="explode__tag">{layer.tag}</span>
+                                <span className="explode__name">{layer.name}</span>
+                            </header>
+                            <h3>{layer.title}</h3>
+                            <p>{layer.body}</p>
+                            <div className="explode__bars" aria-hidden="true">
+                                <span />
+                                <span />
+                                <span />
+                            </div>
+                        </article>
+                    ))}
+                </div>
             </div>
         </section>
     );

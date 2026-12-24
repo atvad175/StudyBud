@@ -29,6 +29,18 @@
   --ember-line: #F1CBB9;
   --cool-ink: #4C6B7D;
 
+  /* Third colour of the trio: a deep cobalt for memory, data and cool
+     surfaces. Ember stays the action colour; cobalt carries the calm.
+     Glass tokens draw translucent panels over coloured light. */
+  --cobalt: #2D5BD0;
+  --cobalt-ink: #2447A6;
+  --cobalt-wash: #EAF0FC;
+  --cobalt-line: #C4D4F5;
+  --glass: rgba(255, 255, 255, 0.66);
+  --glass-strong: rgba(255, 255, 255, 0.88);
+  --glass-border: rgba(255, 255, 255, 0.8);
+  --glass-edge: rgba(22, 24, 27, 0.055);
+
   --font-display: 'Inter Tight', 'Inter', -apple-system, 'Segoe UI', sans-serif;
   --font-sans: 'Inter', -apple-system, 'Segoe UI', sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', monospace;

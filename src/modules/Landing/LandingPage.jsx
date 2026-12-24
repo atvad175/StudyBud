@@ -1,10 +1,22 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowRight, ArrowDown, Brain, Flame, Activity, Layers } from 'lucide-react';
 import LandingLayout from './LandingLayout';
 import BlueprintReveal from '../../components/landing/BlueprintReveal';
 import ExplodedView from '../../components/landing/ExplodedView';
+import MemoryCore from '../../components/landing/MemoryCore';
 import './landingEffects.css';
+
+const DOCK_SECTIONS = [
+    { id: 'today', label: 'Today' },
+    { id: 'system', label: 'System' },
+    { id: 'core', label: 'Memory' },
+    { id: 'surface', label: 'Under the surface' },
+    { id: 'layers', label: 'Layers' },
+    { id: 'start', label: 'Start' },
+];
+
+const FOCUS_TOTAL = 25 * 60;
 
 /**
  * Jelly scroll: cards lean a fraction of a degree into the direction of
@@ -55,11 +67,135 @@ const useJellyScroll = (rootRef) => {
     }, [rootRef]);
 };
 
+/**
+ * Pointer tilt: the panel leans toward the cursor and writes the cursor
+ * position as --gx / --gy so a glass sheen can follow it.
+ */
+const useTilt = (ref, max = 5) => {
+    useEffect(() => {
+        const el = ref.current;
+        if (!el) return undefined;
+        const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
+        const fine = window.matchMedia?.('(hover: hover) and (pointer: fine)')?.matches;
+        if (reduced || !fine) return undefined;
+
+        let frame = 0;
+        let tx = 0;
+        let ty = 0;
+        let x = 0;
+        let y = 0;
+
+        const tick = () => {
+            frame = 0;
+            x += (tx - x) * 0.12;
+            y += (ty - y) * 0.12;
+            el.style.setProperty('--rx', `${(-y * max).toFixed(2)}deg`);
+            el.style.setProperty('--ry', `${(x * max).toFixed(2)}deg`);
+            if (Math.abs(tx - x) > 0.002 || Math.abs(ty - y) > 0.002) {
+                frame = requestAnimationFrame(tick);
+            }
+        };
+
+        const move = (event) => {
+            const rect = el.getBoundingClientRect();
+            tx = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+            ty = ((event.clientY - rect.top) / rect.height) * 2 - 1;
+            el.style.setProperty('--gx', `${((tx + 1) / 2 * 100).toFixed(1)}%`);
+            el.style.setProperty('--gy', `${((ty + 1) / 2 * 100).toFixed(1)}%`);
+            if (!frame) frame = requestAnimationFrame(tick);
+        };
+
+        const leave = () => {
+            tx = 0;
+            ty = 0;
+            if (!frame) frame = requestAnimationFrame(tick);
+        };
+
+        el.addEventListener('pointermove', move, { passive: true });
+        el.addEventListener('pointerleave', leave);
+
+        return () => {
+            if (frame) cancelAnimationFrame(frame);
+            el.removeEventListener('pointermove', move);
+            el.removeEventListener('pointerleave', leave);
+            el.style.removeProperty('--rx');
+            el.style.removeProperty('--ry');
+        };
+    }, [ref, max]);
+};
+
+/** Highlights the dock dot for the section that sits in the middle of the screen. */
+const useSectionSpy = (sections) => {
+    const [active, setActive] = useState(sections[0]?.id ?? '');
+
+    useEffect(() => {
+        if (typeof IntersectionObserver === 'undefined') return undefined;
+        const els = sections.map((s) => document.getElementById(s.id)).filter(Boolean);
+        if (!els.length) return undefined;
+
+        const observer = new IntersectionObserver(
+            (entries) => {
+                entries.forEach((entry) => {
+                    if (entry.isIntersecting) setActive(entry.target.id);
+                });
+            },
+            { rootMargin: '-45% 0px -50% 0px', threshold: 0 }
+        );
+        els.forEach((el) => observer.observe(el));
+        return () => observer.disconnect();
+    }, [sections]);
+
+    return active;
+};
+
+const RecallMock = () => {
+    const [flipped, setFlipped] = useState(false);
+
+    return (
+        <button
+            type="button"
+            className={`recall-mock ${flipped ? 'is-flipped' : ''}`}
+            onClick={() => setFlipped((value) => !value)}
+            aria-pressed={flipped}
+            aria-label="Flip the flashcard to see the answer"
+        >
+            <span className="recall-mock__tag">
+                Flashcard · Biochemistry <em>{flipped ? 'Tap to hide' : 'Tap to flip'}</em>
+            </span>
+            <span className="recall-mock__body">
+                <span className="recall-mock__face recall-mock__face--front">
+                    Which enzyme phosphorylates glucose in glycolysis?
+                </span>
+                <span className="recall-mock__face recall-mock__face--back">
+                    Hexokinase — glucokinase in the liver.
+                </span>
+            </span>
+            <span className="recall-mock__next">
+                <span>Again · Hard · Good</span>
+                <span>Due in 4 days</span>
+            </span>
+        </button>
+    );
+};
+
 const LandingPage = () => {
     const navigate = useNavigate();
     const jellyRef = useRef(null);
+    const panelRef = useRef(null);
+    const activeSection = useSectionSpy(DOCK_SECTIONS);
+    const [focusLeft, setFocusLeft] = useState(17 * 60 + 42);
 
     useJellyScroll(jellyRef);
+    useTilt(panelRef);
+
+    useEffect(() => {
+        const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
+        if (reduced) return undefined;
+        const id = window.setInterval(() => {
+            setFocusLeft((value) => (value <= 1 ? FOCUS_TOTAL : value - 1));
+        }, 1000);
+        return () => window.clearInterval(id);
+    }, []);
 
     useEffect(() => {
         const observer = new IntersectionObserver(
@@ -81,26 +217,68 @@ const LandingPage = () => {
     }, []);
 
     const signUp = () => navigate('/login', { state: { mode: 'signup' } });
-    const toBento = () => document.getElementById('bento')?.scrollIntoView({ behavior: 'smooth' });
+    const toBento = () => document.getElementById('system')?.scrollIntoView({ behavior: 'smooth' });
+    const jumpTo = (id) => () =>
+        document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+    const handleCardGlow = (event) => {
+        const el = event.currentTarget;
+        const rect = el.getBoundingClientRect();
+        el.style.setProperty('--mx', `${(((event.clientX - rect.left) / rect.width) * 100).toFixed(1)}%`);
+        el.style.setProperty('--my', `${(((event.clientY - rect.top) / rect.height) * 100).toFixed(1)}%`);
+    };
+
+    const focusMinutes = String(Math.floor(focusLeft / 60)).padStart(2, '0');
+    const focusSeconds = String(focusLeft % 60).padStart(2, '0');
+    const ringOffset = (100 - (focusLeft / FOCUS_TOTAL) * 100).toFixed(1);
 
     return (
         <LandingLayout>
-            <section className="landing-hero">
+            <nav className="page-dock" aria-label="Page sections">
+                {DOCK_SECTIONS.map((section) => (
+                    <button
+                        key={section.id}
+                        type="button"
+                        className={`page-dock__dot ${activeSection === section.id ? 'is-active' : ''}`}
+                        aria-label={section.label}
+                        aria-current={activeSection === section.id ? 'true' : undefined}
+                        onClick={jumpTo(section.id)}
+                    >
+                        <span className="page-dock__tip">{section.label}</span>
+                    </button>
+                ))}
+            </nav>
+
+            <section id="today" className="landing-hero">
+                <div className="hero-ambient" aria-hidden="true">
+                    <span className="hero-glow hero-glow--ember" />
+                    <span className="hero-glow hero-glow--cobalt" />
+                    <span className="hero-dots" />
+                </div>
+
                 <div className="hero-copy">
-                    <p className="hero-eyebrow">Student OS · Spaced recall</p>
+                    <p
+                        className="hero-eyebrow hero-rise"
+                        style={{ '--d': '0.05s' }}
+                    >
+                        Student OS · Spaced recall
+                    </p>
 
                     <h1 className="hero-title">
-                        Study once.
-                        <br />
-                        <span className="hero-title__quiet">Remember it for good.</span>
+                        <span className="hero-line">
+                            <span style={{ '--d': '0.14s' }}>Study once.</span>
+                        </span>
+                        <span className="hero-line hero-title__quiet">
+                            <span style={{ '--d': '0.26s' }}>Remember it for good.</span>
+                        </span>
                     </h1>
 
-                    <p className="hero-lede">
+                    <p className="hero-lede hero-rise" style={{ '--d': '0.42s' }}>
                         StudyBud turns your notes into a plan it can defend: what to review today, how long to
                         focus, and which habit is quietly slipping. One workspace instead of six apps.
                     </p>
 
-                    <div className="hero-actions">
+                    <div className="hero-actions hero-rise" style={{ '--d': '0.54s' }}>
                         <button type="button" onClick={signUp} className="btn-primary large-btn">
                             Start free <ArrowRight size={16} aria-hidden />
                         </button>
@@ -109,7 +287,7 @@ const LandingPage = () => {
                         </button>
                     </div>
 
-                    <ul className="hero-spec">
+                    <ul className="hero-spec hero-rise" style={{ '--d': '0.68s' }}>
                         <li>Spaced recall</li>
                         <li>Focus timer</li>
                         <li>Exam practice</li>
@@ -119,111 +297,152 @@ const LandingPage = () => {
 
                 {/* Product panel: the actual object the page is selling. */}
                 <div className="hero-panel-wrap">
-                    <div className="hero-panel" aria-hidden="true">
-                        <div className="panel-bar">
-                            <span className="panel-dots">
-                                <span />
-                                <span />
-                                <span />
-                            </span>
-                            <span className="panel-url">studybud.app / today</span>
-                            <span className="panel-synced">Synced</span>
-                        </div>
-
-                        <div className="panel-body">
-                            <div className="panel-rail">
-                                <span className="panel-rail__title">Workspace</span>
-                                <span className="panel-nav is-active">
-                                    <em />
-                                    Today
+                    <div className="hero-panel-entrance">
+                        <div className="hero-panel" ref={panelRef} aria-hidden="true">
+                            <div className="panel-bar">
+                                <span className="panel-dots">
+                                    <span />
+                                    <span />
+                                    <span />
                                 </span>
-                                <span className="panel-nav">
-                                    <em />
-                                    Habits
-                                </span>
-                                <span className="panel-nav">
-                                    <em />
-                                    Focus
-                                </span>
-                                <span className="panel-nav">
-                                    <em />
-                                    Recall
-                                </span>
-                                <span className="panel-nav">
-                                    <em />
-                                    Mind
-                                </span>
-                                <span className="panel-rail__foot">Beta · local first</span>
+                                <span className="panel-url">studybud.app / today</span>
+                                <span className="panel-synced">Synced</span>
                             </div>
 
-                            <div className="panel-main">
-                                <div>
-                                    <p className="panel-date">Monday, 8 December</p>
-                                    <h2 className="panel-title">One thing first.</h2>
+                            <div className="panel-body">
+                                <div className="panel-rail">
+                                    <span className="panel-rail__title">Workspace</span>
+                                    <span className="panel-nav is-active">
+                                        <em />
+                                        Today
+                                    </span>
+                                    <span className="panel-nav">
+                                        <em />
+                                        Habits
+                                    </span>
+                                    <span className="panel-nav">
+                                        <em />
+                                        Focus
+                                    </span>
+                                    <span className="panel-nav">
+                                        <em />
+                                        Recall
+                                    </span>
+                                    <span className="panel-nav">
+                                        <em />
+                                        Mind
+                                    </span>
+                                    <span className="panel-rail__foot">Beta · local first</span>
                                 </div>
 
-                                <div className="panel-focus">
-                                    <span className="panel-ring">
-                                        <span>25</span>
-                                    </span>
+                                <div className="panel-main">
                                     <div>
-                                        <span className="panel-focus__label">Focus block</span>
-                                        <span className="panel-focus__time">
-                                            17:42 <span>of 25 min</span>
+                                        <p className="panel-date">Monday, 8 December</p>
+                                        <h2 className="panel-title">One thing first.</h2>
+                                    </div>
+
+                                    <div className="panel-focus">
+                                        <span className="panel-ring">
+                                            <svg viewBox="0 0 44 44" aria-hidden="true">
+                                                <circle className="panel-ring__track" cx="22" cy="22" r="18" />
+                                                <circle
+                                                    className="panel-ring__value"
+                                                    cx="22"
+                                                    cy="22"
+                                                    r="18"
+                                                    pathLength="100"
+                                                    style={{ strokeDashoffset: ringOffset }}
+                                                />
+                                            </svg>
+                                            <span>25</span>
+                                        </span>
+                                        <div>
+                                            <span className="panel-focus__label">Focus block</span>
+                                            <span className="panel-focus__time">
+                                                {focusMinutes}:{focusSeconds} <span>of 25 min</span>
+                                            </span>
+                                        </div>
+                                        <span className="panel-focus__resume">Resume</span>
+                                    </div>
+
+                                    <ul className="panel-list">
+                                        <li className="panel-item is-done">
+                                            <span className="panel-check is-done" />
+                                            <span className="panel-item__text">
+                                                <span className="panel-item__title">Habit · Read ten pages</span>
+                                                <span className="panel-item__meta">done at 07:20</span>
+                                            </span>
+                                            <span className="panel-tag">habit</span>
+                                        </li>
+                                        <li className="panel-item">
+                                            <span className="panel-check" />
+                                            <span className="panel-item__text">
+                                                <span className="panel-item__title">Recall · Cell respiration</span>
+                                                <span className="panel-item__meta">12 cards due · 6 min</span>
+                                            </span>
+                                            <span className="panel-tag is-hot">now</span>
+                                        </li>
+                                        <li className="panel-item">
+                                            <span className="panel-check" />
+                                            <span className="panel-item__text">
+                                                <span className="panel-item__title">Practice · Kinematics set B</span>
+                                                <span className="panel-item__meta">18 questions · 25 min</span>
+                                            </span>
+                                            <span className="panel-tag">exam</span>
+                                        </li>
+                                    </ul>
+
+                                    <div className="panel-foot">
+                                        <span className="panel-stat">
+                                            <strong>42</strong>
+                                            <span>day streak</span>
+                                        </span>
+                                        <span className="panel-stat">
+                                            <strong>3h 10m</strong>
+                                            <span>focus this week</span>
+                                        </span>
+                                        <span className="panel-stat">
+                                            <strong>86%</strong>
+                                            <span>retention</span>
                                         </span>
                                     </div>
-                                    <span className="panel-focus__resume">Resume</span>
-                                </div>
-
-                                <ul className="panel-list">
-                                    <li className="panel-item is-done">
-                                        <span className="panel-check is-done" />
-                                        <span className="panel-item__text">
-                                            <span className="panel-item__title">Habit · Read ten pages</span>
-                                            <span className="panel-item__meta">done at 07:20</span>
-                                        </span>
-                                        <span className="panel-tag">habit</span>
-                                    </li>
-                                    <li className="panel-item">
-                                        <span className="panel-check" />
-                                        <span className="panel-item__text">
-                                            <span className="panel-item__title">Recall · Cell respiration</span>
-                                            <span className="panel-item__meta">12 cards due · 6 min</span>
-                                        </span>
-                                        <span className="panel-tag is-hot">now</span>
-                                    </li>
-                                    <li className="panel-item">
-                                        <span className="panel-check" />
-                                        <span className="panel-item__text">
-                                            <span className="panel-item__title">Practice · Kinematics set B</span>
-                                            <span className="panel-item__meta">18 questions · 25 min</span>
-                                        </span>
-                                        <span className="panel-tag">exam</span>
-                                    </li>
-                                </ul>
-
-                                <div className="panel-foot">
-                                    <span className="panel-stat">
-                                        <strong>42</strong>
-                                        <span>day streak</span>
-                                    </span>
-                                    <span className="panel-stat">
-                                        <strong>3h 10m</strong>
-                                        <span>focus this week</span>
-                                    </span>
-                                    <span className="panel-stat">
-                                        <strong>86%</strong>
-                                        <span>retention</span>
-                                    </span>
                                 </div>
                             </div>
                         </div>
                     </div>
-                    <p className="hero-figure">The Today card — one next step, drawn from your own history.</p>
+
+                    <div className="hero-chip hero-chip--a" aria-hidden="true">
+                        <div className="hero-chip__inner">
+                            <span className="hero-chip__dot is-ember" />
+                            <span>
+                                <strong>12 cards</strong> due now
+                            </span>
+                        </div>
+                    </div>
+                    <div className="hero-chip hero-chip--b" aria-hidden="true">
+                        <div className="hero-chip__inner">
+                            <span className="hero-chip__dot is-cobalt" />
+                            <span>
+                                <strong>86%</strong> retention
+                            </span>
+                        </div>
+                    </div>
+                    <div className="hero-chip hero-chip--c" aria-hidden="true">
+                        <div className="hero-chip__inner">
+                            <span className="hero-chip__dot is-ink" />
+                            <span>
+                                <strong>3h 10m</strong> focused
+                            </span>
+                        </div>
+                    </div>
+
+                    <p className="hero-figure hero-rise" style={{ '--d': '0.95s' }}>
+                        The Today card — one next step, drawn from your own history.
+                    </p>
                 </div>
             </section>
 
-            <section id="bento" ref={jellyRef} className="reveal-section land-section bento-section">
+            <section id="system" ref={jellyRef} className="reveal-section land-section bento-section">
                 <div className="bento-head stagger-item">
                     <div>
                         <p className="eyebrow section-head__label">The system</p>
@@ -236,7 +455,16 @@ const LandingPage = () => {
                 </div>
 
                 <div className="bento-grid stagger-item">
-                    <article className="bento-box" data-jelly style={{ '--jelly-depth': 0.6 }}>
+                    <article
+                        className="bento-box"
+                        data-jelly
+                        style={{
+                            '--jelly-depth': 0.6,
+                            '--card-accent': 'var(--ember)',
+                            '--card-glow': 'rgba(228, 87, 46, 0.42)',
+                        }}
+                        onPointerMove={handleCardGlow}
+                    >
                         <div className="bento-label">
                             <span>01 — Coach</span>
                             <Brain size={17} strokeWidth={1.6} aria-hidden />
@@ -258,7 +486,16 @@ const LandingPage = () => {
                         </div>
                     </article>
 
-                    <article className="bento-box" data-jelly style={{ '--jelly-depth': 1.1 }}>
+                    <article
+                        className="bento-box"
+                        data-jelly
+                        style={{
+                            '--jelly-depth': 1.1,
+                            '--card-accent': 'var(--ember)',
+                            '--card-glow': 'rgba(228, 87, 46, 0.42)',
+                        }}
+                        onPointerMove={handleCardGlow}
+                    >
                         <div className="bento-label">
                             <span>02 — Habits</span>
                             <Flame size={17} strokeWidth={1.6} aria-hidden />
@@ -282,6 +519,7 @@ const LandingPage = () => {
                                                     ? 'streak-mock__day'
                                                     : 'streak-mock__day is-empty'
                                             }
+                                            style={{ '--i': i }}
                                         />
                                     ))}
                                 </div>
@@ -289,7 +527,16 @@ const LandingPage = () => {
                         </div>
                     </article>
 
-                    <article className="bento-box" data-jelly style={{ '--jelly-depth': 0.8 }}>
+                    <article
+                        className="bento-box"
+                        data-jelly
+                        style={{
+                            '--jelly-depth': 0.8,
+                            '--card-accent': 'var(--cobalt)',
+                            '--card-glow': 'rgba(45, 91, 208, 0.4)',
+                        }}
+                        onPointerMove={handleCardGlow}
+                    >
                         <div className="bento-label">
                             <span>03 — Time</span>
                             <Activity size={17} strokeWidth={1.6} aria-hidden />
@@ -313,14 +560,23 @@ const LandingPage = () => {
                                     <span
                                         key={i}
                                         className={`energy-mock__bar ${bar.state}`.trim()}
-                                        style={{ height: `${bar.h}%` }}
+                                        style={{ height: `${bar.h}%`, '--i': i }}
                                     />
                                 ))}
                             </div>
                         </div>
                     </article>
 
-                    <article className="bento-box" data-jelly style={{ '--jelly-depth': 0.95 }}>
+                    <article
+                        className="bento-box"
+                        data-jelly
+                        style={{
+                            '--jelly-depth': 0.95,
+                            '--card-accent': 'var(--cobalt)',
+                            '--card-glow': 'rgba(45, 91, 208, 0.4)',
+                        }}
+                        onPointerMove={handleCardGlow}
+                    >
                         <div className="bento-label">
                             <span>04 — Recall</span>
                             <Layers size={17} strokeWidth={1.6} aria-hidden />
@@ -331,23 +587,78 @@ const LandingPage = () => {
                             so the review happens on the day it changes the outcome.
                         </p>
                         <div className="bento-visual">
-                            <div className="recall-mock">
-                                <span className="recall-mock__tag">Flashcard · Biochemistry</span>
-                                <p className="recall-mock__q">
-                                    Which enzyme phosphorylates glucose in glycolysis?
-                                </p>
-                                <p className="recall-mock__a">Hexokinase — glucokinase in the liver.</p>
-                                <div className="recall-mock__next">
-                                    <span>Again · Hard · Good</span>
-                                    <span>Due in 4 days</span>
-                                </div>
-                            </div>
+                            <RecallMock />
                         </div>
                     </article>
                 </div>
             </section>
 
-            <section className="reveal-section motion-section" aria-labelledby="surface-title">
+            <section id="core" className="reveal-section land-section core-section" aria-labelledby="core-title">
+                <div className="section-head">
+                    <div>
+                        <p className="eyebrow section-head__label">The memory core</p>
+                        <h2 id="core-title">Three signals. One model of you.</h2>
+                    </div>
+                    <p>
+                        Every habit you tick, every focus block you finish and every card you recall feeds the
+                        same small model. Move your cursor across it and watch the rings turn.
+                    </p>
+                </div>
+
+                <div className="core-grid stagger-item">
+                    <div className="core-stage" data-jelly style={{ '--jelly-depth': 0.55 }}>
+                        <MemoryCore />
+                        <span className="core-float core-float--ember">
+                            <i className="core-dot" />
+                            Habits <strong>42d</strong>
+                        </span>
+                        <span className="core-float core-float--cobalt">
+                            <i className="core-dot" />
+                            Recall <strong>86%</strong>
+                        </span>
+                        <span className="core-float core-float--ink">
+                            <i className="core-dot" />
+                            Focus <strong>3h 10m</strong>
+                        </span>
+                        <span className="core-stage__hint">Move to turn the model</span>
+                    </div>
+
+                    <div className="core-side">
+                        <ol className="core-list">
+                            <li className="core-row is-ember" style={{ '--w': '72%', '--d': '0.05s' }}>
+                                <span className="core-row__dot" />
+                                <div>
+                                    <strong>Habits</strong>
+                                    <p>What you did today, and how long you have kept it going.</p>
+                                </div>
+                                <span className="core-row__meter"><i /></span>
+                            </li>
+                            <li className="core-row is-cobalt" style={{ '--w': '86%', '--d': '0.18s' }}>
+                                <span className="core-row__dot" />
+                                <div>
+                                    <strong>Recall</strong>
+                                    <p>How well each idea held up the last time it was tested.</p>
+                                </div>
+                                <span className="core-row__meter"><i /></span>
+                            </li>
+                            <li className="core-row is-ink" style={{ '--w': '64%', '--d': '0.31s' }}>
+                                <span className="core-row__dot" />
+                                <div>
+                                    <strong>Focus</strong>
+                                    <p>When your attention actually works, so hard work lands there.</p>
+                                </div>
+                                <span className="core-row__meter"><i /></span>
+                            </li>
+                        </ol>
+                        <p className="core-note">
+                            One shared memory means the app never asks you to plan what it already knows you
+                            should do next.
+                        </p>
+                    </div>
+                </div>
+            </section>
+
+            <section id="surface" className="reveal-section motion-section" aria-labelledby="surface-title">
                 <div className="section-head">
                     <div>
                         <p className="eyebrow section-head__label">Under the surface</p>
@@ -374,7 +685,7 @@ const LandingPage = () => {
 
             <ExplodedView />
 
-            <section className="reveal-section land-section">
+            <section id="story" className="reveal-section land-section">
                 <div className="editorial stagger-item">
                     <div>
                         <p className="eyebrow">Who it is for</p>
@@ -398,7 +709,10 @@ const LandingPage = () => {
                 </div>
             </section>
 
-            <section className="cta-band">
+            <section id="start" className="cta-band">
+                <div className="cta-band__glow cta-band__glow--a" aria-hidden="true" />
+                <div className="cta-band__glow cta-band__glow--b" aria-hidden="true" />
+                <span className="cta-band__ring" aria-hidden="true" />
                 <div className="cta-band__inner">
                     <p className="eyebrow">Free while in beta</p>
                     <h2>Start with one thing today.</h2>

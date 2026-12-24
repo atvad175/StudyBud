@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import StudyBudLogo from '../../components/brand/StudyBudLogo';
 import './landingShared.css';
@@ -7,6 +7,7 @@ const LandingLayout = ({ children }) => {
     const navigate = useNavigate();
     const location = useLocation();
     const [scrolled, setScrolled] = useState(false);
+    const progressRef = useRef(null);
 
     useEffect(() => {
         const handleScroll = () => setScrolled(window.scrollY > 8);
@@ -14,6 +15,27 @@ const LandingLayout = ({ children }) => {
         window.addEventListener('scroll', handleScroll, { passive: true });
         return () => window.removeEventListener('scroll', handleScroll);
     }, []);
+
+    useEffect(() => {
+        let frame = 0;
+        const update = () => {
+            frame = 0;
+            const max = document.documentElement.scrollHeight - window.innerHeight;
+            const progress = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+            progressRef.current?.style.setProperty('--p', progress.toFixed(4));
+        };
+        const onScroll = () => {
+            if (!frame) frame = requestAnimationFrame(update);
+        };
+        update();
+        window.addEventListener('scroll', onScroll, { passive: true });
+        window.addEventListener('resize', onScroll);
+        return () => {
+            if (frame) cancelAnimationFrame(frame);
+            window.removeEventListener('scroll', onScroll);
+            window.removeEventListener('resize', onScroll);
+        };
+    }, [location.pathname]);
 
     const go = (path) => () => navigate(path);
 
@@ -30,6 +52,7 @@ const LandingLayout = ({ children }) => {
     return (
         <div className="landing-root">
             <div className="noise-overlay" aria-hidden />
+            <div className="scroll-progress" ref={progressRef} aria-hidden />
 
             <nav className={`landing-nav ${scrolled ? 'is-scrolled' : ''}`}>
                 <div className="landing-nav__left">
