@@ -618,3 +618,30 @@
 .draftStatus button { flex-shrink: 0; border: 1px solid #d7c5a5; border-radius: 8px; padding: 0.55rem 0.75rem; background: #fff; color: #604d33; font: inherit; font-size: 0.75rem; font-weight: 700; cursor: pointer; }
 .draftStatus button:focus-visible { outline: 3px solid #E4572E; outline-offset: 3px; }
 @media (max-width: 560px) { .draftStatus { align-items: flex-start; flex-direction: column; } }
+
+@media (max-width: 600px) {
+    .container { padding: 1.15rem 1rem 2rem; }
+
+    .header { margin-bottom: 1.25rem; }
+
+    .stageBar { margin-bottom: 1.5rem; }
+
+    /* On a phone, show only the circle for quiet steps so all three fit. */
+    .stageLabel { display: none; }
+
+    .stageActive .stageLabel,
+    .stageDone .stageLabel { display: inline; }
+
+    .stageCircle { width: 26px; height: 26px; }
+
+    .stageLine { min-width: 10px; margin: 0 0.35rem; }
+
+    .card { padding: 1.1rem; }
+
+    .critiqueText { padding: 1rem 1.1rem; }
+
+    .scoreDisplay { gap: 1rem; flex-wrap: wrap; }
+
+    .topicInput,
+    .textArea { font-size: 16px; }
+}

@@ -611,6 +611,28 @@
     }
 }
 
+@media (max-width: 380px) {
+    .landing-nav {
+        gap: 0.5rem;
+        padding: 0 0.8rem;
+    }
+
+    .landing-nav__actions {
+        gap: 0.3rem;
+    }
+
+    .landing-nav .btn-secondary {
+        padding: 0 0.45rem;
+        font-size: 0.8rem;
+    }
+
+    .landing-nav .btn-primary {
+        height: 38px;
+        padding: 0 0.7rem;
+        font-size: 0.8rem;
+    }
+}
+
 @media (prefers-reduced-motion: reduce) {
     .landing-nav,
     .landing-inner > * {

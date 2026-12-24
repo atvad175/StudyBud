@@ -208,3 +208,14 @@ a {
     padding: 1.25rem 1rem;
   }
 }
+
+@media (max-width: 420px) {
+  :root {
+    --spacing-lg: 1rem;
+    --spacing-xl: 1rem;
+  }
+
+  .page-container {
+    padding: 1rem 0.85rem;
+  }
+}

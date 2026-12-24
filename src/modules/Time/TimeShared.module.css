@@ -36,8 +36,8 @@
 /* --- Cards --- */
 .grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
-    gap: 2rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr));
+    gap: clamp(1rem, 3vw, 2rem);
 }
 
 .card {
@@ -411,3 +411,35 @@
 .markTaskDone:focus-visible { outline: 3px solid #d6cbff; outline-offset: 3px; }
 .markTaskDone:disabled { opacity: 0.55; cursor: wait; }
 .taskQueueEmpty { margin: 0; padding: 1rem; border: 1px dashed rgba(255,255,255,0.22); border-radius: 12px; color: rgba(255,255,255,0.75); font-size: 0.88rem; line-height: 1.6; }
+
+@media (max-width: 900px) {
+    .statGrid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 1rem;
+    }
+}
+
+@media (max-width: 600px) {
+    .header { margin-bottom: 2rem; }
+
+    .metricCard {
+        min-width: 0;
+        padding: 1.1rem;
+        border-radius: 18px;
+    }
+
+    .metricLabel { font-size: 0.7rem; overflow-wrap: anywhere; }
+
+    .metricValue { font-size: 2rem; }
+
+    .metricTrend { font-size: 0.8rem; }
+
+    .card {
+        padding: 1.5rem;
+        border-radius: 20px;
+    }
+
+    .briefingCard { padding: 1.25rem; }
+
+    .statusTag { top: 1.25rem; right: 1.25rem; }
+}

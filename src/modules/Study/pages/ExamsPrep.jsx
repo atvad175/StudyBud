@@ -195,7 +195,7 @@ const ExamsPrep = () => {
                         </div>
                     </header>
 
-                    <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '2rem' }}>
+                    <div className={styles.examLayout}>
                         <div>
                             <h2 style={{ fontSize: '1.2rem', marginBottom: '1rem' }}>Start New Session</h2>
                             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '1rem' }}>
@@ -251,7 +251,7 @@ const ExamsPrep = () => {
 
             {/* AI CONFIG MODE */}
             {mode === 'config' && (
-                <div style={{ maxWidth: '700px', margin: '0 auto', background: 'white', padding: '3rem', borderRadius: '24px', border: '1px solid #ce93d8', boxShadow: '0 10px 30px rgba(142,36,170,0.1)' }}>
+                <div className={styles.examConfigBox}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '2rem' }}>
                         <div>
                             <h2 style={{ fontSize: '1.8rem', color: '#4a148c', display: 'flex', alignItems: 'center', gap: '8px' }}><Sparkles size={24}/> AI Exam Configurator</h2>
@@ -285,7 +285,7 @@ const ExamsPrep = () => {
                             />
                         </div>
 
-                        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
+                        <div className={styles.examConfigGrid}>
                             <div>
                                 <label style={{ display: 'block', fontWeight: 600, marginBottom: '0.5rem' }}>Number of Questions</label>
                                 <select value={aiNumQs} onChange={e => setAiNumQs(parseInt(e.target.value))} style={{ width: '100%', padding: '0.8rem', borderRadius: '8px', border: '1px solid #ccc' }}>
@@ -331,7 +331,7 @@ const ExamsPrep = () => {
                         </header>
 
                         {/* Simulated Question Area */}
-                        <div style={{ flex: 1, background: 'white', borderRadius: '24px', padding: '3rem', position: 'relative', overflowY: 'auto', boxShadow: '0 2px 4px rgba(0,0,0,0.02)', display: 'flex', flexDirection: 'column' }}>
+                        <div className={styles.examQuestionPanel} style={{ flex: 1, background: 'white', borderRadius: '24px', position: 'relative', overflowY: 'auto', boxShadow: '0 2px 4px rgba(0,0,0,0.02)', display: 'flex', flexDirection: 'column' }}>
                             
                             {examQuestions[currentQuestion - 1] && (
                                 <div style={{ maxWidth: '600px', margin: '0 auto', width: '100%' }}>

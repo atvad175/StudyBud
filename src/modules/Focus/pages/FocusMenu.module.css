@@ -357,7 +357,21 @@
     text-align: center;
 }
 
+.gizmoRing {
+    position: absolute;
+    width: 120%;
+    height: 120%;
+    border: 1px dashed rgba(35, 39, 44, 0.3);
+    border-radius: 50%;
+    pointer-events: none;
+}
+
 @media (max-width: 560px) {
+    .gizmoRing {
+        width: 100%;
+        height: 100%;
+    }
+
     .mainCard {
         padding: 1.5rem 1rem;
         gap: 1.15rem;

@@ -83,8 +83,8 @@
 /* Grid */
 .grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-    gap: 1.5rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+    gap: clamp(1rem, 3vw, 1.5rem);
 }
 
 /* Cards with Breathing Effect */
@@ -1293,6 +1293,73 @@
 @media (max-width: 700px) {
     .hubStudyDisclaimer {
         font-size: 0.72rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .hubFilters {
+        flex-wrap: wrap;
+    }
+
+    .hubSearch {
+        flex: 1 1 100%;
+        min-width: 0;
+        max-width: none;
+    }
+
+    .hubBoardFilter {
+        flex: 1 1 100%;
+        min-width: 0;
+    }
+}
+
+/* Exam prep: two columns on wide screens, one column on phones. */
+.examLayout {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    gap: 2rem;
+}
+
+.examConfigBox {
+    max-width: 700px;
+    margin: 0 auto;
+    padding: 3rem;
+    background: white;
+    border-radius: 24px;
+    border: 1px solid #ce93d8;
+    box-shadow: 0 10px 30px rgba(142, 36, 170, 0.1);
+}
+
+.examConfigGrid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 1rem;
+}
+
+.examQuestionPanel {
+    padding: 3rem;
+}
+
+@media (max-width: 900px) {
+    .examLayout {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 1.5rem;
+    }
+}
+
+@media (max-width: 600px) {
+    .examConfigBox {
+        padding: 1.25rem;
+    }
+
+    .examQuestionPanel {
+        padding: 1rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .examConfigGrid {
+        grid-template-columns: minmax(0, 1fr);
     }
 }
 

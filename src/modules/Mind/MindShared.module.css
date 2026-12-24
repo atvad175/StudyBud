@@ -58,13 +58,14 @@
 /* --- Premium Glass Cards --- */
 .grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-    gap: 2rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+    gap: clamp(1rem, 3vw, 2rem);
     position: relative;
     z-index: 10;
 }
 
 .card {
+    min-width: 0;
     background: var(--glass-surface);
     border-radius: 14px;
     padding: 1.75rem;
