@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react';
-import { Outlet } from 'react-router-dom';
+import { Outlet, useLocation } from 'react-router-dom';
 import { Menu } from 'lucide-react';
 import Sidebar from './Sidebar';
+import AmbientField from './AmbientField';
 import StudyBudLogo from '../brand/StudyBudLogo';
 import AICompanion from '../AICompanion/AICompanion';
 import FocusOverlay from './FocusOverlay';
@@ -9,6 +10,7 @@ import styles from './MainLayout.module.css';
 
 const MainLayout = () => {
     const [navOpen, setNavOpen] = useState(false);
+    const location = useLocation();
 
     useEffect(() => {
         document.body.style.overflow = navOpen ? 'hidden' : '';
@@ -19,6 +21,7 @@ const MainLayout = () => {
 
     return (
         <div className={styles.shell}>
+            <AmbientField />
             <Sidebar open={navOpen} onNavigate={() => setNavOpen(false)} />
 
             {navOpen && (
@@ -44,7 +47,9 @@ const MainLayout = () => {
                     <StudyBudLogo variant="onLight" size="sm" />
                 </header>
 
-                <Outlet />
+                <div className="app-page" key={location.pathname}>
+                    <Outlet />
+                </div>
             </main>
 
             <AICompanion />

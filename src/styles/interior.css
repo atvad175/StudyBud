@@ -1,0 +1,282 @@
+/* ------------------------------------------------------------------
+   Interior design layer.
+
+   The landing uses paper, ink, ember and cobalt with glass panels.
+   This file brings the same language inside the app, so every page
+   from the Dashboard to Settings feels like one product:
+
+   - a soft ambient field behind the app (ember and cobalt light,
+     a dotted grid and a whisper of grain) instead of flat cream
+   - frosted glass surfaces with hairline edges and inset highlights
+   - a quick, calm rise when a page opens
+   - cobalt as the cool third voice beside ember and ink
+
+   Only background, edge and motion are touched here. Layout, data and
+   behaviour stay in each module's own stylesheet.
+   ------------------------------------------------------------------ */
+
+:root {
+    --i-glass: linear-gradient(180deg, rgba(255, 255, 255, 0.86) 0%, rgba(255, 255, 255, 0.64) 100%);
+    --i-glass-border: rgba(255, 255, 255, 0.9);
+    --i-glass-edge: rgba(22, 24, 27, 0.055);
+    --i-glass-shadow:
+        0 0 0 1px var(--i-glass-edge),
+        inset 0 1px 0 rgba(255, 255, 255, 0.95),
+        0 24px 50px -38px rgba(22, 24, 27, 0.4);
+    --i-glass-shadow-hover:
+        0 0 0 1px rgba(45, 91, 208, 0.16),
+        inset 0 1px 0 rgba(255, 255, 255, 0.95),
+        0 28px 56px -34px rgba(45, 91, 208, 0.32);
+}
+
+/* ================= AMBIENT FIELD ================= */
+
+.app-ambient {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    pointer-events: none;
+    background:
+        radial-gradient(110% 70% at 50% -10%, rgba(255, 255, 255, 0.9) 0%, rgba(251, 250, 247, 0) 60%),
+        linear-gradient(180deg, #FBFAF7 0%, #F7F4EE 100%);
+}
+
+.app-ambient__orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(72px);
+    opacity: 0.55;
+    will-change: transform;
+}
+
+.app-ambient__orb--ember {
+    width: 34rem;
+    height: 34rem;
+    left: -8rem;
+    top: -10rem;
+    background: radial-gradient(circle, rgba(228, 87, 46, 0.28), rgba(228, 87, 46, 0) 70%);
+    animation: appDriftA 26s ease-in-out infinite alternate;
+}
+
+.app-ambient__orb--cobalt {
+    width: 38rem;
+    height: 38rem;
+    right: -10rem;
+    top: 4rem;
+    background: radial-gradient(circle, rgba(45, 91, 208, 0.24), rgba(45, 91, 208, 0) 70%);
+    animation: appDriftB 32s ease-in-out infinite alternate;
+}
+
+.app-ambient__orb--peach {
+    width: 30rem;
+    height: 30rem;
+    left: 30%;
+    bottom: -14rem;
+    background: radial-gradient(circle, rgba(242, 162, 126, 0.28), rgba(242, 162, 126, 0) 70%);
+    animation: appDriftA 38s ease-in-out infinite alternate-reverse;
+}
+
+.app-ambient__grid {
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(rgba(22, 24, 27, 0.16) 1px, transparent 1.3px);
+    background-size: 24px 24px;
+    -webkit-mask-image: radial-gradient(70% 55% at 62% 8%, #000 0%, transparent 78%);
+    mask-image: radial-gradient(70% 55% at 62% 8%, #000 0%, transparent 78%);
+    opacity: 0.35;
+}
+
+.app-ambient__grain {
+    position: absolute;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    opacity: 0.02;
+}
+
+@keyframes appDriftA {
+    to {
+        transform: translate3d(3rem, 2.5rem, 0) scale(1.08);
+    }
+}
+
+@keyframes appDriftB {
+    to {
+        transform: translate3d(-3rem, 2.5rem, 0) scale(1.1);
+    }
+}
+
+/* ================= PAGE ENTRANCE ================= */
+
+.app-page {
+    animation: appPageIn 0.6s var(--ease, cubic-bezier(0.22, 1, 0.36, 1)) both;
+}
+
+@keyframes appPageIn {
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+/* A calm staggered rise for grids of cards. Set --i on each child. */
+.app-stagger > * {
+    animation: appChildIn 0.65s var(--ease, cubic-bezier(0.22, 1, 0.36, 1)) both;
+    animation-delay: calc(var(--i, 0) * 65ms + 80ms);
+}
+
+@keyframes appChildIn {
+    from {
+        opacity: 0;
+        transform: translateY(14px) scale(0.985);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+/* ================= GLASS SKIN ================= */
+
+/* Main content sits above the ambient field. */
+main {
+    position: relative;
+    z-index: 1;
+}
+
+/* Pages that painted their own flat cream background now show the field. */
+main [class^="_page_"],
+main [class*=" _page_"],
+main [class^="_aliveBackground_"],
+main [class*=" _aliveBackground_"] {
+    background: transparent;
+}
+
+/* White cards across every module become frosted glass.
+   Each selector matches a CSS-module class token (``_card_xxxxx_12``),
+   never sub-parts such as ``cardHeader``. Dark cards are left alone. */
+main [class^="_card_"],
+main [class*=" _card_"],
+main [class^="_statCard_"],
+main [class*=" _statCard_"],
+main [class^="_metricCard_"],
+main [class*=" _metricCard_"],
+main [class^="_section_"],
+main [class*=" _section_"],
+main [class^="_dataCard_"],
+main [class*=" _dataCard_"],
+main [class^="_cardInset_"],
+main [class*=" _cardInset_"],
+main [class^="_hubHero_"],
+main [class*=" _hubHero_"],
+main [class^="_hubActionCard_"],
+main [class*=" _hubActionCard_"],
+main [class^="_hubFrameworkCard_"],
+main [class*=" _hubFrameworkCard_"],
+main [class^="_hubSubjectCard_"],
+main [class*=" _hubSubjectCard_"],
+main [class^="_hubStat_"],
+main [class*=" _hubStat_"],
+main [class^="_hubPriorityCard_"],
+main [class*=" _hubPriorityCard_"],
+main [class^="_hubLibraryToolbar_"],
+main [class*=" _hubLibraryToolbar_"],
+main [class^="_hubEmptyState_"],
+main [class*=" _hubEmptyState_"],
+main [class^="_techniqueCard_"],
+main [class*=" _techniqueCard_"],
+main [class^="_subjectCard_"],
+main [class*=" _subjectCard_"],
+main [class^="_emptyState_"],
+main [class*=" _emptyState_"],
+main [class^="_navCard_"],
+main [class*=" _navCard_"],
+main [class^="_roomCard_"],
+main [class*=" _roomCard_"],
+main [class^="_promptCard_"],
+main [class*=" _promptCard_"],
+main [class^="_chatContainer_"],
+main [class*=" _chatContainer_"] {
+    background: var(--i-glass);
+    border-color: var(--i-glass-border);
+    box-shadow: var(--i-glass-shadow);
+    -webkit-backdrop-filter: blur(16px) saturate(1.2);
+    backdrop-filter: blur(16px) saturate(1.2);
+    transition:
+        border-color 0.2s ease,
+        box-shadow 0.25s ease,
+        transform 0.25s var(--ease, ease);
+}
+
+/* The top edge of a glass card catches the room light. */
+main [class^="_card_"]::after,
+main [class*=" _card_"]::after {
+    pointer-events: none;
+}
+
+/* Settings: the coloured rule on each section becomes an ember-to-cobalt
+   gradient so the three colours read as one family. */
+main [class^="_section_"]::before,
+main [class*=" _section_"]::before {
+    background: linear-gradient(180deg, var(--ember), #F2A27E 46%, var(--cobalt));
+}
+
+/* Cobalt focus rings and selection keep the cool accent present in forms. */
+main input:focus-visible,
+main select:focus-visible,
+main textarea:focus-visible {
+    outline-color: var(--cobalt);
+    border-color: rgba(45, 91, 208, 0.55);
+}
+
+main ::selection {
+    background: #E3E9FB;
+    color: var(--ink);
+}
+
+/* ================= NARROW SCREENS ================= */
+
+@media (max-width: 900px) {
+    .app-ambient__orb {
+        filter: blur(56px);
+        opacity: 0.45;
+    }
+
+    .app-ambient__orb--ember {
+        width: 20rem;
+        height: 20rem;
+        left: -8rem;
+        top: -6rem;
+    }
+
+    .app-ambient__orb--cobalt {
+        width: 24rem;
+        height: 24rem;
+        right: -10rem;
+        top: 20rem;
+    }
+
+    .app-ambient__orb--peach {
+        width: 20rem;
+        height: 20rem;
+    }
+}
+
+/* ================= REDUCED MOTION ================= */
+
+@media (prefers-reduced-motion: reduce) {
+    .app-page,
+    .app-stagger > * {
+        animation: none;
+        opacity: 1;
+        transform: none;
+    }
+
+    .app-ambient__orb {
+        animation: none;
+    }
+}
