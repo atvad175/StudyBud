@@ -63,7 +63,7 @@ const CognitiveOffload = () => {
                 </div>
             )}
 
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 2fr', gap: '3rem' }}>
+            <div className="app-split--form">
                 {/* Input Zone */}
                 <div style={{ background: 'white', padding: '2.5rem', borderRadius: '32px', height: 'fit-content', boxShadow: '0 8px 24px rgba(0,0,0,0.03)' }}>
                     <h3 style={{ marginBottom: '1.5rem', display: 'flex', alignItems: 'center', gap: '12px', fontSize: '1.4rem', fontFamily: 'var(--font-serif)' }}>

@@ -92,7 +92,7 @@ const MeditationSanctuary = () => {
 
     if (activeSession) {
         return (
-            <div className={styles.container} style={{ height: '80vh', display: 'grid', gridTemplateColumns: '1fr 350px', gap: '2rem' }}>
+            <div className={`${styles.container} app-split--tall`}>
                 {/* Left: Timer & Visual */}
                 <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', position: 'relative' }}>
 

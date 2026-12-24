@@ -72,7 +72,7 @@ const ReflectionLoop = () => {
                 </div>
             </header>
 
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '3rem' }}>
+            <div className="app-split--even">
                 {/* LEFT: Execution */}
                 <div>
                     <h2 style={sectionHeader}>Step 1: Finish Tasks</h2>

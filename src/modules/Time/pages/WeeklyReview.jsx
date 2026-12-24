@@ -120,7 +120,7 @@ const WeeklyReview = () => {
         <h1 style={{ fontSize: '3.5rem', fontFamily: 'var(--font-serif)', marginTop: '0.5rem', color: 'var(--color-soft-black)' }}>Weekly Review</h1>
       </header>
 
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 300px', gap: '3rem', alignItems: 'start' }}>
+      <div className="app-split">
         
         {/* Form Area */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: '2rem' }}>
@@ -194,7 +194,7 @@ const WeeklyReview = () => {
         </div>
 
         {/* Stats Area */}
-        <div style={{ backgroundColor: 'white', borderRadius: '32px', padding: '2rem', boxShadow: 'var(--shadow-soft)', position: 'sticky', top: '2rem' }}>
+        <div style={{ backgroundColor: 'white', borderRadius: '32px', padding: '2rem', position: 'sticky', top: '2rem' }}>
           <h3 style={{ fontSize: '1.2rem', color: 'var(--color-text-secondary)', marginBottom: '1.5rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
             <Calendar size={20} /> Week at a Glance
           </h3>

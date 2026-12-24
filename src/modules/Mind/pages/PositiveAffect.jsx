@@ -89,7 +89,7 @@ const GrowthEngine = () => {
                 </div>
             )}
 
-            <div style={{ display: 'grid', gridTemplateColumns: '250px 1fr', gap: '2rem', height: 'calc(100vh - 200px)' }}>
+            <div className="app-split--side">
                 {/* Sidebar Navigation */}
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
                     <button

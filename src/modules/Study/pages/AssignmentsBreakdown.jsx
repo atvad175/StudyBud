@@ -95,7 +95,7 @@ const AssignmentsBreakdown = () => {
                 <form onSubmit={handleSubmit} style={{ background: 'white', padding: '2rem', borderRadius: '24px', marginBottom: '2rem', boxShadow: '0 4px 12px rgba(0,0,0,0.03)' }}>
                     <h3 style={{ marginBottom: '1.5rem' }}>New Assignment</h3>
 
-                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem', marginBottom: '1.5rem' }}>
+                    <div className="app-pair" style={{ marginBottom: '1.5rem' }}>
                         <input
                             type="text"
                             placeholder="Assignment title"

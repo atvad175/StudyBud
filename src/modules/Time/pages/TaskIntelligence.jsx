@@ -62,7 +62,7 @@ const TaskIntelligence = () => {
                 </div>
             </header>
 
-            <div style={{ display: 'grid', gridTemplateColumns: 'minmax(350px, 1fr) 2fr', gap: '3rem', alignItems: 'start' }}>
+            <div className="app-split--form">
 
                 {/* Creation Panel */}
                 <div style={{ background: 'white', padding: '2.5rem', borderRadius: '32px', border: '1px solid rgba(0,0,0,0.05)', boxShadow: '0 8px 24px rgba(0,0,0,0.03)' }}>

@@ -5,9 +5,9 @@ import { getLocalDateKey } from '../../../utils/localDateKey';
 
 const getColor = (count) => {
     if (count === 0) return '#EDE8DF';
-    if (count <= 2) return '#F0C98A';
-    if (count <= 4) return '#D4A054';
-    return '#9B6B2F';
+    if (count <= 2) return '#F6C3AE';
+    if (count <= 4) return '#E4572E';
+    return '#2D5BD0';
 };
 
 const StreakBoard = () => {
@@ -129,14 +129,14 @@ const StreakBoard = () => {
                 {/* Heatmap */}
                 <div style={{ marginBottom: '2rem' }}>
                     
-                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: '10px', maxWidth: '300px', margin: '0 0 1rem 0' }}>
+                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: '10px', maxWidth: '430px', margin: '0 0 1rem 0' }}>
                         {daysOfWeek.map((day, i) => (
                             <div key={i} style={{ textAlign: 'center', fontSize: '0.9rem', fontWeight: 600, color: 'var(--color-text-secondary)' }}>{day}</div>
                         ))}
                     </div>
 
                     {/* We want to display rows as weeks. Since we generated 91 items (13 weeks * 7 cols), we can just use CSS grid */}
-                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: '10px', maxWidth: '300px' }}>
+                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: '10px', maxWidth: '430px' }}>
                         {heatmap.map((cell, index) => (
                             <div key={index} style={{ position: 'relative' }}>
                                 <button
@@ -193,9 +193,9 @@ const StreakBoard = () => {
                     <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginTop: '2rem', fontSize: '0.9rem', color: 'var(--color-text-secondary)' }}>
                         <span>Less</span>
                         <div style={{ width: '16px', height: '16px', borderRadius: '4px', backgroundColor: '#EDE8DF' }}></div>
-                        <div style={{ width: '16px', height: '16px', borderRadius: '4px', backgroundColor: '#F0C98A' }}></div>
-                        <div style={{ width: '16px', height: '16px', borderRadius: '4px', backgroundColor: '#D4A054' }}></div>
-                        <div style={{ width: '16px', height: '16px', borderRadius: '4px', backgroundColor: '#9B6B2F' }}></div>
+                        <div style={{ width: '16px', height: '16px', borderRadius: '4px', backgroundColor: '#F6C3AE' }}></div>
+                        <div style={{ width: '16px', height: '16px', borderRadius: '4px', backgroundColor: '#E4572E' }}></div>
+                        <div style={{ width: '16px', height: '16px', borderRadius: '4px', backgroundColor: '#2D5BD0' }}></div>
                         <span>More</span>
                     </div>
 

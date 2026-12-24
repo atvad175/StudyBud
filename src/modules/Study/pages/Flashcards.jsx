@@ -512,7 +512,7 @@ const Flashcards = () => {
                         {activeDeckCards.map(c => {
                             const isDue = !c.next_review_date || new Date(c.next_review_date) <= new Date();
                             return (
-                                <div key={c.id} style={{ backgroundColor: 'white', borderRadius: '16px', padding: '1.5rem', border: '1px solid var(--color-border)', display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '2rem', position: 'relative' }}>
+                                <div key={c.id} className="app-pair" style={{ backgroundColor: 'white', borderRadius: '16px', padding: '1.5rem', border: '1px solid var(--color-border)', position: 'relative' }}>
                                     <div>
                                         <div style={{ fontSize: '0.8rem', color: 'var(--color-text-secondary)', marginBottom: '0.5rem', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Front</div>
                                         <div style={{ fontSize: '1rem', color: 'var(--color-soft-black)' }}>{c.front}</div>

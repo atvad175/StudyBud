@@ -148,6 +148,100 @@ main {
     z-index: 1;
 }
 
+/* Reusable glass panel for boxes that carry their own inline styles. */
+.app-glass {
+    background: var(--i-glass);
+    border: 1px solid var(--i-glass-border);
+    box-shadow: var(--i-glass-shadow);
+    -webkit-backdrop-filter: blur(16px) saturate(1.2);
+    backdrop-filter: blur(16px) saturate(1.2);
+}
+
+/* Two-column page split that folds to one column on tablets and phones. */
+.app-split {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 300px;
+    gap: clamp(1.5rem, 3vw, 3rem);
+    align-items: start;
+}
+
+@media (max-width: 820px) {
+    .app-split {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+/* Other two-column shapes used by inner pages. Each folds on small screens. */
+.app-split--form {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    gap: clamp(1.5rem, 3vw, 3rem);
+    align-items: start;
+}
+
+.app-split--even {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(1rem, 3vw, 3rem);
+    align-items: start;
+}
+
+.app-split--side {
+    display: grid;
+    grid-template-columns: 250px minmax(0, 1fr);
+    gap: 2rem;
+    align-items: start;
+    height: calc(100vh - 200px);
+}
+
+.app-split--tall {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 300px;
+    gap: 2rem;
+    align-items: stretch;
+    height: calc(100vh - 200px);
+}
+
+.app-pair {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(1rem, 2vw, 2rem);
+}
+
+@media (max-width: 900px) {
+    .app-split--form,
+    .app-split--even,
+    .app-split--side,
+    .app-split--tall,
+    .app-pair {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .app-split--side,
+    .app-split--tall {
+        height: auto;
+    }
+}
+
+/* Boxes that hard-code "background: white" in their own inline style
+   become glass too. The !important flag is needed to beat inline styles;
+   border radius, padding and layout from the inline style are kept. */
+main [style*="background: white"],
+main [style*="background-color: white"],
+main [style*="background: #fff"],
+main [style*="background-color: #fff"],
+main [style*="background: rgb(252, 252, 252)"],
+main [style*="background: rgb(247, 243, 234)"],
+main [style*="background-color: rgb(247, 243, 234)"],
+main [style*="background: rgb(250, 247, 241)"],
+main [style*="background-color: rgb(250, 247, 241)"] {
+    background: var(--i-glass) !important;
+    border-color: var(--i-glass-border) !important;
+    box-shadow: var(--i-glass-shadow) !important;
+    -webkit-backdrop-filter: blur(16px) saturate(1.2);
+    backdrop-filter: blur(16px) saturate(1.2);
+}
+
 /* Pages that painted their own flat cream background now show the field. */
 main [class^="_page_"],
 main [class*=" _page_"],
@@ -161,6 +255,24 @@ main [class*=" _aliveBackground_"] {
    never sub-parts such as ``cardHeader``. Dark cards are left alone. */
 main [class^="_card_"],
 main [class*=" _card_"],
+main [class^="_mainCard_"],
+main [class*=" _mainCard_"],
+main [class^="_chartContainer_"],
+main [class*=" _chartContainer_"],
+main [class^="_column_"],
+main [class*=" _column_"],
+main [class^="_sidebar_"],
+main [class*=" _sidebar_"],
+main [class^="_energyGraph_"],
+main [class*=" _energyGraph_"],
+main [class^="_settingsPill_"],
+main [class*=" _settingsPill_"],
+main [class^="_hubNotice_"],
+main [class*=" _hubNotice_"],
+main [class^="_hubSearch_"],
+main [class*=" _hubSearch_"],
+main [class^="_hubBoardFilter_"],
+main [class*=" _hubBoardFilter_"],
 main [class^="_statCard_"],
 main [class*=" _statCard_"],
 main [class^="_metricCard_"],
@@ -223,6 +335,25 @@ main [class*=" _card_"]::after {
 main [class^="_section_"]::before,
 main [class*=" _section_"]::before {
     background: linear-gradient(180deg, var(--ember), #F2A27E 46%, var(--cobalt));
+}
+
+/* Inputs, selects and text areas get a soft frosted fill across the app. */
+main input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="color"]),
+main select,
+main textarea {
+    min-width: 0;
+    background-color: rgba(255, 255, 255, 0.78);
+    border-color: rgba(22, 24, 27, 0.1);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 1px 2px rgba(22, 24, 27, 0.03);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+
+main input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="color"]):focus,
+main select:focus,
+main textarea:focus {
+    background-color: rgba(255, 255, 255, 0.95);
+    border-color: rgba(45, 91, 208, 0.55);
+    box-shadow: 0 0 0 3px rgba(45, 91, 208, 0.14);
 }
 
 /* Cobalt focus rings and selection keep the cool accent present in forms. */
