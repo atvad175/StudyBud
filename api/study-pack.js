@@ -20,6 +20,8 @@ export default async function handler(req, res) {
         const responseText = await generateWithFallback(apiKey, prompt, {
             systemInstruction: SYSTEM_INSTRUCTION,
             maxOutputTokens: 4096,
+            timeoutMs: 28_000,
+            budgetMs: 52_000,
         });
         const pack = normalizeStudyPack(parseJsonLoose(responseText), { topic: subject || notes.slice(0, 80) });
         return res.status(200).json({ result: pack });

@@ -18,6 +18,8 @@ export default async function handler(req, res) {
             const responseText = await generateWithFallback(apiKey, prompt, {
                 systemInstruction: SYSTEM_INSTRUCTION,
                 maxOutputTokens: 600,
+                timeoutMs: 15_000,
+                budgetMs: 23_000,
             });
             hint = normalizeHint(parseJsonLoose(responseText), hintNumber);
             if (!hintLeaksAnswer(hint, answer)) break;

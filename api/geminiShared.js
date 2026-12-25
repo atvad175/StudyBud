@@ -54,11 +54,20 @@ const withTimeout = (promise, ms) => {
     return Promise.race([promise, timeout]).finally(() => clearTimeout(timer));
 };
 
-export const generateWithFallback = async (apiKey, prompt, { systemInstruction, maxOutputTokens = 1200 } = {}) => {
+export const generateWithFallback = async (apiKey, prompt, {
+    systemInstruction,
+    maxOutputTokens = 1200,
+    timeoutMs = REQUEST_TIMEOUT_MS,
+    budgetMs = 45_000,
+} = {}) => {
     const client = new GoogleGenerativeAI(apiKey);
+    const startedAt = Date.now();
     let lastError;
 
     for (const [index, entry] of MODELS.entries()) {
+        // Keep every backup attempt inside the serverless time limit.
+        const remaining = budgetMs - (Date.now() - startedAt);
+        if (remaining < 3000) break;
         try {
             const model = client.getGenerativeModel({
                 model: entry.name,
@@ -68,7 +77,7 @@ export const generateWithFallback = async (apiKey, prompt, { systemInstruction, 
                     thinkingConfig: { thinkingLevel: entry.thinkingLevel },
                 },
             });
-            const result = await withTimeout(model.generateContent(prompt), REQUEST_TIMEOUT_MS);
+            const result = await withTimeout(model.generateContent(prompt), Math.min(timeoutMs, remaining));
             return requireText(result.response.text(), entry.name);
         } catch (error) {
             lastError = error;
@@ -76,7 +85,11 @@ export const generateWithFallback = async (apiKey, prompt, { systemInstruction, 
             throw error;
         }
     }
-    throw lastError || new Error('No AI model was available.');
+    if (lastError) throw lastError;
+    const timeout = new Error('The AI request took too long.');
+    timeout.code = 'TIMEOUT';
+    timeout.httpErrorCode = 504;
+    throw timeout;
 };
 
 // Models sometimes wrap JSON in code fences or add a short sentence around it.

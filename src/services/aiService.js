@@ -8,8 +8,10 @@ const getAccessToken = async () => {
     return accessToken;
 };
 
-const requestEndpoint = async (url, payload) => {
+const requestEndpoint = async (url, payload, { timeoutMs = 65_000 } = {}) => {
     const accessToken = await getAccessToken();
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
     let response;
     try {
         response = await fetch(url, {
@@ -19,9 +21,15 @@ const requestEndpoint = async (url, payload) => {
                 Authorization: `Bearer ${accessToken}`,
             },
             body: JSON.stringify(payload),
+            signal: controller.signal,
         });
-    } catch {
+    } catch (error) {
+        if (error?.name === 'AbortError') {
+            throw new Error('StudyBud AI took too long. Please try again.');
+        }
         throw new Error('StudyBud AI could not connect. Check your connection and try again.');
+    } finally {
+        clearTimeout(timer);
     }
 
     let body;
@@ -101,7 +109,7 @@ export const generateStudyPack = async ({ notes, subject = '', board = '', grade
         subject: subject.slice(0, 80),
         board,
         grade,
-    });
+    }, { timeoutMs: 70_000 });
 };
 
 export const getSocraticHint = async ({ question, answer, priorHints = [] }) => {
@@ -110,7 +118,7 @@ export const getSocraticHint = async ({ question, answer, priorHints = [] }) => 
         question: String(question).slice(0, 600),
         answer: String(answer).slice(0, 600),
         priorHints: (Array.isArray(priorHints) ? priorHints : []).slice(0, 3).map(hint => String(hint).slice(0, 320)),
-    });
+    }, { timeoutMs: 22_000 });
 };
 
 export default {

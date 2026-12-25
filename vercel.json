@@ -15,7 +15,7 @@
       "maxDuration": 60
     },
     "api/socratic-hint.js": {
-      "maxDuration": 30
+      "maxDuration": 60
     }
   }
 }
