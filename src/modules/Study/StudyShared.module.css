@@ -1380,3 +1380,5 @@
 .hubPriorityAction:hover { background: #4b4134; }
 .hubPriorityAction:focus-visible { outline: 3px solid var(--color-gold); outline-offset: 3px; }
 @media (max-width: 680px) { .hubPriorityGrid { grid-template-columns: minmax(0, 1fr); } .hubPriorityCard > p { min-height: 0; } }
+
+.hubSectionTitle { margin: 0 0 0.75rem; font-family: var(--font-display); font-size: 1.15rem; font-weight: 500; color: var(--ink); }

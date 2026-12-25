@@ -33,19 +33,15 @@ import FocusDashboard from './modules/Focus/pages/FocusDashboard';
 import FocusTimer from './modules/Focus/pages/FocusTimer';
 import Beats from './modules/Focus/pages/Beats';
 import FocusSession from './modules/Focus/pages/FocusSession';
-import StudyRooms from './modules/Focus/pages/StudyRooms';
 
 // Time Modules
 import TimeDashboard from './modules/Time/pages/TimeDashboard';
 import TaskIntelligence from './modules/Time/pages/TaskIntelligence';
-import EnergyMatching from './modules/Time/pages/EnergyMatching';
 import ReflectionLoop from './modules/Time/pages/ReflectionLoop';
 import WeeklyReview from './modules/Time/pages/WeeklyReview';
 
 // Mind Modules
 import MindDashboard from './modules/Mind/pages/MindDashboard';
-import EmotionalBuddy from './modules/Mind/pages/EmotionalBuddy';
-import ReflectionEngine from './modules/Mind/pages/ReflectionEngine';
 import CognitiveOffload from './modules/Mind/pages/CognitiveOffload';
 import MeditationSanctuary from './modules/Mind/pages/MeditationSanctuary';
 import PositiveAffect from './modules/Mind/pages/PositiveAffect';
@@ -58,6 +54,7 @@ import AssignmentsBreakdown from './modules/Study/pages/AssignmentsBreakdown';
 import ExamsPrep from './modules/Study/pages/ExamsPrep';
 import Flashcards from './modules/Study/pages/Flashcards';
 import StudyPackPage from './modules/Study/pages/StudyPackPage';
+import MindMapPage from './modules/Study/pages/MindMapPage';
 
 
 
@@ -330,14 +327,14 @@ const App = () => {
                           <Route path="timer" element={<FocusTimer />} />
                           <Route path="beats" element={<Beats />} />
                           <Route path="active" element={<FocusSession />} />
-                          <Route path="rooms" element={<StudyRooms />} />
+                          <Route path="rooms" element={<Navigate to="/focus" replace />} />
                         </Route>
 
                         {/* Time Module */}
                         <Route path="time">
                           <Route index element={<TimeDashboard />} />
                           <Route path="tasks" element={<TaskIntelligence />} />
-                          <Route path="energy" element={<EnergyMatching />} />
+                          <Route path="energy" element={<Navigate to="/time" replace />} />
                           <Route path="reflection" element={<ReflectionLoop />} />
                           <Route path="weekly" element={<WeeklyReview />} />
                         </Route>
@@ -345,7 +342,7 @@ const App = () => {
                         {/* Mind Module (Mental Health) */}
                         <Route path="mind">
                           <Route index element={<MindDashboard />} />
-                          <Route path="reflection" element={<ReflectionEngine />} />
+                          <Route path="reflection" element={<Navigate to="/mind/offload" replace />} />
                           <Route path="offload" element={<CognitiveOffload />} />
                           <Route path="meditation" element={<MeditationSanctuary />} />
                           <Route path="growth" element={<PositiveAffect />} />
@@ -360,6 +357,7 @@ const App = () => {
                           <Route path="exams" element={<ExamsPrep />} />
                           <Route path="flashcards" element={<Flashcards />} />
                           <Route path="pack" element={<StudyPackPage />} />
+                          <Route path="mindmap" element={<MindMapPage />} />
                         </Route>
                       </Route>
                     </Routes>

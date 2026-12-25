@@ -8,6 +8,10 @@ import { buildLocalHint } from '../src/modules/Study/hintFallback.js';
 import { currentStreakWithRest, longestStreakWithRest } from '../src/utils/restDayStreak.js';
 import { buildStudyBlocks, rebalancePlan, parseWhen, toggleBlockDone, BLOCK_MINUTES } from '../src/modules/Focus/studyPlan.js';
 import { routeCommand } from '../src/modules/command/intentRouter.js';
+import { buildMindMapPrompt, normalizeMindMap, readMindMapInput } from '../api/mindMapLogic.js';
+import { buildLocalMindMap } from '../src/modules/Study/mindMapFallback.js';
+import { buildMindMapLayout, wrapLines } from '../src/modules/Study/mindMapLayout.js';
+import { buildMindMapPdfString, mindMapPdfFileName } from '../src/utils/pdfSimple.js';
 
 const sampleNotes = 'Photosynthesis is the process plants use to make food from sunlight. Chlorophyll is the green pigment that captures light energy. Plants take in carbon dioxide and water and release oxygen. The light reaction happens in the thylakoid membranes. The Calvin cycle turns carbon dioxide into sugar inside the stroma.';
 
@@ -153,6 +157,46 @@ test('study plan builds 2 to 3 blocks of 25 minutes and rebalances missed ones',
     assert.equal(afterDone.blocks[0].dateKey, '2026-12-28');
 });
 
+test('mind map validation keeps a good map and rejects thin ones', () => {
+    const map = normalizeMindMap({
+        title: 'Photosynthesis',
+        branches: [
+            { label: 'Light', children: ['Captured by chlorophyll', 'Splits water', 'Releases oxygen'] },
+            { label: 'Calvin cycle', children: ['Turns carbon dioxide into sugar', 'Happens in the stroma'] },
+            { label: 'Needs', children: ['Water', 'Carbon dioxide', 'Sunlight'] },
+        ],
+    }, { topic: 'Biology' });
+    assert.equal(map.title, 'Photosynthesis');
+    assert.equal(map.branches.length, 3);
+    assert.equal(map.branches[0].children.length, 3);
+    assert.throws(() => normalizeMindMap({ title: 'Bad', branches: [{ label: 'One', children: ['x'] }] }), /enough branches/);
+    assert.equal(readMindMapInput('  Photosynthesis  '), 'Photosynthesis');
+    assert.match(buildMindMapPrompt({ notes: 'Light is used.', subject: 'Biology' }), /valid JSON/);
+});
+
+test('mind map fallback, layout and PDF work from plain notes', () => {
+    const map = buildLocalMindMap(sampleNotes, 'Biology');
+    assert.equal(map.title, 'Biology');
+    assert.ok(map.branches.length >= 3);
+    assert.ok(map.branches.every(branch => branch.label && branch.children.length > 0));
+
+    const short = buildLocalMindMap('Photosynthesis', '');
+    assert.ok(short.branches.length >= 3);
+
+    assert.deepEqual(wrapLines('one two three four five six', 10, 2).length, 2);
+    const layout = buildMindMapLayout(map);
+    assert.ok(layout.branches.length === map.branches.length);
+    assert.ok(layout.branches.every(branch => branch.h > 0 && branch.x >= 0 && branch.x + branch.w <= layout.width));
+    assert.ok(layout.branches.every(branch => branch.y >= 0 && branch.y + branch.h <= layout.height));
+
+    const pdf = buildMindMapPdfString(layout);
+    assert.ok(pdf.startsWith('%PDF-1.4'));
+    assert.ok(pdf.includes('/MediaBox [0 0 841.89 595.28]'));
+    assert.ok(pdf.includes('xref') && pdf.includes('startxref') && pdf.includes('%%EOF'));
+    assert.ok(pdf.includes('Biology'));
+    assert.equal(mindMapPdfFileName('Photosynthesis: Light & Dark'), 'mind-map-photosynthesis-light-dark.pdf');
+});
+
 test('plain-English dates parse for planning', () => {
     const now = new Date(2026, 11, 25, 9, 0); // Friday
     assert.equal(parseWhen('today', now).getDate(), 25);
@@ -192,6 +236,14 @@ test('command bar intent router handles plain English commands', () => {
     const direct = routeCommand('flashcards', { now });
     assert.equal(direct.kind, 'navigate');
     assert.equal(direct.path, '/study/flashcards');
+
+    const map = routeCommand('Make a mind map of Photosynthesis', { now });
+    assert.equal(map.kind, 'mindmap');
+    assert.equal(map.topic, 'Photosynthesis');
+
+    const openMap = routeCommand('Open mind map', { now });
+    assert.equal(openMap.kind, 'navigate');
+    assert.equal(openMap.path, '/study/mindmap');
 
     const ask = routeCommand('Why do I forget things when I am stressed?', { now });
     assert.equal(ask.kind, 'ask');

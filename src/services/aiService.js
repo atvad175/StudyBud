@@ -112,6 +112,16 @@ export const generateStudyPack = async ({ notes, subject = '', board = '', grade
     }, { timeoutMs: 70_000 });
 };
 
+export const generateMindMap = async ({ notes, subject = '' }) => {
+    if (typeof notes !== 'string' || notes.trim().length < 3) {
+        throw new Error('Type a topic or paste your notes first.');
+    }
+    return requestEndpoint('/api/mind-map', {
+        notes: notes.slice(0, 12000),
+        subject: subject.slice(0, 80),
+    }, { timeoutMs: 55_000 });
+};
+
 export const getSocraticHint = async ({ question, answer, priorHints = [] }) => {
     if (!question || !answer) throw new Error('This card needs a question and an answer first.');
     return requestEndpoint('/api/socratic-hint', {
@@ -132,5 +142,6 @@ export default {
     chatStream,
     getMockExam,
     generateStudyPack,
+    generateMindMap,
     getSocraticHint,
 };

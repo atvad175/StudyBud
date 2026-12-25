@@ -1,10 +1,7 @@
 import React, { useState } from 'react';
-import styles from '../MindShared.module.css';
-import { Archive, Trash2, Box, ArrowRight } from 'lucide-react';
+import { Archive, Trash2 } from 'lucide-react';
 import { useMind } from '../../../context/useMind';
 import { useToast } from '../../../context/useToast';
-
-const BUCKETS = ['Worry', 'Conflict', 'Conversation', 'Regret'];
 
 const CognitiveOffload = () => {
     const { offloadItems = [], addOffloadItem, deleteOffloadItem, loadError = '' } = useMind();
@@ -15,7 +12,7 @@ const CognitiveOffload = () => {
 
     const handleDelete = async (itemId) => {
         if (!deleteOffloadItem || deletingItemId !== null) return;
-        if (!window.confirm('Delete this saved thought? This cannot be undone.')) return;
+        if (!window.confirm('Delete this thought? It cannot be undone.')) return;
         setDeletingItemId(itemId);
         try {
             await deleteOffloadItem(itemId);
@@ -45,77 +42,77 @@ const CognitiveOffload = () => {
     };
 
     return (
-        <div className={styles.container}>
-            <header className={styles.header}>
-                <div>
-                    <span className={styles.breadcrumb}>Mind / Brain Dump</span>
-                    <h1>Brain Dump</h1>
-                    <p style={{ color: '#666', marginTop: '0.5rem', lineHeight: '1.6', maxWidth: '800px' }}>
-                        When your head feels full of worries or random thoughts, it's hard to focus. Use this space to dump everything that's on your mind. Once it's written down, your brain can stop looping over it, leaving you with more energy to study and reach your goals.
-                    </p>
-                </div>
+        <div className="page-container" style={{ maxWidth: 820, margin: '0 auto' }}>
+            <header style={{ marginBottom: '1.5rem' }}>
+                <span style={{ fontSize: '0.82rem', color: 'var(--ink-3)' }}>Mind / Brain dump</span>
+                <h1 style={{ marginTop: '0.3rem' }}>Brain dump</h1>
+                <p style={{ marginTop: '0.4rem', color: 'var(--ink-2)', lineHeight: 1.6, maxWidth: 620 }}>
+                    Write down what is on your mind. Once it is written, you can stop holding it in your head.
+                </p>
             </header>
 
             {loadError && (
                 <div role="alert" style={{ margin: '0 0 1.25rem', padding: '0.9rem 1rem', border: '1px solid #EBD8CF', borderRadius: '12px', background: '#FAF4EC', color: '#8C2F1C' }}>
                     {loadError}
-                    <button type="button" onClick={() => window.location.reload()} style={{ display: 'block', marginTop: '0.55rem', border: '1px solid #C9A899', borderRadius: '7px', padding: '0.45rem 0.7rem', background: '#fff', color: '#8C2F1C', cursor: 'pointer' }}>Retry</button>
+                    <button type="button" onClick={() => window.location.reload()} style={{ display: 'block', marginTop: '0.55rem', border: '1px solid #C9A899', borderRadius: '7px', padding: '0.4rem 0.65rem', background: '#fff', color: '#8C2F1C', cursor: 'pointer' }}>
+                        Try again
+                    </button>
                 </div>
             )}
 
-            <div className="app-split--form">
-                {/* Input Zone */}
-                <div style={{ background: 'white', padding: '2.5rem', borderRadius: '32px', height: 'fit-content', boxShadow: '0 8px 24px rgba(0,0,0,0.03)' }}>
-                    <h3 style={{ marginBottom: '1.5rem', display: 'flex', alignItems: 'center', gap: '12px', fontSize: '1.4rem', fontFamily: 'var(--font-serif)' }}>
-                        <Archive size={24} color="#23272C" />
-                        Clear Your Mind
-                    </h3>
-                    <form onSubmit={handleOffload}>
-                        <label style={{ display: 'block', marginBottom: '12px', fontSize: '0.9rem', fontWeight: '700', color: '#999', textTransform: 'uppercase', letterSpacing: '0.1em' }}>What's on your mind?</label>
-                        <textarea
-                            className={styles.mainInput}
-                            rows={6}
-                            placeholder="Type anything that's bothering you or that you need to remember later..."
-                            value={newItem}
-                            onChange={e => setNewItem(e.target.value)}
-                            style={{ width: '100%', marginBottom: '1.5rem', border: '1px solid #eee', borderRadius: '16px' }}
-                        />
-                        <button type="submit" disabled={isSaving || !newItem.trim()} className={styles.sendBtn} style={{ width: '100%', borderRadius: '16px', padding: '1rem', fontSize: '1.1rem', fontWeight: '600', opacity: isSaving || !newItem.trim() ? 0.65 : 1 }}>
-                            {isSaving ? 'Saving…' : 'Dump Thought & Focus'}
-                        </button>
-                    </form>
+            <form onSubmit={handleOffload} className="app-glass" style={{ padding: '1.25rem', borderRadius: 14, marginBottom: '1.75rem' }}>
+                <label htmlFor="brain-dump-input" style={{ display: 'block', marginBottom: '0.5rem', fontSize: '0.88rem', fontWeight: 600, color: 'var(--ink)' }}>
+                    What is on your mind?
+                </label>
+                <textarea
+                    id="brain-dump-input"
+                    rows={5}
+                    value={newItem}
+                    onChange={(e) => setNewItem(e.target.value)}
+                    placeholder="Type anything that is bothering you or that you need to remember later…"
+                    style={{ width: '100%', padding: '0.8rem', resize: 'vertical', lineHeight: 1.55 }}
+                />
+                <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '0.75rem' }}>
+                    <button
+                        type="submit"
+                        disabled={isSaving || !newItem.trim()}
+                        style={{
+                            display: 'inline-flex', alignItems: 'center', gap: '0.4rem', padding: '0.6rem 1rem',
+                            borderRadius: 9, border: 'none', background: 'var(--ink)', color: '#fff',
+                            fontWeight: 600, fontSize: '0.88rem', opacity: isSaving || !newItem.trim() ? 0.5 : 1,
+                            cursor: isSaving ? 'wait' : 'pointer',
+                        }}
+                    >
+                        <Archive size={15} aria-hidden="true" />
+                        {isSaving ? 'Saving…' : 'Save thought'}
+                    </button>
                 </div>
+            </form>
 
-                {/* Thoughts List */}
-                <div>
-                    <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.8rem', marginBottom: '1.5rem' }}>Offloaded Thoughts</h2>
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-                        {offloadItems.length === 0 && (
-                            <div style={{ padding: '3rem', textAlign: 'center', background: '#FAF7F1', borderRadius: '24px', color: '#999' }}>
-                                <Box size={48} style={{ opacity: 0.2, marginBottom: '1rem' }} />
-                                <p>Your mind is clear. No offloaded thoughts yet.</p>
-                            </div>
-                        )}
-                        {offloadItems.map(item => (
-                            <div key={item.id} style={{ background: 'white', padding: '1.5rem', borderRadius: '20px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', boxShadow: '0 4px 12px rgba(0,0,0,0.02)', border: '1px solid rgba(0,0,0,0.03)' }}>
-                                <div style={{ fontSize: '1.05rem', color: '#444', lineHeight: '1.5' }}>
-                                    {item.content}
-                                </div>
-                                <button 
-                                    onClick={() => { void handleDelete(item.id); }}
-                                    disabled={deletingItemId !== null}
-                                    aria-label="Delete saved thought"
-                                    title={deletingItemId === item.id ? 'Deleting…' : 'Delete saved thought'} 
-                                    style={{ background: 'none', border: 'none', color: '#ff7675', cursor: 'pointer', padding: '8px', opacity: 0.6, transition: 'opacity 0.2s' }}
-                                    onMouseEnter={e => e.currentTarget.style.opacity = '1'}
-                                    onMouseLeave={e => e.currentTarget.style.opacity = '0.6'}
-                                >
-                                    <Trash2 size={20} />
-                                </button>
-                            </div>
-                        ))}
+            <h2 style={{ fontSize: '1.1rem', marginBottom: '0.75rem', fontFamily: 'var(--font-display)', color: 'var(--ink)' }}>Saved thoughts</h2>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+                {offloadItems.length === 0 && (
+                    <div className="app-glass" style={{ padding: '2rem 1rem', borderRadius: 12, textAlign: 'center', color: 'var(--ink-3)', fontSize: '0.9rem' }}>
+                        Nothing saved yet. Your thoughts will appear here.
                     </div>
-                </div>
+                )}
+                {offloadItems.map(item => (
+                    <div key={item.id} className="app-glass" style={{ padding: '0.85rem 1rem', borderRadius: 12, display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '0.75rem' }}>
+                        <p style={{ fontSize: '0.92rem', color: 'var(--ink)', lineHeight: 1.55, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', minWidth: 0 }}>
+                            {item.content}
+                        </p>
+                        <button
+                            type="button"
+                            onClick={() => { void handleDelete(item.id); }}
+                            disabled={deletingItemId !== null}
+                            aria-label="Delete saved thought"
+                            title={deletingItemId === item.id ? 'Deleting…' : 'Delete saved thought'}
+                            style={{ background: 'none', border: 'none', color: '#A39E95', cursor: 'pointer', padding: '4px', flexShrink: 0 }}
+                        >
+                            <Trash2 size={17} />
+                        </button>
+                    </div>
+                ))}
             </div>
         </div>
     );

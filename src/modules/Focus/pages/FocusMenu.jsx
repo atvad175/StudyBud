@@ -35,7 +35,7 @@ const FocusMenu = () => {
             <div className={styles.header}>
                 <span className={styles.breadcrumb}>Focus / Deep Work</span>
                 <h1>Deep Work</h1>
-                <p>Set a timer or stopwatch, pick what you are working on, then start. You can join study rooms from the Focus home page.</p>
+                <p>Set a timer or stopwatch, pick what you are working on, then start.</p>
             </div>
 
             <div className={styles.mainCard}>

@@ -2,7 +2,6 @@ import React, { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
     BookOpen,
-    Zap,
     Target,
     ArrowRight,
     BrainCircuit,
@@ -11,64 +10,85 @@ import {
     Layers,
     ClipboardList,
     CalendarClock,
+    Sparkles,
+    Map,
+    Lightbulb,
 } from 'lucide-react';
 import styles from '../StudyShared.module.css';
 import { useStudy } from '../../../context/useStudy';
 
 const QUICK_ACTIONS = [
     {
-        id: 'flashcards',
-        title: 'Review flashcards',
-        description: 'Strengthen recall with cards due for review.',
-        label: 'Open flashcards',
-        path: '/study/flashcards',
-        icon: Layers,
+        id: 'pack',
+        title: 'Make a study pack',
+        description: 'Paste notes or a topic. Get key ideas, cards, and a quiz.',
+        label: 'Open study pack',
+        path: '/study/pack',
+        icon: Sparkles,
         tone: 'blue',
     },
     {
-        id: 'exams',
-        title: 'Practice exam',
-        description: 'Build a timed quiz from your study material.',
-        label: 'Start practice',
-        path: '/study/exams',
-        icon: Target,
+        id: 'flashcards',
+        title: 'Flashcards',
+        description: 'Review cards that are due and keep them fresh.',
+        label: 'Open flashcards',
+        path: '/study/flashcards',
+        icon: Layers,
         tone: 'green',
     },
     {
-        id: 'assignments',
-        title: 'Break down work',
-        description: 'Turn a large assignment into clear next steps.',
-        label: 'Plan assignment',
-        path: '/study/assignments',
-        icon: ClipboardList,
+        id: 'mindmap',
+        title: 'Mind map',
+        description: 'Turn a topic into a one-page map you can print.',
+        label: 'Make a mind map',
+        path: '/study/mindmap',
+        icon: Map,
+        tone: 'purple',
+    },
+    {
+        id: 'exams',
+        title: 'Practice tests',
+        description: 'Build a short quiz from your study material.',
+        label: 'Start practice',
+        path: '/study/exams',
+        icon: Target,
         tone: 'gold',
     },
     {
         id: 'feynman',
-        title: 'Explain a topic',
-        description: 'Find gaps by teaching the idea in plain language.',
-        label: 'Try the Feynman method',
+        title: 'Explain it back',
+        description: 'Teach the idea in plain words to find gaps.',
+        label: 'Try explaining',
         path: '/study/feynman',
-        icon: BrainCircuit,
-        tone: 'purple',
+        icon: Lightbulb,
+        tone: 'blue',
+    },
+    {
+        id: 'assignments',
+        title: 'Break it down',
+        description: 'Turn a big assignment into clear next steps.',
+        label: 'Plan work',
+        path: '/study/assignments',
+        icon: ClipboardList,
+        tone: 'green',
     },
 ];
 
 const DEFAULT_FRAMEWORKS = [
     {
         name: 'Active recall',
-        description: 'Close your notes and retrieve the idea from memory. Check what you missed, then try again.',
+        description: 'Close your notes and pull the idea from memory. Check what you missed, then try again.',
         bestFor: 'Definitions, processes, formulas and key facts',
     },
     {
         name: 'Spaced repetition',
-        description: 'Return to material over several sessions instead of trying to learn it all in one sitting.',
-        bestFor: 'Keeping earlier chapters fresh while learning new ones',
+        description: 'Come back to the material over several short sessions instead of one long sitting.',
+        bestFor: 'Keeping older chapters fresh while learning new ones',
     },
     {
         name: 'The Feynman technique',
-        description: 'Explain the concept in plain language. Every place you get vague points to a gap worth revisiting.',
-        bestFor: 'Complex concepts and topics that feel memorised but unclear',
+        description: 'Explain the idea in plain words. Every vague spot shows a gap worth revisiting.',
+        bestFor: 'Topics that feel memorised but are not clear yet',
     },
 ];
 
@@ -81,13 +101,13 @@ const UnifiedStudy = () => {
         boards = [],
         techniques = [],
         assignments = [],
-        practiceLogs = [],
         reviews = [],
         loading = false,
         loadError = '',
     } = useStudy();
 
     const [activeTab, setActiveTab] = useState('subjects');
+    const [now] = useState(() => Date.now());
     const [subjectQuery, setSubjectQuery] = useState('');
     const [selectedBoard, setSelectedBoard] = useState(() => {
         const savedBoard = localStorage.getItem('studybud_board') || 'all';
@@ -106,9 +126,7 @@ const UnifiedStudy = () => {
         return subjects.filter(subject => {
             const matchesQuery = !query || String(subject.name || '').toLocaleLowerCase().includes(query);
             const subjectBoards = Array.isArray(subject.boards) ? subject.boards : [];
-            const matchesBoard = selectedBoard === 'all' ||
-                subjectBoards.length === 0 ||
-                subjectBoards.includes(selectedBoard);
+            const matchesBoard = selectedBoard === 'all' || subjectBoards.length === 0 || subjectBoards.includes(selectedBoard);
             return matchesQuery && matchesBoard;
         });
     }, [subjects, subjectQuery, selectedBoard]);
@@ -116,25 +134,18 @@ const UnifiedStudy = () => {
     const frameworks = techniques.length
         ? techniques.map(technique => ({
             name: technique.name,
-            description: technique.description || technique.why_it_works || 'A practical framework to use during your next study session.',
+            description: technique.description || technique.why_it_works || 'A practical method for your next study session.',
             bestFor: technique.when_to_use || technique.category || 'General revision',
         }))
         : DEFAULT_FRAMEWORKS;
-
-    const activeBoard = useMemo(
-        () => selectedBoard === 'all'
-            ? null
-            : boards.find(board => board?.name === selectedBoard) || null,
-        [boards, selectedBoard]
-    );
 
     const dueReviewItems = useMemo(() => reviews
         .filter(review => {
             if (!review?.next_review_date) return false;
             const timestamp = new Date(review.next_review_date).getTime();
-            return Number.isFinite(timestamp) && timestamp <= Date.now();
+            return Number.isFinite(timestamp) && timestamp <= now;
         })
-        .sort((a, b) => new Date(a.next_review_date) - new Date(b.next_review_date)), [reviews]);
+        .sort((a, b) => new Date(a.next_review_date) - new Date(b.next_review_date)), [reviews, now]);
 
     const dueReviewCount = dueReviewItems.length;
     const openAssignments = useMemo(() => assignments
@@ -148,64 +159,17 @@ const UnifiedStudy = () => {
             return dateFor(a) - dateFor(b);
         }), [assignments]);
 
-    const overdueAssignments = openAssignments.filter(assignment => {
-        const raw = assignment?.due_date || assignment?.due_at || assignment?.deadline;
-        const parsed = raw ? new Date(raw) : null;
-        return parsed && !Number.isNaN(parsed.getTime()) && parsed.getTime() < new Date().setHours(0, 0, 0, 0);
-    });
-
-    const greetingBoard = selectedBoard === 'all' ? '' : selectedBoard;
-    const formatCount = (count, singular, plural = `${singular}s`) =>
-        `${count} ${count === 1 ? singular : plural}`;
-
     return (
         <div className={styles.container}>
-            <header className={styles.hubHero}>
-                <div className={styles.hubHeroCopy}>
-                    <span className={styles.hubEyebrow}>YOUR LEARNING WORKSPACE</span>
-                    <h1 className={styles.hubTitle}>Make your next study session count.</h1>
-                    <p className={styles.hubSubtitle}>
-                        Pick one useful action, work on it, then come back to what needs review.
-                        StudyBud keeps your tools in one place.
+            <header className={styles.header}>
+                <div>
+                    <span className={styles.breadcrumb}>Study</span>
+                    <h1>Study</h1>
+                    <p style={{ marginTop: '0.4rem', color: 'var(--ink-2)', lineHeight: 1.55, maxWidth: 620 }}>
+                        Make something to practise with, then come back to what needs review.
                     </p>
-                    <p className={styles.hubStudyDisclaimer} role="note">
-                        Subject tips are general learning guidance tagged to common curricula—not an official syllabus or mark scheme. Confirm chapter lists, weightings and exam requirements with your current board or school.
-                    </p>
-                    {greetingBoard && (
-                        <span className={styles.hubBoardBadge}>
-                            <BookOpen size={14} aria-hidden="true" />
-                            {greetingBoard} study strategies
-                        </span>
-                    )}
-                </div>
-                <div className={styles.hubHeroMark} aria-hidden="true">
-                    <BrainCircuit size={42} strokeWidth={1.5} />
-                    <span>Learn · Practise · Recall</span>
                 </div>
             </header>
-
-            {activeBoard?.strategies?.length > 0 && (
-                <section className={styles.hubLibrarySection} aria-labelledby="board-guidance-title">
-                    <div className={styles.hubSectionHeading}>
-                        <div>
-                            <span className={styles.hubEyebrow}>CURRICULUM APPROACH</span>
-                            <h2 id="board-guidance-title">{activeBoard.name} study approaches</h2>
-                            <p className={styles.hubSectionDescription}>
-                                General ways to prepare for this curriculum. Check your current subject syllabus for exact topics, weightings and mark schemes.
-                            </p>
-                        </div>
-                    </div>
-                    <div className={styles.hubFrameworkGrid}>
-                        {activeBoard.strategies.map((strategy, index) => (
-                            <article key={`${activeBoard.name}-${strategy.title}`} className={styles.hubFrameworkCard}>
-                                <span className={styles.hubFrameworkNumber}>{String(index + 1).padStart(2, '0')}</span>
-                                <h3>{strategy.title}</h3>
-                                <p>{strategy.content}</p>
-                            </article>
-                        ))}
-                    </div>
-                </section>
-            )}
 
             {loadError && (
                 <div className={styles.hubDataWarning} role="alert">
@@ -213,21 +177,12 @@ const UnifiedStudy = () => {
                         <strong>Saved Study data is unavailable</strong>
                         <p>{loadError}</p>
                     </div>
-                    <button type="button" onClick={() => window.location.reload()}>
-                        Retry
-                    </button>
+                    <button type="button" onClick={() => window.location.reload()}>Retry</button>
                 </div>
             )}
 
             <section className={styles.hubQuickSection} aria-labelledby="quick-actions-title">
-                <div className={styles.hubSectionHeading}>
-                    <div>
-                        <span className={styles.hubEyebrow}>START HERE</span>
-                        <h2 id="quick-actions-title">What do you want to do?</h2>
-                    </div>
-                    <span className={styles.hubSectionHint}>Choose one. You can switch tools any time.</span>
-                </div>
-
+                <h2 id="quick-actions-title" className={styles.hubSectionTitle}>Start here</h2>
                 <div className={styles.hubActionGrid}>
                     {QUICK_ACTIONS.map(action => {
                         const Icon = action.icon;
@@ -235,16 +190,16 @@ const UnifiedStudy = () => {
                             <button
                                 key={action.id}
                                 type="button"
-                                className={`${styles.hubActionCard} ${styles[`hubTone_${action.tone}` ]}`}
+                                className={`${styles.hubActionCard} ${styles[`hubTone_${action.tone}`]}`}
                                 onClick={() => navigate(action.path)}
                             >
                                 <span className={styles.hubActionIcon}>
-                                    <Icon size={21} aria-hidden="true" />
+                                    <Icon size={19} aria-hidden="true" />
                                 </span>
                                 <span className={styles.hubActionTitle}>{action.title}</span>
                                 <span className={styles.hubActionDescription}>{action.description}</span>
                                 <span className={styles.hubActionLink}>
-                                    {action.label} <ArrowRight size={15} aria-hidden="true" />
+                                    {action.label} <ArrowRight size={14} aria-hidden="true" />
                                 </span>
                             </button>
                         );
@@ -252,77 +207,54 @@ const UnifiedStudy = () => {
                 </div>
             </section>
 
-            <section className={styles.hubStats} aria-label="Your study overview">
-                <div className={styles.hubStat}>
-                    <span className={styles.hubStatIcon}><ClipboardList size={17} aria-hidden="true" /></span>
-                    <span className={styles.hubStatValue}>{loading ? '—' : openAssignments.length}</span>
-                    <span className={styles.hubStatLabel}>{formatCount(openAssignments.length, 'open assignment')}</span>
-                </div>
-                <div className={styles.hubStat}>
-                    <span className={styles.hubStatIcon}><Zap size={17} aria-hidden="true" /></span>
-                    <span className={styles.hubStatValue}>{loading ? '—' : practiceLogs.length}</span>
-                    <span className={styles.hubStatLabel}>{formatCount(practiceLogs.length, 'practice record')}</span>
-                </div>
-                <div className={styles.hubStat}>
-                    <span className={styles.hubStatIcon}><CalendarClock size={17} aria-hidden="true" /></span>
-                    <span className={styles.hubStatValue}>{loading ? '—' : dueReviewCount}</span>
-                    <span className={styles.hubStatLabel}>{formatCount(dueReviewCount, 'review due', 'reviews due')}</span>
-                </div>
-            </section>
-
             <section className={styles.hubPriorityGrid} aria-label="What needs attention next">
                 <article className={styles.hubPriorityCard}>
                     <div className={styles.hubPriorityTop}>
-                        <span className={styles.hubPriorityIcon}><CalendarClock size={19} aria-hidden="true" /></span>
+                        <h2>Review queue</h2>
                         <span className={dueReviewCount ? styles.hubPriorityBadge : styles.hubPriorityBadgeQuiet}>
                             {loading ? 'Loading' : dueReviewCount ? `${dueReviewCount} due` : 'Clear'}
                         </span>
                     </div>
-                    <h2>Review queue</h2>
                     <p>
                         {loading
-                            ? 'Loading your saved review dates…'
+                            ? 'Loading your review dates…'
                             : dueReviewCount
-                                ? `${dueReviewCount} scheduled review${dueReviewCount === 1 ? ' is' : 's are'} ready. Do a short recall pass before moving on.`
-                                : 'No saved reviews are due. Use a short practice session to keep older topics fresh.'}
+                                ? `${dueReviewCount} review${dueReviewCount === 1 ? ' is' : 's are'} ready. Do a short recall pass before moving on.`
+                                : 'Nothing is due. A short flashcard round keeps older topics fresh.'}
                     </p>
                     {dueReviewItems[0] && (
                         <div className={styles.hubPriorityDetail}>
-                            <strong>Next in queue</strong>
+                            <strong>Next up</strong>
                             <span>{dueReviewItems[0].title || dueReviewItems[0].topic || dueReviewItems[0].subject || 'Scheduled review'}</span>
                         </div>
                     )}
                     <button type="button" className={styles.hubPriorityAction} onClick={() => navigate('/study/flashcards')}>
-                        Open flashcards <ArrowRight size={15} aria-hidden="true" />
+                        Open flashcards <ArrowRight size={14} aria-hidden="true" />
                     </button>
                 </article>
 
                 <article className={styles.hubPriorityCard}>
                     <div className={styles.hubPriorityTop}>
-                        <span className={styles.hubPriorityIcon}><ClipboardList size={19} aria-hidden="true" /></span>
-                        <span className={overdueAssignments.length ? styles.hubPriorityBadge : styles.hubPriorityBadgeQuiet}>
-                            {loading ? 'Loading' : overdueAssignments.length ? `${overdueAssignments.length} overdue` : `${openAssignments.length} open`}
+                        <h2>Assignments</h2>
+                        <span className={styles.hubPriorityBadgeQuiet}>
+                            {loading ? 'Loading' : `${openAssignments.length} open`}
                         </span>
                     </div>
-                    <h2>Assignment runway</h2>
                     <p>
                         {loading
                             ? 'Loading your assignments…'
                             : openAssignments.length
-                                ? 'Start with the next deadline when one is recorded; otherwise pick the first open assignment.'
-                                : 'Your saved assignments are clear. Add the next piece of work before it becomes urgent.'}
+                                ? 'Start with the next deadline, or pick the first open assignment.'
+                                : 'No open assignments. Add the next piece of work before it becomes urgent.'}
                     </p>
                     {openAssignments[0] && (
                         <div className={styles.hubPriorityDetail}>
                             <strong>Suggested next</strong>
                             <span>{openAssignments[0].title || openAssignments[0].name || 'Untitled assignment'}</span>
-                            {(openAssignments[0].due_date || openAssignments[0].due_at || openAssignments[0].deadline) && (
-                                <small>Due {new Date(openAssignments[0].due_date || openAssignments[0].due_at || openAssignments[0].deadline).toLocaleDateString()}</small>
-                            )}
                         </div>
                     )}
                     <button type="button" className={styles.hubPriorityAction} onClick={() => navigate('/study/assignments')}>
-                        Plan assignment <ArrowRight size={15} aria-hidden="true" />
+                        Plan work <ArrowRight size={14} aria-hidden="true" />
                     </button>
                 </article>
             </section>
@@ -330,10 +262,9 @@ const UnifiedStudy = () => {
             <section className={styles.hubLibrarySection} aria-labelledby="study-library-title">
                 <div className={styles.hubSectionHeading}>
                     <div>
-                        <span className={styles.hubEyebrow}>BUILD YOUR METHOD</span>
-                        <h2 id="study-library-title">Study library</h2>
+                        <h2 id="study-library-title" className={styles.hubSectionTitle}>Study library</h2>
                         <p className={styles.hubSectionDescription}>
-                            Find a subject strategy or choose a repeatable technique.
+                            Find a subject tip or pick a study method.
                         </p>
                     </div>
                 </div>
@@ -349,7 +280,7 @@ const UnifiedStudy = () => {
                             className={activeTab === 'subjects' ? styles.hubTabActive : styles.hubTab}
                             onClick={() => setActiveTab('subjects')}
                         >
-                            <Library size={17} aria-hidden="true" /> Subjects
+                            <Library size={16} aria-hidden="true" /> Subjects
                         </button>
                         <button
                             id="study-tab-frameworks"
@@ -360,14 +291,14 @@ const UnifiedStudy = () => {
                             className={activeTab === 'frameworks' ? styles.hubTabActive : styles.hubTab}
                             onClick={() => setActiveTab('frameworks')}
                         >
-                            <BrainCircuit size={17} aria-hidden="true" /> Study techniques
+                            <BrainCircuit size={16} aria-hidden="true" /> Study methods
                         </button>
                     </div>
 
                     {activeTab === 'subjects' && (
                         <div className={styles.hubFilters}>
                             <label className={styles.hubSearch}>
-                                <Search size={17} aria-hidden="true" />
+                                <Search size={16} aria-hidden="true" />
                                 <span className={styles.visuallyHidden}>Search subjects</span>
                                 <input
                                     type="search"
@@ -378,10 +309,7 @@ const UnifiedStudy = () => {
                             </label>
                             <label className={styles.hubBoardFilter}>
                                 <span className={styles.visuallyHidden}>Filter subjects by curriculum</span>
-                                <select
-                                    value={selectedBoard}
-                                    onChange={event => setSelectedBoard(event.target.value)}
-                                >
+                                <select value={selectedBoard} onChange={event => setSelectedBoard(event.target.value)}>
                                     <option value="all">All curricula</option>
                                     {boardOptions.filter(board => board !== 'all').map(board => (
                                         <option key={board} value={board}>{board}</option>
@@ -394,9 +322,7 @@ const UnifiedStudy = () => {
 
                 {activeTab === 'subjects' && (
                     <div id="study-panel-subjects" role="tabpanel" aria-labelledby="study-tab-subjects">
-                        {loading && (
-                            <div className={styles.hubNotice} role="status">Loading your study library…</div>
-                        )}
+                        {loading && <div className={styles.hubNotice} role="status">Loading your study library…</div>}
 
                         {!loading && visibleSubjects.length > 0 && (
                             <div className={styles.hubSubjectGrid}>
@@ -414,7 +340,7 @@ const UnifiedStudy = () => {
                                             </div>
                                         </div>
                                         <p className={styles.hubStrategyCopy}>
-                                            {subject.strategies?.how_to_study || subject.description || 'Choose one topic, test what you remember, then review the gaps.'}
+                                            {subject.strategies?.how_to_study || subject.description || 'Pick one topic, test what you remember, then review the gaps.'}
                                         </p>
                                         <div className={styles.hubStuckTip}>
                                             <strong>When you get stuck</strong>
@@ -428,7 +354,7 @@ const UnifiedStudy = () => {
                                                 navigate('/study/exams');
                                             }}
                                         >
-                                            Practise this subject <ArrowRight size={15} aria-hidden="true" />
+                                            Practise this subject <ArrowRight size={14} aria-hidden="true" />
                                         </button>
                                     </article>
                                 ))}
@@ -437,7 +363,7 @@ const UnifiedStudy = () => {
 
                         {!loading && visibleSubjects.length === 0 && (
                             <div className={styles.hubEmptyState}>
-                                <div className={styles.hubEmptyIcon}><Search size={22} aria-hidden="true" /></div>
+                                <div className={styles.hubEmptyIcon}><Search size={20} aria-hidden="true" /></div>
                                 <h3>No subjects match that filter.</h3>
                                 <p>Clear the search or show all curricula to find another subject.</p>
                                 <button
@@ -459,7 +385,6 @@ const UnifiedStudy = () => {
                         <div className={styles.hubFrameworkGrid}>
                             {frameworks.map((framework, index) => (
                                 <article key={framework.id || framework.name || index} className={styles.hubFrameworkCard}>
-                                    <span className={styles.hubFrameworkNumber}>{String(index + 1).padStart(2, '0')}</span>
                                     <h3>{framework.name}</h3>
                                     <p>{framework.description}</p>
                                     <div className={styles.hubFrameworkBestFor}>

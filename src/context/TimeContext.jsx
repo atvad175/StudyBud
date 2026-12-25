@@ -77,7 +77,15 @@ export const TimeProvider = ({ children }) => {
         if (authError || !user) throw new Error('Sign in to save tasks.');
 
         const tempId = Date.now();
-        const payload = { ...taskData, user_id: user.id, status: taskData.status || 'Planned' };
+        const payload = {
+            difficulty: 'Medium',
+            emotional_friction: 'Low',
+            time_estimate: 25,
+            cognitive_type: 'Study',
+            ...taskData,
+            user_id: user.id,
+            status: taskData.status || 'Planned',
+        };
         const optimisticTask = { ...payload, id: tempId, created_at: new Date() };
         setTasks(prev => [optimisticTask, ...prev]);
 

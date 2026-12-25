@@ -16,6 +16,9 @@
     },
     "api/socratic-hint.js": {
       "maxDuration": 60
+    },
+    "api/mind-map.js": {
+      "maxDuration": 60
     }
   }
 }

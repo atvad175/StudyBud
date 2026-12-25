@@ -10,6 +10,7 @@ import styles from './QuickBar.module.css';
 const KIND_LABEL = {
     focus: 'Focus',
     quiz: 'Quiz',
+    mindmap: 'Mind map',
     pack: 'Study pack',
     plan: 'Plan',
     navigate: 'Go to',
@@ -107,6 +108,11 @@ const QuickBar = () => {
                 toast.error('Save or stop your last session first. Opening the timer.');
                 navigate('/focus/timer');
             }
+            return;
+        }
+
+        if (action.kind === 'mindmap') {
+            navigate(action.topic ? `/study/mindmap?topic=${encodeURIComponent(action.topic)}&go=1` : '/study/mindmap');
             return;
         }
 

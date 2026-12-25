@@ -1,5 +1,6 @@
-import { generateStudyPack, getSocraticHint } from './aiService';
+import { generateMindMap, generateStudyPack, getSocraticHint } from './aiService';
 import { buildLocalStudyPack } from '../modules/Study/studyPackFallback';
+import { buildLocalMindMap } from '../modules/Study/mindMapFallback';
 import { buildLocalHint } from '../modules/Study/hintFallback';
 
 /**
@@ -21,6 +22,24 @@ export const makeStudyPack = async ({ notes, subject = '' }) => {
             notice: thin
                 ? 'Bud could not use AI right now, and these notes are short. Paste a few more lines of notes, then press “Make my study pack” again for a full pack.'
                 : 'Bud could not use AI right now, so this starter pack is made straight from your notes. Try again in a moment for a richer pack.',
+        };
+    }
+};
+
+/**
+ * Make a mind map with AI. If AI is not reachable, draw one straight from the notes.
+ */
+export const makeMindMap = async ({ notes, subject = '' }) => {
+    try {
+        const map = await generateMindMap({ notes, subject });
+        if (map?.branches?.length >= 3) return { map, source: 'ai', notice: '' };
+        throw new Error('Thin map');
+    } catch {
+        const map = buildLocalMindMap(notes, subject);
+        return {
+            map,
+            source: 'local',
+            notice: 'Bud could not use AI right now, so this map is a starter drawn from your words. Try again in a moment for a fuller map.',
         };
     }
 };

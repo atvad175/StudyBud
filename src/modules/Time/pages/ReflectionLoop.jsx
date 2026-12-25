@@ -8,7 +8,7 @@ const ReflectionLoop = () => {
     const { tasks, updateTask } = useTime();
     const { toast } = useToast();
 
-    const readyTasks = tasks.filter(t => t.status === 'Planned' && t.energy_block);
+    const readyTasks = tasks.filter(t => t.status === 'Planned');
     const executedTasks = tasks.filter(t => t.status === 'Executed');
     const reflectedTasks = tasks.filter(t => t.status === 'Reflected');
 
@@ -85,7 +85,7 @@ const ReflectionLoop = () => {
                                     <h3 style={{ fontSize: '1.1rem', fontWeight: '600', color: '#333' }}>{task.title}</h3>
                                     <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '4px' }}>
                                         <span style={pill}>{task.time_estimate}m</span>
-                                        <span style={pill}>{task.energy_block} Energy</span>
+                                        <span style={pill}>{task.cognitive_type || 'Task'}</span>
                                     </div>
                                 </div>
                                 <button onClick={() => markExecuted(task.id)} disabled={savingTaskId !== null} style={{ ...checkBtn, opacity: savingTaskId !== null ? 0.55 : 1, cursor: savingTaskId !== null ? 'wait' : 'pointer' }}>

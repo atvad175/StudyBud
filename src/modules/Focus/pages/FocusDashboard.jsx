@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { NavLink } from 'react-router-dom';
-import { Play, Clock, Headphones, Users, Download, CalendarDays, BarChart3 } from 'lucide-react';
+import { Play, Clock, Headphones, Download, CalendarDays, BarChart3 } from 'lucide-react';
 import { useFocus } from '../../../context/useFocus';
 import { summarizeFocusSessions, summarizeFocusWindow } from '../focusStats';
 import styles from './FocusDashboard.module.css';
@@ -62,7 +62,7 @@ const FocusDashboard = () => {
                 <div>
                     <span className={styles.breadcrumb}>Focus / Dashboard</span>
                     <h1>Focus</h1>
-                    <p>Run a timer, join a study room, or play focus sounds — all in one place.</p>
+                    <p>Start a timer and play focus sounds. Your saved sessions show up below.</p>
                 </div>
                 <NavLink to="timer" className={styles.ctaBtn}>
                     <Play size={20} fill="currentColor" aria-hidden="true" />
@@ -235,16 +235,6 @@ const FocusDashboard = () => {
                         </div>
                         <h3>Timer &amp; Stopwatch</h3>
                         <p>Classic Pomodoro or open-ended focus.</p>
-                    </div>
-                </NavLink>
-
-                <NavLink to="rooms" className={styles.navCard}>
-                    <div className={styles.cardContent}>
-                        <div className={styles.iconCircle}>
-                            <Users size={32} aria-hidden="true" />
-                        </div>
-                        <h3>Study rooms</h3>
-                        <p>Study quietly alongside others online — like a shared library.</p>
                     </div>
                 </NavLink>
 

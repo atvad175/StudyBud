@@ -21,7 +21,7 @@ const MainLayout = () => {
     }, [navOpen]);
 
     return (
-        <div className={styles.shell}>
+        <div className={`${styles.shell} app-shell`}>
             <AmbientField />
             <Sidebar open={navOpen} onNavigate={() => setNavOpen(false)} />
 
@@ -45,7 +45,7 @@ const MainLayout = () => {
                     >
                         <Menu size={20} strokeWidth={1.8} />
                     </button>
-                    <StudyBudLogo variant="onLight" size="sm" />
+                    <StudyBudLogo variant="onLight" size="sm" showTagline={false} />
                     <button
                         type="button"
                         className={styles.searchButton}

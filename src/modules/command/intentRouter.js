@@ -11,9 +11,9 @@ export const PAGE_ALIASES = [
     { name: 'Home', path: '/', keys: ['home', 'dashboard', 'main'] },
     { name: 'Flashcards', path: '/study/flashcards', keys: ['flashcards', 'flashcard', 'cards', 'deck', 'decks', 'my cards'] },
     { name: 'Study pack', path: '/study/pack', keys: ['study pack', 'make a pack', 'make a study pack', 'notes to flashcards', 'pack'] },
+    { name: 'Mind map', path: '/study/mindmap', keys: ['mind map', 'mindmap', 'printable map', 'mind map maker'] },
     { name: 'Focus timer', path: '/focus/timer', keys: ['timer', 'focus timer', 'pomodoro', 'focus now'] },
-    { name: 'Focus rooms', path: '/focus', keys: ['focus', 'focus home', 'focus room', 'deep work'] },
-    { name: 'Study rooms', path: '/focus/rooms', keys: ['study rooms', 'study room', 'rooms', 'room'] },
+    { name: 'Focus', path: '/focus', keys: ['focus', 'focus home', 'deep work'] },
     { name: 'Focus music', path: '/focus/beats', keys: ['beats', 'music', 'focus music', 'study music'] },
     { name: 'Streaks', path: '/habits/streaks', keys: ['streaks', 'streak', 'heatmap', 'progress', 'streak board'] },
     { name: 'My habits', path: '/habits', keys: ['habits', 'my habits', 'atom', 'atoms'] },
@@ -22,7 +22,6 @@ export const PAGE_ALIASES = [
     { name: 'Habit steps', path: '/habits/fission', keys: ['fission', 'habit steps', 'break a habit'] },
     { name: 'Task list', path: '/time/tasks', keys: ['tasks', 'task list', 'to do', 'todo', 'task', 'intelligence'] },
     { name: 'Daily schedule', path: '/time', keys: ['time', 'schedule', 'daily schedule', 'calendars'] },
-    { name: 'Energy planner', path: '/time/energy', keys: ['energy', 'energy matching', 'energy planner'] },
     { name: 'Daily reflection', path: '/time/reflection', keys: ['daily reflection', 'reflection loop', 'reflect on today'] },
     { name: 'Weekly review', path: '/time/weekly', keys: ['weekly review', 'week review', 'week'] },
     { name: 'Brain dump', path: '/mind/offload', keys: ['brain dump', 'offload', 'dump', 'clear my mind'] },
@@ -30,7 +29,6 @@ export const PAGE_ALIASES = [
     { name: 'Relaxation tools', path: '/mind/meditation', keys: ['relax', 'relaxation', 'breathing', 'meditation', 'meditate', 'calm'] },
     { name: 'Daily wins', path: '/mind/growth', keys: ['wins', 'daily wins', 'growth', 'win log'] },
     { name: 'Mood timeline', path: '/mind/timeline', keys: ['mood', 'timeline', 'moods', 'mood timeline'] },
-    { name: 'Talk it out', path: '/mind/reflection', keys: ['reflection engine', 'talk it out', 'talk', 'feelings'] },
     { name: 'Practice tests', path: '/study/exams', keys: ['exam', 'exams', 'practice exam', 'practice tests', 'test simulator', 'exam simulation'] },
     { name: 'Explain it back', path: '/study/feynman', keys: ['feynman', 'explain it back', 'explain', 'whiteboard'] },
     { name: 'Break it down', path: '/study/assignments', keys: ['assignments', 'assignment', 'break it down', 'project'] },
@@ -127,7 +125,18 @@ export const routeCommand = (rawInput, { now = new Date() } = {}) => {
     if (!input) return null;
     const lower = input.toLocaleLowerCase();
 
-    // 1. Quiz me on a topic.
+    // 1. Make a mind map about a topic.
+    const mapMatch = input.match(/^(?:make|draw|create|build|give me)?\s*(?:a\s+)?mind\s*map(?:\s+(?:of|on|about|for))?\s*(.*)$/i);
+    if (mapMatch) {
+        const topic = mapMatch[1].replace(/[?.!]+$/g, '').trim().slice(0, 80);
+        return {
+            kind: 'mindmap',
+            topic,
+            label: topic ? `Make a mind map about ${capitalizeFirst(topic)}` : 'Open the mind map maker',
+        };
+    }
+
+    // 2. Quiz me on a topic.
     const quizMatch = input.match(/^(?:quiz|test|practice test|practice)\s+(?:me\s+)?(?:(?:on|about|over)\s+)?(.+)$/i);
     if (quizMatch) {
         const topic = quizMatch[1].replace(/[?.!]+$/g, '').trim();
@@ -138,7 +147,7 @@ export const routeCommand = (rawInput, { now = new Date() } = {}) => {
         };
     }
 
-    // 2. Turn notes into flashcards or a study pack.
+    // 3. Turn notes into flashcards or a study pack.
     if (/\b(study pack|flashcards?|pack)\b/.test(lower) && /\b(notes?|make|turn|convert|create|pack|from|into|generate)\b/.test(lower)) {
         const topicMatch = input.match(/\bon\s+(.+?)\s+(?:into|to)\b/i) || input.match(/\babout\s+(.+)$/i);
         const topic = topicMatch ? topicMatch[1].replace(/[?.!]+$/g, '').trim().slice(0, 80) : '';
@@ -149,15 +158,15 @@ export const routeCommand = (rawInput, { now = new Date() } = {}) => {
         };
     }
 
-    // 3. Start a focus block.
+    // 4. Start a focus block.
     const focusAction = parseFocusCommand(input);
     if (focusAction) return focusAction;
 
-    // 4. Plan my session.
+    // 5. Plan my session.
     const planAction = parsePlanCommand(input, now);
     if (planAction) return planAction;
 
-    // 5. Open a page.
+    // 6. Open a page.
     const openMatch = input.match(/^(?:open|go to|show(?: me)?|take me to|jump to)\s+(.+)$/i);
     if (openMatch) {
         const page = findPage(openMatch[1]);
@@ -168,17 +177,17 @@ export const routeCommand = (rawInput, { now = new Date() } = {}) => {
         return { kind: 'navigate', path: directPage.path, name: directPage.name, label: `Open ${directPage.name}` };
     }
 
-    // 6. Anything else goes to Bud, the AI helper.
+    // 7. Anything else goes to Bud, the AI helper.
     return { kind: 'ask', prompt: input, label: `Ask Bud: \u201c${input.slice(0, 60)}\u201d` };
 };
 
 export const QUICK_BAR_SUGGESTIONS = [
+    'Make a mind map of Photosynthesis',
     'Quiz me on Photosynthesis',
     'Start 25m Maths focus',
     'Turn my notes into flashcards',
     'Plan my session for Science on Friday',
     'Open my flashcards',
-    'Open brain dump',
 ];
 
 export const describeNow = (now = new Date()) => getLocalDateKey(now);
