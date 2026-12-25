@@ -308,22 +308,36 @@ export const FocusProvider = ({ children }) => {
         });
     }, [category, currentUserId, duration, isActive, isPaused, mode, timeLeft]);
 
-    const startSession = useCallback(() => {
+    // options lets one-click actions (quick bar, study plan) start a session
+    // with their own length and subject without touching the saved settings.
+    const startSession = useCallback((options = {}) => {
         if (isActive) return false;
         if (pendingSession || savingRef.current) {
             setSaveError('Save or explicitly discard the previous session before starting another one.');
             return false;
         }
 
+        const nextMode = options.mode === 'STOPWATCH' || options.mode === 'TIMER' ? options.mode : mode;
+        const minutes = Number(options.minutes);
+        const nextDuration = Number.isFinite(minutes) && minutes > 0
+            ? Math.round(Math.min(180, Math.max(25, minutes)) / 5) * 5 * 60
+            : duration;
+        const nextCategory = typeof options.category === 'string' && options.category.trim()
+            ? options.category.trim().slice(0, 100)
+            : category;
+
         const startingTime = Date.now();
         activeOwnerUserIdRef.current = currentUserId;
         completionStartedRef.current = false;
         setSaveError('');
         setCompleted(false);
-        setTimeLeft(mode === 'TIMER' ? duration : 0);
+        if (nextMode !== mode) setModeState(nextMode);
+        if (nextDuration !== duration) setDuration(nextDuration);
+        if (nextCategory !== category) setCategoryState(nextCategory);
+        setTimeLeft(nextMode === 'TIMER' ? nextDuration : 0);
 
-        if (mode === 'TIMER') {
-            deadlineRef.current = startingTime + (duration * 1000);
+        if (nextMode === 'TIMER') {
+            deadlineRef.current = startingTime + (nextDuration * 1000);
             stopwatchStartedAtRef.current = null;
             stopwatchElapsedBaseRef.current = 0;
         } else {
@@ -338,10 +352,10 @@ export const FocusProvider = ({ children }) => {
             version: 1,
             isActive: true,
             isPaused: false,
-            mode,
-            duration,
-            timeLeft: mode === 'TIMER' ? duration : 0,
-            category,
+            mode: nextMode,
+            duration: nextDuration,
+            timeLeft: nextMode === 'TIMER' ? nextDuration : 0,
+            category: nextCategory,
             ownerUserId: activeOwnerUserIdRef.current,
             deadlineAt: deadlineRef.current,
             stopwatchStartedAt: stopwatchStartedAtRef.current,

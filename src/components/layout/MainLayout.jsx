@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
-import { Menu } from 'lucide-react';
+import { Menu, Search } from 'lucide-react';
 import Sidebar from './Sidebar';
+import QuickBar from '../command/QuickBar';
 import AmbientField from './AmbientField';
 import StudyBudLogo from '../brand/StudyBudLogo';
 import AICompanion from '../AICompanion/AICompanion';
@@ -45,6 +46,14 @@ const MainLayout = () => {
                         <Menu size={20} strokeWidth={1.8} />
                     </button>
                     <StudyBudLogo variant="onLight" size="sm" />
+                    <button
+                        type="button"
+                        className={styles.searchButton}
+                        aria-label="Open quick actions and search"
+                        onClick={() => window.dispatchEvent(new CustomEvent('studybud-open-quickbar'))}
+                    >
+                        <Search size={18} strokeWidth={1.8} />
+                    </button>
                 </header>
 
                 <div className="app-page" key={location.pathname}>
@@ -54,6 +63,7 @@ const MainLayout = () => {
 
             <AICompanion />
             <FocusOverlay />
+            <QuickBar />
         </div>
     );
 };

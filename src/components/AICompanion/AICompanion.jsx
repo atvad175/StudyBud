@@ -67,6 +67,19 @@ const AICompanion = () => {
         messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
     }, []);
 
+    // The quick bar sends plain-English questions here so Bud opens ready to help.
+    useEffect(() => {
+        const handleAskBud = (event) => {
+            const prompt = event?.detail?.prompt;
+            if (typeof prompt !== 'string' || !prompt.trim()) return;
+            setIsOpen(true);
+            setIsMinimised(false);
+            setInput(prompt.trim().slice(0, 2000));
+        };
+        window.addEventListener('studybud-ask-bud', handleAskBud);
+        return () => window.removeEventListener('studybud-ask-bud', handleAskBud);
+    }, []);
+
     const triggerPersonalisedWelcome = useCallback(async (selectedPersona) => {
         const profile = getCompanionProfile();
         const chosenPersona = ['candid', 'ruthless', 'warm'].includes(selectedPersona)

@@ -57,6 +57,7 @@ import FeynmanSandbox from './modules/Study/pages/FeynmanSandbox';
 import AssignmentsBreakdown from './modules/Study/pages/AssignmentsBreakdown';
 import ExamsPrep from './modules/Study/pages/ExamsPrep';
 import Flashcards from './modules/Study/pages/Flashcards';
+import StudyPackPage from './modules/Study/pages/StudyPackPage';
 
 
 
@@ -358,6 +359,7 @@ const App = () => {
                           <Route path="assignments" element={<AssignmentsBreakdown />} />
                           <Route path="exams" element={<ExamsPrep />} />
                           <Route path="flashcards" element={<Flashcards />} />
+                          <Route path="pack" element={<StudyPackPage />} />
                         </Route>
                       </Route>
                     </Routes>

@@ -10,6 +10,12 @@
   "functions": {
     "api/ai.js": {
       "maxDuration": 60
+    },
+    "api/studyPack.js": {
+      "maxDuration": 60
+    },
+    "api/socraticHint.js": {
+      "maxDuration": 30
     }
   }
 }

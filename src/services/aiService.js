@@ -8,11 +8,11 @@ const getAccessToken = async () => {
     return accessToken;
 };
 
-const requestAI = async (payload) => {
+const requestEndpoint = async (url, payload) => {
     const accessToken = await getAccessToken();
     let response;
     try {
-        response = await fetch('/api/ai', {
+        response = await fetch(url, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
@@ -39,6 +39,8 @@ const requestAI = async (payload) => {
 
     return body?.result;
 };
+
+const requestAI = (payload) => requestEndpoint('/api/ai', payload);
 
 // AI availability now depends on authenticated access to the server endpoint.
 // The provider API key is deliberately not read by the frontend.
@@ -90,6 +92,27 @@ export const getMockExam = async (topic, numQuestions = 5, curriculum = {}) => {
     });
 };
 
+export const generateStudyPack = async ({ notes, subject = '', board = '', grade = '' }) => {
+    if (typeof notes !== 'string' || notes.trim().length < 20) {
+        throw new Error('Add a few more lines of notes so there is enough to work with.');
+    }
+    return requestEndpoint('/api/study-pack', {
+        notes: notes.slice(0, 12000),
+        subject: subject.slice(0, 80),
+        board,
+        grade,
+    });
+};
+
+export const getSocraticHint = async ({ question, answer, priorHints = [] }) => {
+    if (!question || !answer) throw new Error('This card needs a question and an answer first.');
+    return requestEndpoint('/api/socratic-hint', {
+        question: String(question).slice(0, 600),
+        answer: String(answer).slice(0, 600),
+        priorHints: (Array.isArray(priorHints) ? priorHints : []).slice(0, 3).map(hint => String(hint).slice(0, 320)),
+    });
+};
+
 export default {
     isAIAvailable,
     getStudyRecommendation,
@@ -100,4 +123,6 @@ export default {
     chat,
     chatStream,
     getMockExam,
+    generateStudyPack,
+    getSocraticHint,
 };

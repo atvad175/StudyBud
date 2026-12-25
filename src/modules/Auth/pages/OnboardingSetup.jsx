@@ -219,6 +219,58 @@ const OnboardingSetup = () => {
         await finishOnboarding();
     };
 
+    // Zero-setup path: skip the optional questions and start using StudyBud now.
+    const skipSetup = async () => {
+        if (isSaving) return;
+        setIsSaving(true);
+        try {
+            const { data, error: sessionError } = await supabase.auth.getSession();
+            const sessionUser = data?.session?.user;
+            if (sessionError || !sessionUser?.id) {
+                toast.error('Please sign in before you continue.');
+                navigate('/login', { replace: true, state: { mode: 'login' } });
+                return;
+            }
+            const safeName = (localStorage.getItem('studybud_username') || sessionUser.user_metadata?.full_name || 'Student').trim() || 'Student';
+            const { error } = await supabase.from('user_onboarding').upsert({
+                user_id: sessionUser.id,
+                name: safeName,
+                role: 'School student',
+                board: '',
+                grade: '',
+                struggles: [],
+                learning_style: '',
+                fav_topics: [],
+                topic_type: 'subjects',
+                first_atom: null,
+                intention: '',
+                productive_time: '',
+                motivation: '',
+                updated_at: new Date().toISOString(),
+            }, { onConflict: 'user_id' });
+            if (error) throw error;
+
+            localStorage.setItem('studybud_username', safeName);
+            localStorage.setItem('studybud_role', 'School student');
+            ['studybud_board', 'studybud_grade', 'studybud_intention', 'studybud_learning_style', 'studybud_productive_time', 'studybud_motivation'].forEach(key => localStorage.removeItem(key));
+            localStorage.setItem('studybud_struggles', '[]');
+            localStorage.setItem('studybud_fav_subjects', '[]');
+            localStorage.setItem('studybud_fav_topics', '[]');
+            localStorage.setItem('studybud_topic_type', 'subjects');
+            localStorage.removeItem('studybud_onboarding_atom');
+            localStorage.setItem('studybud_onboarded_user_id', sessionUser.id);
+            localStorage.setItem('studybud_first_visit', 'true');
+            localStorage.removeItem('studybud_onboarded');
+            window.dispatchEvent(new CustomEvent('studybud-onboarded', { detail: { userId: sessionUser.id } }));
+            toast.success('You are in. You can change your setup later in Settings.');
+            navigate('/', { replace: true });
+        } catch {
+            toast.error('We could not skip right now. Check your connection and try again.');
+        } finally {
+            setIsSaving(false);
+        }
+    };
+
     const steps = [
         {
             title: 'Your profile',
@@ -520,16 +572,26 @@ const OnboardingSetup = () => {
                     </div>
 
                     <div className={styles.navRow}>
-                        {step > 1 ? (
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', flexWrap: 'wrap' }}>
+                            {step > 1 && (
+                                <button
+                                    type="button"
+                                    onClick={() => setStep(current => current - 1)}
+                                    className={styles.backBtn}
+                                    disabled={isSaving}
+                                >
+                                    Back
+                                </button>
+                            )}
                             <button
                                 type="button"
-                                onClick={() => setStep(current => current - 1)}
+                                onClick={() => { void skipSetup(); }}
                                 className={styles.backBtn}
                                 disabled={isSaving}
                             >
-                                Back
+                                Skip for now
                             </button>
-                        ) : <span />}
+                        </div>
 
                         <div className={styles.navRight}>
                             <span className={styles.stepCount}>

@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { Flame, Trophy, Percent } from 'lucide-react';
 import { useHabits } from '../../../context/useHabits';
 import { getLocalDateKey } from '../../../utils/localDateKey';
+import { currentStreakWithRest, longestStreakWithRest } from '../../../utils/restDayStreak';
 
 const getColor = (count) => {
     if (count === 0) return '#EDE8DF';
@@ -43,8 +44,6 @@ const StreakBoard = () => {
         startDate.setDate(endDate.getDate() - 90);
 
         const newHeatmap = [];
-        let curStreak = 0;
-        let maxStreak = 0;
         let monthTotalDays = 0;
         let monthActiveDays = 0;
 
@@ -67,13 +66,6 @@ const StreakBoard = () => {
             });
 
             if (!isFuture) {
-                if (count > 0) {
-                    curStreak++;
-                    maxStreak = Math.max(maxStreak, curStreak);
-                } else {
-                    curStreak = 0;
-                }
-
                 if (currentObj >= startOfMonth) {
                     monthTotalDays++;
                     if (count > 0) monthActiveDays++;
@@ -81,35 +73,17 @@ const StreakBoard = () => {
             }
         }
 
-        // We might want curStreak to reset only if yesterday was 0. 
-        // Let's recalculate accurately backwards from today for current streak.
-        let actualCurrentStreak = 0;
-        let d = new Date(today);
-        while (true) {
-            const dStr = getLocalDateKey(d);
-            if ((dateMap[dStr] || 0) > 0) {
-                actualCurrentStreak++;
-                d.setDate(d.getDate() - 1);
-            } else {
-                // if today is 0, check yesterday before breaking
-                if (d.toDateString() === today.toDateString()) {
-                    d.setDate(d.getDate() - 1);
-                    const yStr = getLocalDateKey(d);
-                    if ((dateMap[yStr] || 0) > 0) {
-                        actualCurrentStreak++;
-                        d.setDate(d.getDate() - 1);
-                        continue;
-                    }
-                }
-                break;
-            }
-        }
+        // Forgiving streaks: one missed day is a rest day and keeps the streak.
+        const doneKeys = Object.keys(dateMap);
+        const { streak: actualCurrentStreak, restDaysInStreak } = currentStreakWithRest(doneKeys, today);
+        const maxStreak = longestStreakWithRest(doneKeys);
 
         return {
             heatmap: newHeatmap,
             stats: {
                 currentStreak: actualCurrentStreak,
                 longestStreak: maxStreak,
+                restDaysInStreak,
                 completionRate: monthTotalDays > 0 ? Math.round((monthActiveDays / monthTotalDays) * 100) : 0,
             },
         };
@@ -122,7 +96,9 @@ const StreakBoard = () => {
             <header style={{ marginBottom: '3rem' }}>
                 <span style={{ fontSize: '0.9rem', color: 'var(--color-text-secondary)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Habits / Streaks</span>
                 <h1 style={{ fontSize: '3.5rem', fontFamily: 'var(--font-serif)', marginTop: '0.5rem', color: 'var(--color-soft-black)' }}>Streak Board</h1>
-                <p style={{ fontSize: '1.2rem', color: 'var(--color-text-secondary)' }}>Consistency visualized over the last 13 weeks.</p>
+                <p style={{ fontSize: '1.2rem', color: 'var(--color-text-secondary)' }}>
+                    Your last 13 weeks. One missed day is a rest day, so your streak stays safe.
+                </p>
             </header>
 
             <div style={{ backgroundColor: 'white', borderRadius: '32px', padding: '3rem', boxShadow: 'var(--shadow-soft)', marginBottom: '2rem' }}>
@@ -211,6 +187,9 @@ const StreakBoard = () => {
                     <div>
                         <div style={{ fontSize: '0.9rem', color: 'var(--color-text-secondary)', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '0.3rem' }}>Current Streak</div>
                         <div style={{ fontSize: '2rem', fontWeight: 600, color: 'var(--color-soft-black)', lineHeight: 1 }}>{stats.currentStreak} <span style={{ fontSize: '1.2rem', fontWeight: 400, color: 'var(--color-text-secondary)' }}>days</span></div>
+                        <div style={{ fontSize: '0.8rem', color: 'var(--color-text-secondary)', marginTop: '0.35rem' }}>
+                            {stats.restDaysInStreak > 0 ? 'Rest day included. Still going.' : 'Rest days do not break it.'}
+                        </div>
                     </div>
                 </div>
 

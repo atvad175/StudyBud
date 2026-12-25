@@ -1,7 +1,9 @@
 import React, { useState, useEffect } from 'react';
-import { Layers, Plus, BookOpen, Clock, ChevronLeft, Check, X } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { Layers, Plus, BookOpen, Clock, ChevronLeft, Check, X, Lightbulb, Sparkles } from 'lucide-react';
 import { supabase } from '../../../supabaseClient';
 import { useToast } from '../../../context/useToast';
+import { getClue } from '../../../services/studyTools';
 
 const Flashcards = () => {
     const { toast } = useToast();
@@ -26,6 +28,8 @@ const Flashcards = () => {
     const [studyQueue, setStudyQueue] = useState([]);
     const [currentStudyIndex, setCurrentStudyIndex] = useState(0);
     const [isFlipped, setIsFlipped] = useState(false);
+    const [hints, setHints] = useState([]);
+    const [hintLoading, setHintLoading] = useState(false);
 
     useEffect(() => {
         let active = true;
@@ -287,6 +291,8 @@ const Flashcards = () => {
             setStudyQueue(due);
             setCurrentStudyIndex(0);
             setIsFlipped(false);
+            setHints([]);
+            setHintLoading(false);
             setViewMode('STUDY');
         } catch (error) {
             toast.error(error?.message || 'The review session could not start. Please try again.');
@@ -328,6 +334,8 @@ const Flashcards = () => {
             if (currentStudyIndex + 1 < studyQueue.length) {
                 setCurrentStudyIndex(currentStudyIndex + 1);
                 setIsFlipped(false);
+                setHints([]);
+                setHintLoading(false);
             } else {
                 setViewMode('DECK_VIEW');
                 toast.success('Review complete. Your next review times are saved.');
@@ -336,6 +344,23 @@ const Flashcards = () => {
             toast.error(error?.message || 'Your review progress could not be saved. Please try again.');
         } finally {
             setIsSaving(false);
+        }
+    };
+
+    // "Give me a clue": up to 3 step-by-step hints that never spoil the answer on clue 1.
+    const handleGiveClue = async () => {
+        const currentCard = studyQueue[currentStudyIndex];
+        if (!currentCard || hintLoading || hints.length >= 3) return;
+        setHintLoading(true);
+        try {
+            const clue = await getClue({
+                question: currentCard.front,
+                answer: currentCard.back,
+                priorHints: hints,
+            });
+            if (clue?.hint) setHints(previous => [...previous, clue.hint]);
+        } finally {
+            setHintLoading(false);
         }
     };
 
@@ -369,6 +394,36 @@ const Flashcards = () => {
             {/* DECKS LIST */}
             {viewMode === 'DECKS' && (
                 <div>
+                    <Link
+                        to="/study/pack"
+                        style={{
+                            display: 'flex',
+                            flexWrap: 'wrap',
+                            alignItems: 'center',
+                            gap: '0.75rem 1rem',
+                            padding: '1.1rem 1.3rem',
+                            marginBottom: '1.5rem',
+                            borderRadius: '20px',
+                            border: '1px solid rgba(45, 91, 208, 0.16)',
+                            background: 'rgba(45, 91, 208, 0.06)',
+                            textDecoration: 'none',
+                            color: 'var(--color-soft-black)',
+                        }}
+                    >
+                        <span style={{ width: 40, height: 40, borderRadius: '13px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', background: 'rgba(45, 91, 208, 0.12)', color: '#2D5BD0', flexShrink: 0 }}>
+                            <Sparkles size={19} aria-hidden="true" />
+                        </span>
+                        <span style={{ flex: '1 1 220px', minWidth: 0 }}>
+                            <strong style={{ display: 'block', fontSize: '1rem' }}>Have messy notes? Make cards in one click.</strong>
+                            <span style={{ display: 'block', fontSize: '0.88rem', color: 'var(--color-text-secondary)', marginTop: '0.15rem' }}>
+                                Paste notes or type a topic. You get key ideas, flashcards, and a quick quiz.
+                            </span>
+                        </span>
+                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem', fontWeight: 650, fontSize: '0.9rem', color: '#2447A6' }}>
+                            Make a study pack <ChevronLeft size={15} style={{ transform: 'rotate(180deg)' }} aria-hidden="true" />
+                        </span>
+                    </Link>
+
                     {legacyBackup && !loadError && (
                         <section style={{ padding: '1.25rem', borderRadius: '16px', border: '1px solid var(--color-gold)', background: '#fffaf0', marginBottom: '1.5rem' }}>
                             <h2 style={{ fontSize: '1.15rem', marginBottom: '0.5rem' }}>Older flashcards found on this device</h2>
@@ -625,6 +680,43 @@ const Flashcards = () => {
                                 </div>
                             </div>
                         </div>
+                    </div>
+
+                    {/* Socratic clues */}
+                    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.75rem', margin: '-0.75rem 0 1.5rem' }}>
+                        {hints.length > 0 && (
+                            <div
+                                aria-live="polite"
+                                style={{ width: '100%', padding: '1rem 1.25rem', borderRadius: '16px', background: 'rgba(45, 91, 208, 0.07)', border: '1px solid rgba(45, 91, 208, 0.16)' }}
+                            >
+                                <div style={{ fontSize: '0.72rem', fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: '#2D5BD0', marginBottom: '0.4rem' }}>
+                                    Clues
+                                </div>
+                                {hints.map((hint, index) => (
+                                    <p key={index} style={{ margin: index === 0 ? 0 : '0.45rem 0 0', fontSize: '0.95rem', lineHeight: 1.55, color: 'var(--color-soft-black)' }}>
+                                        <strong>Clue {index + 1}.</strong> {hint}
+                                    </p>
+                                ))}
+                            </div>
+                        )}
+                        {!isFlipped && hints.length < 3 && (
+                            <button
+                                type="button"
+                                onClick={(event) => { event.stopPropagation(); void handleGiveClue(); }}
+                                disabled={hintLoading}
+                                style={{
+                                    display: 'inline-flex', alignItems: 'center', gap: '0.45rem',
+                                    padding: '0.65rem 1.15rem', borderRadius: '100px',
+                                    border: '1px solid rgba(45, 91, 208, 0.25)',
+                                    background: 'rgba(45, 91, 208, 0.08)', color: '#2447A6',
+                                    fontWeight: 600, fontSize: '0.9rem',
+                                    cursor: hintLoading ? 'wait' : 'pointer',
+                                }}
+                            >
+                                <Lightbulb size={16} aria-hidden="true" />
+                                {hintLoading ? 'Thinking of a clue…' : hints.length === 0 ? 'Give me a clue' : `Another clue (${hints.length + 1} of 3)`}
+                            </button>
+                        )}
                     </div>
 
                     {/* Rating Actions */}

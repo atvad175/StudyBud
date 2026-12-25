@@ -7,6 +7,7 @@ import { useTime } from '../../../context/useTime';
 import { useHabits } from '../../../context/useHabits';
 import { summarizeFocusSessions } from '../../Focus/focusStats';
 import MomentumCore from '../components/MomentumCore';
+import StudyPlanner from '../components/StudyPlanner';
 import styles from './MainDashboard.module.css';
 
 const tone = {
@@ -226,6 +227,8 @@ const MainDashboard = () => {
                 </div>
                 <p className={styles.footnote}>Overview uses saved records from this account. Focus totals reflect the latest 50 sessions available in history.</p>
             </section>
+
+            <StudyPlanner />
 
             <section className={styles.modules} aria-labelledby="modules-heading">
                 <div className={styles.sectionHead}>
