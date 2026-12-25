@@ -9,6 +9,15 @@ const MODELS = [
     { name: 'gemini-3.5-flash-lite', thinkingLevel: 'minimal' },
     { name: 'gemma-4-31b-it', thinkingLevel: 'minimal' },
 ];
+// Short clues do not need the slow "thinking" models. Fast backups first keeps
+// a "Give me a clue" tap under a few seconds with plenty of daily quota.
+const FAST_MODELS = [
+    { name: 'gemini-3.5-flash-lite', thinkingLevel: 'minimal' },
+    { name: 'gemma-4-31b-it', thinkingLevel: 'minimal' },
+    { name: 'gemini-3.6-flash', thinkingLevel: 'minimal' },
+    { name: 'gemini-3.8-flash', thinkingLevel: 'low' },
+];
+export const FAST_MODEL_LIST = FAST_MODELS;
 const MIN_OUTPUT_TOKENS = 2048;
 const WINDOW_MS = 60_000;
 const REQUEST_TIMEOUT_MS = 25_000;
@@ -59,12 +68,13 @@ export const generateWithFallback = async (apiKey, prompt, {
     maxOutputTokens = 1200,
     timeoutMs = REQUEST_TIMEOUT_MS,
     budgetMs = 45_000,
+    modelList = MODELS,
 } = {}) => {
     const client = new GoogleGenerativeAI(apiKey);
     const startedAt = Date.now();
     let lastError;
 
-    for (const [index, entry] of MODELS.entries()) {
+    for (const [index, entry] of modelList.entries()) {
         // Keep every backup attempt inside the serverless time limit.
         const remaining = budgetMs - (Date.now() - startedAt);
         if (remaining < 3000) break;
@@ -81,7 +91,7 @@ export const generateWithFallback = async (apiKey, prompt, {
             return requireText(result.response.text(), entry.name);
         } catch (error) {
             lastError = error;
-            if (shouldTryNextModel(error, index < MODELS.length - 1)) continue;
+            if (shouldTryNextModel(error, index < modelList.length - 1)) continue;
             throw error;
         }
     }

@@ -1,4 +1,4 @@
-import { generateWithFallback, guardAiRequest, parseJsonLoose, safeProviderMessage, sendError } from './geminiShared.js';
+import { FAST_MODEL_LIST, generateWithFallback, guardAiRequest, parseJsonLoose, safeProviderMessage, sendError } from './geminiShared.js';
 import { buildHintPrompt, hintLeaksAnswer, normalizeHint, readHintInput } from './hintLogic.js';
 
 const SYSTEM_INSTRUCTION = 'You are a patient Socratic tutor. Give one short clue at a time in simple English. Never reveal the final answer. Return valid JSON only.';
@@ -18,8 +18,9 @@ export default async function handler(req, res) {
             const responseText = await generateWithFallback(apiKey, prompt, {
                 systemInstruction: SYSTEM_INSTRUCTION,
                 maxOutputTokens: 600,
-                timeoutMs: 15_000,
-                budgetMs: 23_000,
+                timeoutMs: 20_000,
+                budgetMs: 26_000,
+                modelList: FAST_MODEL_LIST,
             });
             hint = normalizeHint(parseJsonLoose(responseText), hintNumber);
             if (!hintLeaksAnswer(hint, answer)) break;
