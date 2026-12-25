@@ -11,10 +11,10 @@
     "api/ai.js": {
       "maxDuration": 60
     },
-    "api/studyPack.js": {
+    "api/study-pack.js": {
       "maxDuration": 60
     },
-    "api/socraticHint.js": {
+    "api/socratic-hint.js": {
       "maxDuration": 30
     }
   }

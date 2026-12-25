@@ -28,7 +28,7 @@
   (multiple choice and short answer).
 - “Save cards to my flashcards” creates a real deck in `flashcard_decks` and
   saves the cards in `flashcards` so they show up in Flashcards and What's Next.
-- Server endpoint: `POST /api/study-pack` (`api/studyPack.js`), with validation
+- Server endpoint: `POST /api/study-pack` (`api/study-pack.js`), with validation
   in `api/studyPackLogic.js`. Sign-in, env-var checks, body limit, timeout and
   per-user rate limit live in `api/geminiShared.js`.
 
@@ -36,7 +36,7 @@
 - In the Study Pack quiz and in Flashcards study mode.
 - Up to 3 clues per question. Clue 1 points to the main idea, clue 2 narrows it,
   clue 3 gives a fill-in-the-blank scaffold. The full answer is never revealed.
-- Server endpoint: `POST /api/socratic-hint` (`api/socraticHint.js`), with prompt
+- Server endpoint: `POST /api/socratic-hint` (`api/socratic-hint.js`), with prompt
   and leak checks in `api/hintLogic.js`. A hint that leaks the answer is retried
   once and never returned.
 - Local fallback clues in `src/modules/Study/hintFallback.js` never spoil the answer.
