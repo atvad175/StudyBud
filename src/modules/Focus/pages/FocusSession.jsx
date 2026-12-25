@@ -1,9 +1,63 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
+import {
+    ArrowLeft, CheckCircle2, Clock, Images, Maximize2, Minimize2, Pause, Play,
+    RotateCcw, Timer, X,
+} from 'lucide-react';
 import { useFocus } from '../../../context/useFocus';
-import { Minimize2, X, Clock, Timer, CheckCircle2, RotateCcw } from 'lucide-react';
 import styles from './FocusSession.module.css';
+
+const BACKDROPS = [
+    {
+        id: 'city',
+        src: '/focus/city.jpg',
+        alt: 'A dark city skyline under heavy clouds',
+        quote: 'Focus.',
+        quoteStyle: 'serif',
+    },
+    {
+        id: 'track',
+        src: '/focus/track.jpg',
+        alt: 'A runner on a blue track seen from above',
+        quote: 'Again. Again. Again.',
+        quoteStyle: 'bold',
+    },
+    {
+        id: 'mountain',
+        src: '/focus/mountain.jpg',
+        alt: 'A lone figure above a misty mountain valley',
+        quote: 'Never give up.',
+        quoteStyle: 'wide',
+    },
+    {
+        id: 'sunset',
+        gradient: 'linear-gradient(135deg, #F2707A 0%, #F5A25A 28%, #3A56B5 58%, #6A3FA0 100%)',
+        quote: 'Stay focused.',
+        quoteStyle: 'wide',
+    },
+    {
+        id: 'night',
+        gradient: 'radial-gradient(circle at 30% 24%, #4A3A5E 0%, #1B1B2B 48%, #090A10 100%)',
+        quote: 'I can and I will.',
+        quoteStyle: 'serif',
+    },
+];
+
+const QUOTE_CLASS = {
+    serif: styles.quoteSerif,
+    bold: styles.quoteBold,
+    wide: styles.quoteWide,
+};
+
+const readBackdropIndex = () => {
+    try {
+        const stored = Number(localStorage.getItem('studybud_focus_backdrop'));
+        return Number.isInteger(stored) && stored >= 0 && stored < BACKDROPS.length ? stored : 0;
+    } catch {
+        return 0;
+    }
+};
 
 const FocusSession = () => {
     const navigate = useNavigate();
@@ -26,10 +80,10 @@ const FocusSession = () => {
         discardPendingSession,
     } = useFocus();
 
-    const [pipWindow, setPipWindow] = useState(null);
-    const [pipError, setPipError] = useState('');
-    const [currentTime, setCurrentTime] = useState(new Date());
-    const pipWindowRef = useRef(null);
+    const [currentTime, setCurrentTime] = useState(() => new Date());
+    const [backdropIndex, setBackdropIndex] = useState(readBackdropIndex);
+    const [isFullscreen, setIsFullscreen] = useState(false);
+    const stageRef = useRef(null);
 
     useEffect(() => {
         const interval = window.setInterval(() => setCurrentTime(new Date()), 1000);
@@ -44,49 +98,58 @@ const FocusSession = () => {
         }
     }, [completed, isActive, navigate, pendingSession]);
 
-    useEffect(() => () => {
-        const activeWindow = pipWindowRef.current;
-        if (activeWindow && !activeWindow.closed) activeWindow.close();
-        pipWindowRef.current = null;
+    useEffect(() => {
+        const handleFullscreenChange = () => setIsFullscreen(Boolean(document.fullscreenElement));
+        document.addEventListener('fullscreenchange', handleFullscreenChange);
+        return () => document.removeEventListener('fullscreenchange', handleFullscreenChange);
     }, []);
 
-    const togglePiP = async () => {
-        setPipError('');
+    useEffect(() => {
+        const previousOverflow = document.body.style.overflow;
+        const stage = stageRef.current;
+        document.body.style.overflow = 'hidden';
+        return () => {
+            document.body.style.overflow = previousOverflow;
+            if (document.fullscreenElement && stage === document.fullscreenElement) {
+                document.exitFullscreen().catch(() => {});
+            }
+        };
+    }, []);
 
-        const activeWindow = pipWindowRef.current;
-        if (activeWindow && !activeWindow.closed) {
-            activeWindow.close();
-            pipWindowRef.current = null;
-            setPipWindow(null);
-            return;
-        }
+    const canFullscreen = typeof document !== 'undefined'
+        && typeof document.documentElement.requestFullscreen === 'function';
 
-        const pictureInPicture = window.documentPictureInPicture;
-        if (!pictureInPicture || typeof pictureInPicture.requestWindow !== 'function') {
-            setPipError('Mini Player is not supported in this browser. Keep this tab open to continue your focus session.');
-            return;
-        }
-
+    const toggleFullscreen = async () => {
         try {
-            const nextWindow = await pictureInPicture.requestWindow({ width: 320, height: 220 });
-            pipWindowRef.current = nextWindow;
-            nextWindow.addEventListener('pagehide', () => {
-                if (pipWindowRef.current === nextWindow) {
-                    pipWindowRef.current = null;
-                    setPipWindow(null);
-                }
-            }, { once: true });
-            setPipWindow(nextWindow);
+            if (document.fullscreenElement) await document.exitFullscreen();
+            else await stageRef.current?.requestFullscreen?.();
         } catch (error) {
-            console.error('Unable to open the Focus Mini Player:', error);
-            setPipWindow(null);
-            pipWindowRef.current = null;
-            setPipError('The Mini Player could not be opened. Your focus timer is still running in this tab.');
+            console.error('Unable to change full screen mode:', error);
+        }
+    };
+
+    // Rotate the backdrop only when the user asks. A still image is calmer to study with.
+    const cycleBackdrop = () => {
+        setBackdropIndex(previous => {
+            const next = (previous + 1) % BACKDROPS.length;
+            try {
+                localStorage.setItem('studybud_focus_backdrop', String(next));
+            } catch {
+                // The backdrop still changes for this session.
+            }
+            return next;
+        });
+    };
+
+    const exitFullscreenIfNeeded = () => {
+        if (document.fullscreenElement) {
+            document.exitFullscreen().catch(() => {});
         }
     };
 
     const handleExit = async () => {
         if (isSavingSession || pendingSession) return;
+        exitFullscreenIfNeeded();
         if (completed || !isActive) {
             navigate('/focus');
             return;
@@ -99,7 +162,16 @@ const FocusSession = () => {
         const confirmed = window.confirm(
             'Discard this unsaved focus session? It will be removed from this tab and cannot be added to your saved history.'
         );
-        if (confirmed && discardPendingSession()) navigate('/focus');
+        if (confirmed && discardPendingSession()) {
+            exitFullscreenIfNeeded();
+            navigate('/focus');
+        }
+    };
+
+    const handleLeaveRunning = () => {
+        if (!isActive || pendingSession || isSavingSession) return;
+        exitFullscreenIfNeeded();
+        navigate('/');
     };
 
     const statusMessage = pendingSession
@@ -108,67 +180,98 @@ const FocusSession = () => {
             ? 'Session complete!'
             : isPaused ? 'Paused' : 'Focusing…';
 
-    return (
-        <div className={styles.standbyContainer}>
-            <div className={styles.topBar}>
+    const backdrop = BACKDROPS[backdropIndex];
+    const quoteClassName = QUOTE_CLASS[backdrop.quoteStyle] || styles.quoteSerif;
+    const canLeaveRunning = isActive && !pendingSession && !isSavingSession;
+
+    // Render at the top level so the stage covers the sidebar and every page layer.
+    return createPortal(
+        <div ref={stageRef} className={styles.stage}>
+            <div className={styles.backdrop} aria-hidden="true">
+                {BACKDROPS.map((item, index) => (item.src ? (
+                    <img
+                        key={item.id}
+                        src={item.src}
+                        alt=""
+                        className={`${styles.backdropImage} ${index === backdropIndex ? styles.backdropOn : ''}`}
+                        draggable="false"
+                    />
+                ) : (
+                    <div
+                        key={item.id}
+                        className={`${styles.backdropImage} ${styles.backdropGradient} ${index === backdropIndex ? styles.backdropOn : ''}`}
+                        style={{ backgroundImage: item.gradient }}
+                    />
+                )))}
+                <div className={styles.scrim} />
+            </div>
+
+            <header className={styles.topBar}>
                 <div className={styles.categoryBadge}>{category}</div>
                 <div className={styles.controls}>
                     <button
                         type="button"
-                        onClick={togglePiP}
+                        onClick={cycleBackdrop}
                         className={styles.iconBtn}
-                        title={pipWindow ? 'Close Mini Player' : 'Open Mini Player'}
-                        aria-label={pipWindow ? 'Close Mini Player' : 'Open Mini Player'}
+                        title="Change background"
+                        aria-label="Change background"
                     >
-                        <Minimize2 size={24} aria-hidden="true" />
+                        <Images size={19} aria-hidden="true" />
                     </button>
+                    {canFullscreen && (
+                        <button
+                            type="button"
+                            onClick={() => { void toggleFullscreen(); }}
+                            className={styles.iconBtn}
+                            title={isFullscreen ? 'Exit full screen' : 'Enter full screen'}
+                            aria-label={isFullscreen ? 'Exit full screen' : 'Enter full screen'}
+                        >
+                            {isFullscreen
+                                ? <Minimize2 size={19} aria-hidden="true" />
+                                : <Maximize2 size={19} aria-hidden="true" />}
+                        </button>
+                    )}
+                    {canLeaveRunning && (
+                        <button
+                            type="button"
+                            onClick={handleLeaveRunning}
+                            className={styles.leaveBtn}
+                            title="Keep the timer running and go back to StudyBud"
+                            aria-label="Keep the timer running and go back to StudyBud"
+                        >
+                            <ArrowLeft size={16} aria-hidden="true" />
+                            <span>Keep running</span>
+                        </button>
+                    )}
                     <button
                         type="button"
-                        onClick={handleExit}
+                        onClick={() => { void handleExit(); }}
                         className={styles.iconBtn}
-                        title={pendingSession ? 'Save or discard this session first' : 'Exit focus session'}
-                        aria-label="Exit focus session"
+                        title={pendingSession ? 'Save or discard this session first' : 'End focus session'}
+                        aria-label="End focus session"
                         disabled={isSavingSession || Boolean(pendingSession)}
                     >
-                        <X size={24} aria-hidden="true" />
+                        <X size={21} aria-hidden="true" />
                     </button>
                 </div>
-            </div>
-
-            {pipError && (
-                <p className={styles.pipSupportMessage} role="status" aria-live="polite">
-                    {pipError}
-                </p>
-            )}
+            </header>
 
             {saveError && pendingSession && (
-                <div role="alert" aria-live="polite" style={{
-                    margin: '1rem auto 0',
-                    maxWidth: '680px',
-                    width: '100%',
-                    boxSizing: 'border-box',
-                    padding: '1rem 1.25rem',
-                    borderRadius: '14px',
-                    background: '#F7F3EB',
-                    color: '#9C3418',
-                    textAlign: 'center',
-                }}>
-                    <p style={{ lineHeight: 1.55, margin: 0 }}>{saveError}</p>
-                    <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: '0.65rem', marginTop: '0.85rem' }}>
+                <div role="alert" aria-live="polite" className={styles.saveError}>
+                    <p>{saveError}</p>
+                    <div className={styles.saveErrorActions}>
                         <button
                             type="button"
                             onClick={() => { void retryPendingSessionSave(); }}
                             disabled={isSavingSession}
-                            style={{ padding: '0.7rem 1rem', borderRadius: '999px', border: '1px solid #9C3418', background: '#9C3418', color: '#fff', cursor: isSavingSession ? 'wait' : 'pointer' }}
                         >
-                            <RotateCcw size={14} style={{ display: 'inline', marginRight: 6, verticalAlign: 'middle' }} aria-hidden="true" />
+                            <RotateCcw size={14} aria-hidden="true" />
                             {isSavingSession ? 'Saving…' : 'Retry saving session'}
                         </button>
                         <button
                             type="button"
                             onClick={handleDiscard}
                             disabled={isSavingSession}
-                            style={{ padding: '0.7rem 1rem', borderRadius: '999px', border: '1px solid #9C3418', background: 'transparent', color: '#9C3418', cursor: isSavingSession ? 'wait' : 'pointer' }}
                         >
                             Discard unsaved session
                         </button>
@@ -177,6 +280,9 @@ const FocusSession = () => {
             )}
 
             <div className={styles.centerStage}>
+                <p className={`${styles.quote} ${quoteClassName}`} aria-hidden="true">
+                    {backdrop.quote}
+                </p>
                 <div className={styles.mainTimer} role="timer" aria-live="off">
                     {formatTime(timeLeft)}
                 </div>
@@ -191,6 +297,9 @@ const FocusSession = () => {
                         onClick={isPaused ? resumeSession : pauseSession}
                         aria-pressed={!isPaused}
                     >
+                        {isPaused
+                            ? <Play size={15} fill="currentColor" aria-hidden="true" />
+                            : <Pause size={15} fill="currentColor" aria-hidden="true" />}
                         {isPaused ? 'Resume' : 'Pause'}
                     </button>
                 )}
@@ -206,91 +315,18 @@ const FocusSession = () => {
                 )}
             </div>
 
-            <div className={styles.widgetsRow}>
+            <footer className={styles.widgetsRow}>
                 <div className={styles.widget}>
-                    <Clock size={16} aria-hidden="true" />
+                    <Clock size={15} aria-hidden="true" />
                     <span>{currentTime.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
                 </div>
                 <div className={styles.widget}>
-                    <Timer size={16} aria-hidden="true" />
+                    <Timer size={15} aria-hidden="true" />
                     <span>{mode === 'TIMER' ? `${Math.round(duration / 60)}-minute timer` : 'Stopwatch session'}</span>
                 </div>
-            </div>
-
-            {pipWindow && !pipWindow.closed && createPortal(
-                <div style={{
-                    boxSizing: 'border-box',
-                    minHeight: '100vh',
-                    width: '100%',
-                    padding: '18px 20px',
-                    background: 'linear-gradient(145deg, #302a25, #1f1b18)',
-                    color: '#F7F3EB',
-                    fontFamily: 'system-ui, sans-serif',
-                    display: 'flex',
-                    flexDirection: 'column',
-                    justifyContent: 'center',
-                    gap: '8px',
-                }}>
-                    <div style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'space-between',
-                        gap: '12px',
-                        color: '#F0A184',
-                        fontSize: '12px',
-                        letterSpacing: '0.08em',
-                        textTransform: 'uppercase',
-                    }}>
-                        <span>{category}</span>
-                        <span>{pendingSession ? 'Save pending' : completed ? 'Complete' : isPaused ? 'Paused' : 'Focusing'}</span>
-                    </div>
-                    <strong style={{
-                        display: 'block',
-                        fontSize: 'clamp(44px, 18vw, 64px)',
-                        lineHeight: 1.05,
-                        fontWeight: 500,
-                        letterSpacing: '-0.04em',
-                        fontVariantNumeric: 'tabular-nums',
-                        textAlign: 'center',
-                    }}>
-                        {formatTime(timeLeft)}
-                    </strong>
-                    <div style={{ display: 'flex', gap: '8px', justifyContent: 'center', marginTop: '8px' }}>
-                        <button
-                            type="button"
-                            onClick={isPaused ? resumeSession : pauseSession}
-                            disabled={!isActive || Boolean(pendingSession) || completed}
-                            style={{
-                                border: '1px solid rgba(255,255,255,0.25)',
-                                borderRadius: '999px',
-                                padding: '8px 18px',
-                                background: 'rgba(255,255,255,0.08)',
-                                color: '#fff',
-                                cursor: isActive ? 'pointer' : 'not-allowed',
-                                opacity: isActive ? 1 : 0.55,
-                            }}
-                        >
-                            {isPaused ? 'Resume' : 'Pause'}
-                        </button>
-                        <button
-                            type="button"
-                            onClick={() => pipWindowRef.current?.close()}
-                            style={{
-                                border: '1px solid rgba(35, 39, 44, 0.5)',
-                                borderRadius: '999px',
-                                padding: '8px 14px',
-                                background: 'rgba(35, 39, 44, 0.12)',
-                                color: '#f5d6a1',
-                                cursor: 'pointer',
-                            }}
-                        >
-                            Close
-                        </button>
-                    </div>
-                </div>,
-                pipWindow.document.body
-            )}
-        </div>
+            </footer>
+        </div>,
+        document.body
     );
 };
 

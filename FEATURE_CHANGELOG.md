@@ -60,6 +60,25 @@
 - `FocusContext.startSession` now takes optional `{ minutes, category, mode }` so
   one-click actions start the right session without extra steps.
 
+## Focus continuity and full-screen timer
+
+- **Music keeps playing:** One Spotify player now sits at the app level instead of
+  inside the Beats page. Changing pages, minimising the floating panel, or
+  switching browser tabs does not stop playback. The Beats page has simple
+  playlist cards plus a Now Playing bar with play, pause and stop.
+- **Timer keeps running:** Timer and stopwatch sessions run on deadline time in
+  `FocusContext`, so they keep counting across features and browser tabs. When
+  the tab becomes visible again, the clock syncs at once. A small floating panel
+  shows the live time on any page, with pause, Focus view, and separate music
+  controls.
+- **Full-screen focus view (`/focus/active`):** Shows the live time over a
+  moody backdrop (city skyline, running track, misty mountains, or two calm
+  gradients), with a short motivational line that matches the scene. It has a
+  native full-screen button, a background switcher, and a “Keep running” button
+  that returns to the app without stopping the timer.
+- **Simpler Time module:** Removed unused energy-matching and chronotype code
+  from `TimeContext`. The task list is now the only Time workflow.
+
 ## Stack note
 
 This repository is Vite + React + JavaScript with React Context and Vercel

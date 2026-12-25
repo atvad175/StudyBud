@@ -191,6 +191,18 @@ a {
   background-color: #C3BAAB;
 }
 
+/* One persistent Spotify embed stays mounted for the whole app, off screen,
+   so focus music keeps playing across pages and browser tabs. */
+.spotify-global-player {
+  position: fixed;
+  left: -9999px;
+  top: 0;
+  width: 320px;
+  height: 80px;
+  overflow: hidden;
+  pointer-events: none;
+}
+
 .page-container {
   padding: var(--spacing-lg) var(--spacing-xl);
   max-width: 1400px;

@@ -228,7 +228,7 @@ const FocusTimer = () => {
             </div>
 
             <p className={styles.timerFootnote}>
-                Your timer keeps its place if you reload this tab. Focus sessions are saved to your account when you finish.
+                Your timer keeps running while you use other StudyBud tools or switch tabs. Focus sessions are saved to your account when you finish.
             </p>
 
             <style>{`

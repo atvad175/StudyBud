@@ -1,325 +1,244 @@
-.standbyContainer {
+.stage {
     position: fixed;
-    top: 0;
-    left: 0;
-    width: 100vw;
-    height: 100vh;
-    background: linear-gradient(165deg, #2A2F35 0%, #23272C 45%, #181B1F 100%);
-    color: #F7F3EB;
+    inset: 0;
     z-index: 9999;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    padding: 3rem;
-    animation: fadeIn 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+    padding: clamp(1rem, 2.6vw, 2.75rem);
+    --font-display: 'Newsreader', Georgia, 'Times New Roman', serif;
+    --font-sans: 'Instrument Sans', 'Inter', -apple-system, 'Segoe UI', sans-serif;
+    font-family: var(--font-sans);
+    color: #F8F6F1;
+    background: #0B0C0E;
+    overflow: hidden;
+    animation: stageIn 0.5s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-@keyframes fadeIn {
-    from {
-        opacity: 0;
-        transform: scale(0.98);
-    }
-
-    to {
-        opacity: 1;
-        transform: scale(1);
-    }
+@keyframes stageIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
 }
 
-.topBar {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
+/* ---------- Backdrops ---------- */
+
+.backdrop {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    background: #0B0C0E;
 }
 
-.categoryBadge {
-    background-color: rgba(35, 39, 44, 0.1);
-    padding: 8px 20px;
-    border-radius: 100px;
-    font-size: 0.9rem;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    font-weight: 600;
-    color: #F0A184;
-    border: 1px solid rgba(35, 39, 44, 0.3);
-    box-shadow: 0 0 20px rgba(35, 39, 44, 0.05);
+.backdropImage {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    background-size: cover;
+    background-position: center;
+    opacity: 0;
+    transform: scale(1.04);
+    transition: opacity 0.9s ease, transform 7s ease;
+    pointer-events: none;
 }
 
-.controls {
-    display: flex;
-    gap: 1.5rem;
+.backdropGradient {
+    background-size: cover;
+    background-position: center;
 }
 
-.iconBtn {
-    color: rgba(255, 255, 255, 0.4);
-    transition: all 0.2s;
-    background: transparent;
-    padding: 8px;
-    border-radius: 50%;
-}
-
-.iconBtn:hover {
-    color: white;
-    background-color: rgba(255, 255, 255, 0.1);
-}
-
-.centerStage {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 0.5rem;
-    cursor: default;
-    user-select: none;
-}
-
-.mainTimer {
-    font-family: var(--font-serif);
-    font-size: 16rem;
-    /* Massive clock */
-    font-weight: 300;
-    line-height: 1;
-    font-variant-numeric: tabular-nums;
-    color: #FFFBF0;
-    text-shadow: 0 0 40px rgba(255, 251, 240, 0.1);
-    letter-spacing: -0.05em;
-}
-
-.statusText {
-    text-transform: uppercase;
-    letter-spacing: 0.3em;
-    font-size: 1.1rem;
-    opacity: 0.4;
-    font-weight: 500;
-}
-
-.toggleBtn {
-    margin-top: 3rem;
-    padding: 14px 40px;
-    background: transparent;
-    border: 1px solid rgba(255, 255, 255, 0.15);
-    border-radius: 100px;
-    color: rgba(255, 255, 255, 0.8);
-    text-transform: uppercase;
-    font-size: 0.85rem;
-    letter-spacing: 0.1em;
-    transition: all 0.3s ease;
-    cursor: pointer;
-}
-
-.toggleBtn:hover {
-    background-color: rgba(255, 255, 255, 0.1);
-    border-color: rgba(255, 255, 255, 0.5);
-    color: white;
-    transform: translateY(-2px);
-}
-
-.widgetsRow {
-    display: flex;
-    gap: 4rem;
-    justify-content: center;
-    opacity: 0.5;
-    padding-bottom: 2rem;
-}
-
-.widget {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    font-size: 1rem;
-    letter-spacing: 0.05em;
-    transition: opacity 0.2s;
-}
-
-.widget:hover {
+.backdropOn {
     opacity: 1;
+    transform: scale(1);
 }
 
-@keyframes fadeIn {
-    from {
-        opacity: 0;
-    }
+.scrim {
+    position: absolute;
+    inset: 0;
+    background:
+        radial-gradient(ellipse at 50% 48%, rgba(6, 8, 12, 0.24) 0%, rgba(6, 8, 12, 0.48) 58%, rgba(6, 8, 12, 0.74) 100%),
+        linear-gradient(180deg, rgba(6, 8, 12, 0.54) 0%, rgba(6, 8, 12, 0.1) 32%, rgba(6, 8, 12, 0.1) 68%, rgba(6, 8, 12, 0.62) 100%);
+}
 
-    to {
-        opacity: 1;
-    }
+/* ---------- Chrome ---------- */
+
+.topBar,
+.centerStage,
+.widgetsRow {
+    position: relative;
+    z-index: 1;
 }
 
 .topBar {
     display: flex;
     justify-content: space-between;
     align-items: flex-start;
+    gap: 1rem;
 }
 
 .categoryBadge {
-    background-color: rgba(255, 255, 255, 0.1);
-    padding: 8px 16px;
-    border-radius: 100px;
-    font-size: 0.9rem;
-    letter-spacing: 0.05em;
+    display: inline-flex;
+    align-items: center;
+    padding: 0.55rem 1rem;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    background: rgba(10, 12, 16, 0.32);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+    color: rgba(255, 255, 255, 0.9);
+    font-size: 0.74rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
     text-transform: uppercase;
-    color: #F0A184;
-    /* Gold accent */
-    border: 1px solid rgba(35, 39, 44, 0.2);
+    max-width: 55%;
+    overflow-wrap: anywhere;
 }
 
 .controls {
     display: flex;
-    gap: 1rem;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 0.4rem;
 }
 
 .iconBtn {
-    color: rgba(255, 255, 255, 0.5);
-    transition: color 0.2s;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: rgba(255, 255, 255, 0.84);
+    background: rgba(10, 12, 16, 0.3);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+    transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
 }
 
 .iconBtn:hover {
-    color: white;
+    background: rgba(255, 255, 255, 0.16);
+    border-color: rgba(255, 255, 255, 0.36);
+    color: #FFFFFF;
 }
 
+.iconBtn:disabled {
+    cursor: not-allowed;
+    opacity: 0.4;
+}
+
+.leaveBtn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    height: 42px;
+    padding: 0 1rem;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    background: rgba(10, 12, 16, 0.3);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+    color: rgba(255, 255, 255, 0.9);
+    font-size: 0.82rem;
+    font-weight: 600;
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.leaveBtn:hover {
+    background: rgba(255, 255, 255, 0.16);
+    border-color: rgba(255, 255, 255, 0.36);
+    color: #FFFFFF;
+}
+
+/* ---------- Stage ---------- */
+
 .centerStage {
+    flex: 1;
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 1rem;
+    justify-content: center;
+    gap: clamp(0.5rem, 1.6vh, 1rem);
+    padding: 1rem 0;
+    text-align: center;
+    user-select: none;
+}
+
+.quote {
+    margin: 0 0 clamp(0.5rem, 2.4vh, 1.6rem);
+    max-width: 92vw;
+    color: rgba(255, 255, 255, 0.92);
+    text-shadow: 0 2px 30px rgba(0, 0, 0, 0.6);
+    line-height: 1.12;
+}
+
+.quoteSerif {
+    font-family: var(--font-display, Georgia, 'Times New Roman', serif);
+    font-weight: 500;
+    font-size: clamp(1.7rem, 4.4vw, 3.4rem);
+    letter-spacing: -0.01em;
+}
+
+.quoteBold {
+    font-family: var(--font-display, Georgia, 'Times New Roman', serif);
+    font-size: clamp(1.5rem, 3.8vw, 2.9rem);
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+}
+
+.quoteWide {
+    font-family: var(--font-sans, 'Segoe UI', sans-serif);
+    font-size: clamp(1.05rem, 2.6vw, 1.9rem);
+    font-weight: 600;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
 }
 
 .mainTimer {
-    font-family: var(--font-serif);
-    /* inherit from global but customized */
-    font-size: 12rem;
-    font-weight: 400;
-    line-height: 1;
+    font-family: var(--font-display, Georgia, 'Times New Roman', serif);
+    font-size: clamp(4.8rem, 17vw, 13rem);
+    font-weight: 500;
+    line-height: 0.95;
+    letter-spacing: -0.04em;
     font-variant-numeric: tabular-nums;
-    text-shadow: 0 0 30px rgba(255, 255, 255, 0.1);
+    color: #FFFDF8;
+    text-shadow: 0 4px 44px rgba(0, 0, 0, 0.55);
 }
 
 .statusText {
+    font-size: 0.76rem;
+    font-weight: 600;
+    letter-spacing: 0.24em;
     text-transform: uppercase;
-    letter-spacing: 0.2em;
-    font-size: 1rem;
-    opacity: 0.5;
+    color: rgba(255, 255, 255, 0.72);
 }
 
 .toggleBtn {
-    margin-top: 2rem;
-    padding: 12px 32px;
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    border-radius: 100px;
-    color: white;
+    margin-top: 0.5rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1.7rem;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.32);
+    background: rgba(10, 12, 16, 0.3);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+    color: #FFFFFF;
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
     text-transform: uppercase;
-    font-size: 0.9rem;
-    transition: all 0.2s;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
 }
 
 .toggleBtn:hover {
-    background-color: rgba(255, 255, 255, 0.1);
-    border-color: white;
+    background: rgba(255, 255, 255, 0.18);
+    border-color: rgba(255, 255, 255, 0.6);
 }
-
-.widgetsRow {
-    display: flex;
-    gap: 2rem;
-    justify-content: center;
-    opacity: 0.6;
-}
-
-.widget {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    font-size: 1.1rem;
-}
-
-.pipSupportMessage {
-    width: min(680px, 100%);
-    box-sizing: border-box;
-    margin: 1rem auto 0;
-    padding: 0.85rem 1rem;
-    border: 1px solid rgba(35, 39, 44, 0.35);
-    border-radius: 14px;
-    background: rgba(35, 39, 44, 0.1);
-    color: #f5d6a1;
-    font-size: 0.9rem;
-    line-height: 1.55;
-}
-
-@media (max-width: 900px) {
-    .standbyContainer {
-        padding: 1.5rem;
-    }
-
-    .mainTimer {
-        font-size: clamp(5rem, 23vw, 10rem);
-    }
-
-    .widgetsRow {
-        flex-wrap: wrap;
-        gap: 1rem 2rem;
-        padding-bottom: 0.5rem;
-    }
-}
-
-@media (max-width: 520px) {
-    .standbyContainer {
-        padding: 1rem;
-        gap: 1rem;
-    }
-
-    .categoryBadge {
-        max-width: 58%;
-        overflow-wrap: anywhere;
-        font-size: 0.72rem;
-        padding: 0.55rem 0.8rem;
-    }
-
-    .controls {
-        gap: 0.35rem;
-    }
-
-    .iconBtn {
-        padding: 0.45rem;
-    }
-
-    .mainTimer {
-        font-size: clamp(4rem, 19vw, 6rem);
-        letter-spacing: -0.04em;
-    }
-
-    .statusText {
-        font-size: 0.75rem;
-        letter-spacing: 0.16em;
-    }
-
-    .toggleBtn {
-        margin-top: 1.25rem;
-        padding: 0.75rem 1.75rem;
-    }
-
-    .widgetsRow {
-        font-size: 0.8rem;
-    }
-
-    .widget {
-        font-size: 0.85rem;
-    }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .standbyContainer {
-        animation: none;
-    }
-
-    .iconBtn,
-    .toggleBtn,
-    .widget {
-        transition: none;
-    }
-
-    .toggleBtn:hover {
-        transform: none;
-    }
-}
-
 
 .completionPanel {
     display: flex;
@@ -327,29 +246,163 @@
     align-items: center;
     gap: 0.75rem;
     margin-top: 0.5rem;
-    color: #d8b16b;
+    color: #F4E3BD;
     font-size: 0.95rem;
     line-height: 1.55;
     text-align: center;
 }
 
 .completionPanel .toggleBtn {
-    margin-top: 0.5rem;
+    margin-top: 0.25rem;
+}
+
+/* ---------- Footer ---------- */
+
+.widgetsRow {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.4rem 2rem;
+    color: rgba(255, 255, 255, 0.55);
+    font-size: 0.78rem;
+}
+
+.widget {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+/* ---------- Save error ---------- */
+
+.saveError {
+    position: relative;
+    z-index: 1;
+    width: min(680px, 100%);
+    margin: 0 auto;
+    padding: 1rem 1.25rem;
+    border-radius: 14px;
+    background: rgba(27, 20, 16, 0.82);
+    border: 1px solid rgba(244, 227, 189, 0.25);
+    color: #F5D6A1;
+    text-align: center;
+    line-height: 1.55;
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+}
+
+.saveError p {
+    margin: 0;
+}
+
+.saveErrorActions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.65rem;
+    margin-top: 0.85rem;
+}
+
+.saveErrorActions button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.65rem 1rem;
+    border-radius: 999px;
+    border: 1px solid rgba(245, 214, 161, 0.5);
+    background: rgba(245, 214, 161, 0.14);
+    color: #FFF3DC;
+    font-size: 0.82rem;
+    font-weight: 600;
+}
+
+.saveErrorActions button + button {
+    background: transparent;
+    color: #F5D6A1;
+}
+
+.saveErrorActions button:disabled {
+    cursor: wait;
+    opacity: 0.55;
 }
 
 .iconBtn:focus-visible,
-.toggleBtn:focus-visible {
+.toggleBtn:focus-visible,
+.leaveBtn:focus-visible,
+.saveErrorActions button:focus-visible {
     outline: 3px solid #F0A184;
     outline-offset: 4px;
 }
 
-.iconBtn:disabled {
-    cursor: not-allowed;
-    opacity: 0.35;
+/* ---------- Responsive ---------- */
+
+@media (max-width: 640px) {
+    .stage {
+        padding: 1rem;
+    }
+
+    .leaveBtn {
+        padding: 0 0.8rem;
+        font-size: 0.76rem;
+    }
+
+    .iconBtn {
+        width: 38px;
+        height: 38px;
+    }
+
+    .quoteWide {
+        letter-spacing: 0.18em;
+    }
+
+    .mainTimer {
+        font-size: clamp(3.6rem, 19vw, 5.8rem);
+    }
+
+    .statusText {
+        font-size: 0.68rem;
+        letter-spacing: 0.18em;
+    }
+
+    .toggleBtn {
+        padding: 0.65rem 1.4rem;
+        font-size: 0.74rem;
+    }
+
+    .widgetsRow {
+        font-size: 0.72rem;
+    }
 }
 
-@media (max-width: 520px) {
-    .completionPanel {
-        font-size: 0.85rem;
+@media (max-width: 400px) {
+    .leaveBtn span {
+        display: none;
+    }
+
+    .leaveBtn {
+        width: 38px;
+        padding: 0;
+        justify-content: center;
+    }
+
+    .quote {
+        font-size: 1.4rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .stage {
+        animation: none;
+    }
+
+    .backdropImage {
+        transition: opacity 0.2s linear;
+        transform: none;
+    }
+
+    .iconBtn,
+    .toggleBtn,
+    .leaveBtn {
+        transition: none;
     }
 }

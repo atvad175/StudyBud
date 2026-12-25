@@ -1,0 +1,287 @@
+.overlay {
+    position: fixed;
+    right: 1.25rem;
+    bottom: 5.75rem;
+    z-index: 900;
+    width: min(320px, calc(100vw - 2rem));
+    padding: 0.9rem 1rem;
+    border-radius: 18px;
+    background: rgba(255, 255, 255, 0.92);
+    border: 1px solid #ECE8DF;
+    box-shadow: 0 16px 40px -20px rgba(22, 24, 27, 0.35), 0 1px 2px rgba(22, 24, 27, 0.05);
+    -webkit-backdrop-filter: blur(18px) saturate(1.3);
+    backdrop-filter: blur(18px) saturate(1.3);
+    display: flex;
+    flex-direction: column;
+    gap: 0.7rem;
+    color: var(--ink);
+    font-family: var(--font-sans);
+}
+
+.header {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.headerIcon {
+    width: 28px;
+    height: 28px;
+    border-radius: 9px;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    background: rgba(228, 87, 46, 0.12);
+    color: var(--ember-ink);
+}
+
+.headerTitle {
+    flex: 1;
+    min-width: 0;
+    font-size: 0.8rem;
+    font-weight: 650;
+    letter-spacing: -0.01em;
+}
+
+.iconButton {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    color: var(--ink-2);
+    background: transparent;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.iconButton:hover {
+    background: rgba(22, 24, 27, 0.06);
+    color: var(--ink);
+}
+
+.timerBlock {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.7rem 0.8rem;
+    border-radius: 12px;
+    background: #FAF7F2;
+    border: 1px solid #F0EAE0;
+}
+
+.timerCopy {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    min-width: 0;
+}
+
+.category {
+    font-size: 0.68rem;
+    font-weight: 600;
+    color: var(--ink-3);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.time {
+    font-family: var(--font-display);
+    font-size: 1.75rem;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink);
+}
+
+.timerActions {
+    display: flex;
+    gap: 0.35rem;
+    flex-shrink: 0;
+}
+
+.primaryButton {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--ember, #E4572E);
+    color: #FFFFFF;
+    transition: filter 0.15s ease;
+}
+
+.primaryButton:hover {
+    filter: brightness(0.95);
+}
+
+.secondaryButton {
+    height: 40px;
+    padding: 0 0.7rem;
+    border-radius: 12px;
+    border: 1px solid #E4DFD5;
+    background: #FFFFFF;
+    color: var(--ink);
+    font-size: 0.72rem;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    white-space: nowrap;
+}
+
+.secondaryButton:hover {
+    border-color: #C5BFB3;
+}
+
+.completionBlock {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    padding: 0.7rem 0.8rem;
+    border-radius: 12px;
+    background: #F7F3EB;
+    font-size: 0.82rem;
+    line-height: 1.45;
+}
+
+.completionActions {
+    display: flex;
+    gap: 0.4rem;
+}
+
+.completionActions button {
+    padding: 0.4rem 0.7rem;
+    border-radius: 8px;
+    border: 1px solid #E4DFD5;
+    background: #FFFFFF;
+    color: var(--ink);
+    font-size: 0.74rem;
+    font-weight: 600;
+}
+
+.completionActions button:first-child {
+    border-color: var(--ink);
+    background: var(--ink);
+    color: #FFFFFF;
+}
+
+.musicBlock {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+}
+
+.playlistArt {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    font-size: 1.05rem;
+    color: #FFFFFF;
+}
+
+.musicCopy {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+}
+
+.musicCopy strong {
+    font-size: 0.79rem;
+    font-weight: 650;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.musicCopy span {
+    font-size: 0.67rem;
+    color: var(--ink-3);
+}
+
+.musicButton {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: #FFFFFF;
+    border: 1px solid #E4DFD5;
+    color: var(--ink);
+}
+
+.musicButton:hover {
+    border-color: #C5BFB3;
+}
+
+.error {
+    margin: 0;
+    font-size: 0.72rem;
+    line-height: 1.45;
+    color: var(--color-danger, #A83A22);
+}
+
+.minimized {
+    position: fixed;
+    right: 1.25rem;
+    bottom: 5.75rem;
+    z-index: 900;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    height: 44px;
+    padding: 0 0.9rem;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.94);
+    border: 1px solid #ECE8DF;
+    box-shadow: 0 12px 30px -16px rgba(22, 24, 27, 0.35);
+    color: var(--ink);
+    font-size: 0.78rem;
+    font-weight: 650;
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+}
+
+.minimized:hover {
+    background: #FFFFFF;
+}
+
+.dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--ember, #E4572E);
+}
+
+.dotPaused {
+    background: #C9C3B8;
+}
+
+@media (max-width: 640px) {
+    .overlay,
+    .minimized {
+        right: 0.75rem;
+        bottom: 5.75rem;
+    }
+
+    .overlay {
+        width: min(320px, calc(100vw - 1.5rem));
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .iconButton,
+    .primaryButton {
+        transition: none;
+    }
+}

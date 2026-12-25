@@ -1,202 +1,178 @@
 import React, { useState } from 'react';
-import { Play, Pause, X, Music, Timer, ChevronUp, ChevronDown, Minimize2, Maximize2, Headphones } from 'lucide-react';
+import { useLocation, useNavigate } from 'react-router-dom';
+import {
+    CheckCircle2, Headphones, Maximize2, Minimize2, Music, Pause, Play, Timer, X,
+} from 'lucide-react';
 import { useFocus } from '../../context/useFocus';
 import { useMusic } from '../../context/useMusic';
+import styles from './FocusOverlay.module.css';
 
 const FocusOverlay = () => {
-    const { isActive, timeLeft, formatTime, isPaused, resumeSession, pauseSession, stopSession, category } = useFocus();
-    const { activePlaylist, isPlaying, togglePlay, stopMusic } = useMusic();
-    const [isMinimized, setIsMinimized] = useState(false);
-    const isVisible = isActive || Boolean(activePlaylist);
+    const location = useLocation();
+    const navigate = useNavigate();
+    const {
+        isActive, completed, timeLeft, formatTime, isPaused,
+        resumeSession, pauseSession, category, sessions = [], pendingSession,
+    } = useFocus();
+    const { activePlaylist, isPlaying, togglePlay, stopMusic, playbackError } = useMusic();
+    // On phones the expanded panel can cover page actions, so start as a small pill.
+    const [isMinimized, setIsMinimized] = useState(() => (
+        typeof window !== 'undefined' && window.innerWidth < 720
+    ));
+    const [dismissedSessionKey, setDismissedSessionKey] = useState(null);
+
+    const onFocusScreen = location.pathname === '/focus/active';
+    if (onFocusScreen) return null;
+
+    const onMusicScreen = location.pathname === '/focus/beats';
+    const latestSessionKey = sessions[0]?.id ?? sessions[0]?.created_at ?? pendingSession?.created_at ?? 'completed';
+    const showTimer = isActive;
+    const showCompletion = completed && !isActive && dismissedSessionKey !== latestSessionKey;
+    // The music page shows its own Now Playing controls, so no second panel is needed there.
+    const showMusic = Boolean(activePlaylist) && !onMusicScreen;
+    const isVisible = showTimer || showCompletion || showMusic;
 
     if (!isVisible) return null;
 
+    const isLive = (showTimer && !isPaused) || (showMusic && isPlaying);
+
+    if (isMinimized) {
+        return (
+            <button
+                type="button"
+                className={styles.minimized}
+                onClick={() => setIsMinimized(false)}
+                aria-label="Open focus controls"
+                title="Open focus controls"
+            >
+                {showTimer ? (
+                    <>
+                        <Timer size={16} aria-hidden="true" />
+                        <span>{formatTime(timeLeft)}</span>
+                    </>
+                ) : showCompletion ? (
+                    <>
+                        <CheckCircle2 size={16} aria-hidden="true" />
+                        <span>Session done</span>
+                    </>
+                ) : (
+                    <>
+                        <Music size={16} aria-hidden="true" />
+                        <span>Focus music</span>
+                    </>
+                )}
+                <span className={`${styles.dot} ${isLive ? '' : styles.dotPaused}`} aria-hidden="true" />
+            </button>
+        );
+    }
+
+    const headerLabel = showTimer ? 'Focus timer' : showCompletion ? 'Session complete' : 'Focus music';
+
     return (
-        <div style={{
-            position: 'fixed',
-            bottom: '1.5rem',
-            right: '1.5rem',
-            zIndex: 9999,
-            width: isMinimized ? '60px' : '320px',
-            height: isMinimized ? '60px' : 'auto',
-            background: 'rgba(255, 255, 255, 0.8)',
-            backdropFilter: 'blur(20px) saturate(180%)',
-            WebkitBackdropFilter: 'blur(20px) saturate(180%)',
-            borderRadius: isMinimized ? '30px' : '28px',
-            boxShadow: '0 8px 32px rgba(0, 0, 0, 0.12), 0 4px 8px rgba(0, 0, 0, 0.04)',
-            border: '1px solid rgba(255, 255, 255, 0.3)',
-            padding: isMinimized ? '0' : '1.25rem',
-            transition: 'all 0.5s cubic-bezier(0.19, 1, 0.22, 1)',
-            overflow: 'hidden',
-            display: 'flex',
-            flexDirection: 'column',
-            gap: '1rem',
-            cursor: isMinimized ? 'pointer' : 'default',
-        }}
-        onClick={() => isMinimized && setIsMinimized(false)}
-        >
-            {/* Minimized State Icon */}
-            {isMinimized && (
-                <div style={{ 
-                    width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center',
-                    position: 'relative'
-                }}>
-                    {isActive ? (
-                        <div style={{ color: '#E4572E', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-                            <Timer size={24} />
-                        </div>
-                    ) : (
-                        <div style={{ color: '#E4572E' }}>
-                            <Music size={24} style={{ animation: isPlaying ? 'rotate 4s linear infinite' : 'none' }} />
-                        </div>
-                    )}
-                    {/* Activity dot */}
-                    <div style={{
-                        position: 'absolute', top: '15px', right: '15px', width: '8px', height: '8px',
-                        borderRadius: '50%', background: isPlaying || (isActive && !isPaused) ? '#7A8A96' : '#E4572E',
-                        border: '2px solid white'
-                    }} />
+        <aside className={styles.overlay} aria-label="Focus controls">
+            <div className={styles.header}>
+                <span className={styles.headerIcon} aria-hidden="true">
+                    {showTimer
+                        ? <Timer size={15} />
+                        : showCompletion
+                            ? <CheckCircle2 size={15} />
+                            : <Headphones size={15} />}
+                </span>
+                <span className={styles.headerTitle}>{headerLabel}</span>
+                <button
+                    type="button"
+                    className={styles.iconButton}
+                    onClick={() => setIsMinimized(true)}
+                    title="Minimize"
+                    aria-label="Minimize focus controls"
+                >
+                    <Minimize2 size={16} aria-hidden="true" />
+                </button>
+            </div>
+
+            {showTimer && (
+                <div className={styles.timerBlock}>
+                    <div className={styles.timerCopy}>
+                        <span className={styles.category}>{category || 'Focusing'}</span>
+                        <span className={styles.time}>{formatTime(timeLeft)}</span>
+                    </div>
+                    <div className={styles.timerActions}>
+                        <button
+                            type="button"
+                            className={styles.primaryButton}
+                            onClick={isPaused ? resumeSession : pauseSession}
+                            title={isPaused ? 'Resume timer' : 'Pause timer'}
+                            aria-label={isPaused ? 'Resume timer' : 'Pause timer'}
+                        >
+                            {isPaused
+                                ? <Play size={18} fill="currentColor" aria-hidden="true" />
+                                : <Pause size={18} fill="currentColor" aria-hidden="true" />}
+                        </button>
+                        <button
+                            type="button"
+                            className={styles.secondaryButton}
+                            onClick={() => navigate('/focus/active')}
+                            title="Open the full screen focus view"
+                        >
+                            <Maximize2 size={13} aria-hidden="true" />
+                            Focus view
+                        </button>
+                    </div>
                 </div>
             )}
 
-            {!isMinimized && (
-                <>
-                    {/* Header */}
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                            <div style={{ 
-                                width: '36px', height: '36px', borderRadius: '12px', 
-                                background: 'var(--color-gold)', 
-                                color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center',
-                                boxShadow: '0 4px 12px rgba(228, 87, 46, 0.2)'
-                            }}>
-                                {isActive ? <Timer size={18} /> : <Headphones size={18} />}
-                            </div>
-                            <div>
-                                <div style={{ fontSize: '0.85rem', fontWeight: '800', color: '#1a1a1a', letterSpacing: '-0.01em' }}>
-                                    Focus Hub
-                                </div>
-                                <div style={{ fontSize: '0.65rem', color: '#666', textTransform: 'uppercase', letterSpacing: '0.05em', fontWeight: '600' }}>
-                                    {isActive ? 'Session Active' : 'Music Playing'}
-                                </div>
-                            </div>
-                        </div>
-                        <div style={{ display: 'flex', gap: '4px' }}>
-                            <button 
-                                onClick={(e) => { e.stopPropagation(); setIsMinimized(true); }}
-                                style={{ background: 'rgba(0,0,0,0.05)', border: 'none', width: '32px', height: '32px', borderRadius: '10px', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', color: '#666' }}
-                            >
-                                <Minimize2 size={16} />
-                            </button>
-                            <button 
-                                onClick={(e) => { e.stopPropagation(); stopSession(); stopMusic(); }}
-                                style={{ background: 'rgba(231, 76, 60, 0.1)', border: 'none', width: '32px', height: '32px', borderRadius: '10px', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', color: '#9E4A33' }}
-                            >
-                                <X size={16} />
-                            </button>
-                        </div>
+            {showCompletion && (
+                <div className={styles.completionBlock} role="status">
+                    <span>Nice work. Your session is complete.</span>
+                    <div className={styles.completionActions}>
+                        <button type="button" onClick={() => navigate('/focus/active')}>
+                            View
+                        </button>
+                        <button type="button" onClick={() => setDismissedSessionKey(latestSessionKey)}>
+                            Dismiss
+                        </button>
                     </div>
-
-                    {/* Timer Section */}
-                    {isActive && (
-                        <div style={{ 
-                            background: 'rgba(228, 87, 46, 0.05)', 
-                            padding: '1rem', 
-                            borderRadius: '20px',
-                            border: '1px solid rgba(228, 87, 46, 0.1)',
-                            display: 'flex', 
-                            justifyContent: 'space-between', 
-                            alignItems: 'center'
-                        }}>
-                            <div>
-                                <div style={{ fontSize: '0.65rem', color: '#A66D2D', textTransform: 'uppercase', fontWeight: '700', marginBottom: '2px' }}>
-                                    {category || 'Focusing'}
-                                </div>
-                                <div style={{ fontSize: '1.8rem', fontWeight: '800', fontFamily: 'monospace', color: '#1a1a1a', letterSpacing: '-0.02em' }}>
-                                    {formatTime(timeLeft)}
-                                </div>
-                            </div>
-                            <button 
-                                onClick={(e) => { e.stopPropagation(); isPaused ? resumeSession() : pauseSession(); }}
-                                style={{ 
-                                    width: '48px', height: '48px', borderRadius: '16px', 
-                                    background: '#E4572E', color: '#fff',
-                                    border: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center', 
-                                    cursor: 'pointer', boxShadow: '0 4px 15px rgba(228, 87, 46, 0.3)',
-                                    transition: 'transform 0.2s'
-                                }}
-                                onMouseEnter={(e) => e.currentTarget.style.transform = 'scale(1.05)'}
-                                onMouseLeave={(e) => e.currentTarget.style.transform = 'scale(1)'}
-                            >
-                                {isPaused ? <Play size={22} fill="currentColor" /> : <Pause size={22} fill="currentColor" />}
-                            </button>
-                        </div>
-                    )}
-
-                    {/* Music Section */}
-                    {activePlaylist && (
-                        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
-                            <div style={{ 
-                                display: 'flex', 
-                                alignItems: 'center', 
-                                gap: '12px',
-                                background: 'rgba(0,0,0,0.03)',
-                                padding: '0.75rem',
-                                borderRadius: '18px'
-                            }}>
-                                <div style={{ 
-                                    width: '42px', height: '42px', borderRadius: '12px', 
-                                    background: activePlaylist.gradient, display: 'flex', alignItems: 'center', justifyContent: 'center',
-                                    fontSize: '1.3rem', boxShadow: '0 4px 12px rgba(0,0,0,0.1)'
-                                }}>
-                                    {activePlaylist.icon}
-                                </div>
-                                <div style={{ flex: 1, overflow: 'hidden' }}>
-                                    <div style={{ fontWeight: '700', fontSize: '0.85rem', color: '#1a1a1a', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                                        {activePlaylist.title}
-                                    </div>
-                                    <div style={{ fontSize: '0.7rem', color: '#666', display: 'flex', alignItems: 'center', gap: '4px' }}>
-                                        <div style={{ width: '6px', height: '6px', borderRadius: '50%', background: isPlaying ? '#4C6B7D' : '#ccc' }} />
-                                        Spotify Stream
-                                    </div>
-                                </div>
-                                <button 
-                                    onClick={(e) => { e.stopPropagation(); togglePlay(activePlaylist); }}
-                                    style={{ background: 'white', border: 'none', width: '36px', height: '36px', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', color: '#E4572E', boxShadow: '0 2px 8px rgba(0,0,0,0.05)' }}
-                                >
-                                    {isPlaying ? <Pause size={18} fill="currentColor" /> : <Play size={18} fill="currentColor" />}
-                                </button>
-                            </div>
-                            
-                            {/* Hidden/Collapsed Spotify Player */}
-                            <div style={{ 
-                                height: '80px', 
-                                borderRadius: '16px', 
-                                overflow: 'hidden', 
-                                border: '1px solid rgba(0,0,0,0.05)',
-                                background: '#000'
-                            }}>
-                                <iframe
-                                    src={`https://open.spotify.com/embed/playlist/${activePlaylist.spotifyId}?utm_source=generator&theme=0`}
-                                    width="100%"
-                                    height="80"
-                                    frameBorder="0"
-                                    allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
-                                    loading="lazy"
-                                />
-                            </div>
-                        </div>
-                    )}
-                </>
+                </div>
             )}
 
-            <style>{`
-                @keyframes rotate {
-                    from { transform: rotate(0deg); }
-                    to { transform: rotate(360deg); }
-                }
-            `}</style>
-        </div>
+            {showMusic && (
+                <div className={styles.musicBlock}>
+                    <span
+                        className={styles.playlistArt}
+                        style={{ background: activePlaylist.gradient }}
+                        aria-hidden="true"
+                    >
+                        {activePlaylist.icon}
+                    </span>
+                    <span className={styles.musicCopy}>
+                        <strong>{activePlaylist.title}</strong>
+                        <span>{isPlaying ? 'Playing' : 'Paused'} · keeps playing on other pages</span>
+                    </span>
+                    <button
+                        type="button"
+                        className={styles.musicButton}
+                        onClick={() => { void togglePlay(activePlaylist); }}
+                        title={isPlaying ? 'Pause music' : 'Play music'}
+                        aria-label={isPlaying ? 'Pause music' : 'Play music'}
+                    >
+                        {isPlaying
+                            ? <Pause size={15} fill="currentColor" aria-hidden="true" />
+                            : <Play size={15} fill="currentColor" aria-hidden="true" />}
+                    </button>
+                    <button
+                        type="button"
+                        className={styles.musicButton}
+                        onClick={stopMusic}
+                        title="Stop music"
+                        aria-label="Stop music"
+                    >
+                        <X size={15} aria-hidden="true" />
+                    </button>
+                </div>
+            )}
+
+            {playbackError && <p className={styles.error} role="alert">{playbackError}</p>}
+        </aside>
     );
 };
 

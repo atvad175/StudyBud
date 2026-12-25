@@ -274,9 +274,20 @@ export const FocusProvider = ({ children }) => {
         tick();
         timerRef.current = window.setInterval(tick, 250);
 
+        // Background tabs throttle timers. When the tab or window returns, sync at once.
+        const syncWhenVisible = () => {
+            if (document.visibilityState === 'visible') tick();
+        };
+        document.addEventListener('visibilitychange', syncWhenVisible);
+        window.addEventListener('focus', tick);
+        window.addEventListener('pageshow', tick);
+
         return () => {
             window.clearInterval(timerRef.current);
             timerRef.current = null;
+            document.removeEventListener('visibilitychange', syncWhenVisible);
+            window.removeEventListener('focus', tick);
+            window.removeEventListener('pageshow', tick);
         };
     }, [finishTimerSession, isActive, isPaused, mode, timeLeft]);
 
