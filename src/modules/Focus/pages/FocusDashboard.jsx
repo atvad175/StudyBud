@@ -34,7 +34,7 @@ const FocusDashboard = () => {
                 new Date(session.created_at).toLocaleString(),
                 session.category || 'Uncategorised',
                 session.mode || 'TIMER',
-                Math.round((Number(session.duration_seconds) || 0) / 60),
+                Math.floor((Number(session.duration_seconds) || 0) / 60),
                 session.reason || 'Saved',
             ]));
         const csv = '\uFEFF' + rows.map(row => row.map(csvCell).join(',')).join('\r\n');
@@ -116,14 +116,14 @@ const FocusDashboard = () => {
                             <div className={styles.statCard}>
                                 <div className={styles.statLabel}>Sessions today</div>
                                 <div className={styles.statValue}>{stats.sessionsToday}</div>
-                                <div className={styles.statFooter}>Saved sessions completed or stopped today</div>
+                                <div className={styles.statFooter}>Completed or stopped sessions saved today</div>
                             </div>
                             <div className={styles.statCard}>
                                 <div className={styles.statLabel}>Focus minutes today</div>
                                 <div className={styles.statValue}>
                                     {stats.minutesToday}<span className={styles.unit}>min</span>
                                 </div>
-                                <div className={styles.statFooter}>Based on saved session duration</div>
+                                <div className={styles.statFooter}>Full minutes completed in each saved session</div>
                             </div>
                             <div className={styles.statCard}>
                                 <div className={styles.statLabel}>Sessions · last 7 days</div>
@@ -209,7 +209,7 @@ const FocusDashboard = () => {
                                                         <strong>{session.safeCategory}</strong>
                                                         <small>{session.createdAt.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })} · {session.mode === 'STOPWATCH' ? 'Stopwatch' : 'Timer'}</small>
                                                     </span>
-                                                    <b>{Math.round(session.safeSeconds / 60)}m</b>
+                                                    <b>{Math.floor(session.safeSeconds / 60)}m</b>
                                                 </li>
                                             ))}
                                         </ul>

@@ -62,6 +62,22 @@ test('ignores invalid dates and invalid or negative durations', () => {
     });
 });
 
+test('counts all sessions but only full minutes from each saved session', () => {
+    const now = new Date(2026, 0, 8, 12, 0);
+    const sessions = [
+        { created_at: localDate(2026, 0, 8, 8), duration_seconds: 1500 },
+        { created_at: localDate(2026, 0, 8, 9), duration_seconds: 1500 },
+        { created_at: localDate(2026, 0, 8, 10), duration_seconds: 940 },
+    ];
+
+    assert.deepEqual(summarizeFocusSessions(sessions, now), {
+        sessionsToday: 3,
+        minutesToday: 65,
+        sessionsLastSevenDays: 3,
+        minutesLastSevenDays: 65,
+    });
+});
+
 test('handles a non-array session value without throwing', () => {
     assert.deepEqual(summarizeFocusSessions(null, new Date(2026, 0, 8, 12, 0)), {
         sessionsToday: 0,

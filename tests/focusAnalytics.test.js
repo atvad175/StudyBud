@@ -58,6 +58,21 @@ test('ignores malformed records and falls back to an uncategorised label', () =>
     assert.equal(result.categories[0].category, 'Uncategorised');
 });
 
+test('counts every session but sums only full minutes per session', () => {
+    const now = new Date(2026, 4, 10, 14, 0);
+    const result = summarizeFocusWindow([
+        { created_at: localDate(2026, 4, 10, 9), duration_seconds: 1500, category: 'Maths' },
+        { created_at: localDate(2026, 4, 10, 10), duration_seconds: 1500, category: 'Maths' },
+        { created_at: localDate(2026, 4, 10, 11), duration_seconds: 940, category: 'Maths' },
+    ], 7, now);
+    assert.equal(result.totalSessions, 3);
+    assert.equal(result.totalMinutes, 65);
+    assert.equal(result.dailyBuckets[6].sessions, 3);
+    assert.equal(result.dailyBuckets[6].minutes, 65);
+    assert.equal(result.categories[0].minutes, 65);
+    assert.equal(result.categories[0].sessions, 3);
+});
+
 test('rejects an invalid injected date rather than silently corrupting analytics', () => {
     assert.throws(() => summarizeFocusWindow([], 7, new Date('invalid')), /valid date/);
 });

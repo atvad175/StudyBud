@@ -11,6 +11,10 @@ const validDuration = (session) => {
     return Number.isFinite(seconds) && seconds > 0 ? seconds : 0;
 };
 
+// Only minutes fully completed inside a session count toward totals.
+// A stopped 25-minute timer at 15:40 adds 15 minutes, not 16 or 25.
+const fullMinutes = (seconds) => Math.floor(seconds / 60);
+
 const isSameLocalDay = (first, second) =>
     first.getFullYear() === second.getFullYear() &&
     first.getMonth() === second.getMonth() &&
@@ -38,14 +42,14 @@ export const summarizeFocusSessions = (sessions = [], now = new Date()) => {
         return timestamp >= weekStart && timestamp <= currentTime;
     });
 
-    const totalSeconds = (entries) =>
-        entries.reduce((total, entry) => total + entry.durationSeconds, 0);
+    const totalMinutes = (entries) =>
+        entries.reduce((total, entry) => total + fullMinutes(entry.durationSeconds), 0);
 
     return {
         sessionsToday: today.length,
-        minutesToday: Math.round(totalSeconds(today) / 60),
+        minutesToday: totalMinutes(today),
         sessionsLastSevenDays: lastSevenDays.length,
-        minutesLastSevenDays: Math.round(totalSeconds(lastSevenDays) / 60),
+        minutesLastSevenDays: totalMinutes(lastSevenDays),
     };
 };
 
@@ -90,10 +94,12 @@ export const summarizeFocusWindow = (sessions = [], days = 7, now = new Date()) 
         .map(session => {
             const createdAt = validSessionDate(session);
             const seconds = Number(session?.duration_seconds);
+            const safeSeconds = Number.isFinite(seconds) && seconds > 0 ? Math.floor(seconds) : 0;
             return {
                 ...session,
                 createdAt,
-                safeSeconds: Number.isFinite(seconds) && seconds > 0 ? Math.floor(seconds) : 0,
+                safeSeconds,
+                countedSeconds: fullMinutes(safeSeconds) * 60,
                 safeCategory: typeof session?.category === 'string' && session.category.trim()
                     ? session.category.trim().slice(0, 100)
                     : 'Uncategorised',
@@ -110,7 +116,7 @@ export const summarizeFocusWindow = (sessions = [], days = 7, now = new Date()) 
         const bucket = bucketsByDate.get(dateKey(session.createdAt));
         if (bucket) {
             bucket.sessions += 1;
-            bucket.seconds += session.safeSeconds;
+            bucket.seconds += session.countedSeconds;
         }
 
         const category = categoryMap.get(session.safeCategory) || {
@@ -120,27 +126,27 @@ export const summarizeFocusWindow = (sessions = [], days = 7, now = new Date()) 
             minutes: 0,
         };
         category.sessions += 1;
-        category.seconds += session.safeSeconds;
+        category.seconds += session.countedSeconds;
         categoryMap.set(session.safeCategory, category);
     });
 
     buckets.forEach(bucket => {
-        bucket.minutes = Math.round(bucket.seconds / 60);
+        bucket.minutes = Math.floor(bucket.seconds / 60);
     });
 
     const categories = [...categoryMap.values()]
-        .map(category => ({ ...category, minutes: Math.round(category.seconds / 60) }))
+        .map(category => ({ ...category, minutes: Math.floor(category.seconds / 60) }))
         .sort((a, b) => b.seconds - a.seconds || b.sessions - a.sessions)
         .slice(0, 6);
 
-    const totalSeconds = windowSessions.reduce((total, session) => total + session.safeSeconds, 0);
+    const totalSeconds = windowSessions.reduce((total, session) => total + session.countedSeconds, 0);
     return {
         days: windowDays,
         startDate: start,
         endDate: current,
         totalSessions: windowSessions.length,
         totalSeconds,
-        totalMinutes: Math.round(totalSeconds / 60),
+        totalMinutes: Math.floor(totalSeconds / 60),
         activeDays: buckets.filter(bucket => bucket.sessions > 0).length,
         dailyBuckets: buckets,
         categories,
