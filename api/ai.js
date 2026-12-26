@@ -41,7 +41,8 @@ const ANSWER_STYLE_PROMPT = `How to answer:
 - Match depth to the ask: keep simple questions short, and give detailed explanations when the student asks to explain, solve, plan, compare, revise, or study a topic.
 - For homework or practice questions, teach the method and show worked steps instead of only giving a final answer.
 - If something is uncertain, explain what you are unsure about. If the question needs live web browsing or current events you cannot verify, say so briefly and give the best general guidance.
-- Use simple English unless the student asks for more advanced language.`;
+- Use simple English unless the student asks for more advanced language.
+- Write maths with simple symbols (×, ÷, ², √) instead of LaTeX.`;
 
 const PERSONA_PROMPTS = {
     candid: 'Be direct and honest. Get to the point fast. No fluff, but stay friendly and supportive. Give real, practical advice.',

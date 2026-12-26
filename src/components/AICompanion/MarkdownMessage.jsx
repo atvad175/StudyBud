@@ -2,7 +2,30 @@ import React from 'react';
 
 const INLINE_PATTERN = /(\*\*[^*\n]+\*\*|`[^`\n]+`|\*[^*\n]+\*|\[[^\]\n]+\]\(https?:\/\/[^\s)]+\))/g;
 
+const MATH_SYMBOLS = {
+    times: '×', div: '÷', cdot: '·', pm: '±', mp: '∓', le: '≤', leq: '≤', ge: '≥', geq: '≥',
+    ne: '≠', neq: '≠', approx: '≈', to: '→', rightarrow: '→', pi: 'π', degree: '°', circ: '°',
+};
+
+// Models sometimes wrap simple maths in LaTeX. Show readable symbols instead of
+// raw $...$ and \\times in the chat bubble.
+const humanizeMath = (raw) => {
+    if (!raw || !/[$\\]/.test(raw)) return raw;
+    return raw
+        .replace(/\$\$([^$]+)\$\$/g, '$1')
+        .replace(/\\\((.+?)\\\)/g, '$1')
+        .replace(/\$([^$\n]+)\$/g, '$1')
+        .replace(/\\frac\{([^{}]+)\}\{([^{}]+)\}/g, '$1/$2')
+        .replace(/\\sqrt\{([^{}]+)\}/g, '√($1)')
+        .replace(/\\(?:text|mathrm|mathbf)\{([^{}]+)\}/g, '$1')
+        .replace(/\\(times|div|cdot|pm|mp|le|leq|ge|geq|ne|neq|approx|to|rightarrow|pi|degree|circ)\b/g, (_, command) => MATH_SYMBOLS[command] || command)
+        .replace(/\^\{?2\}?/g, '²')
+        .replace(/\^\{?3\}?/g, '³')
+        .replace(/\^\{([^{}]+)\}/g, '^($1)');
+};
+
 const renderInline = (text, classes, keyPrefix = '') => {
+    text = humanizeMath(text);
     const nodes = [];
     let lastIndex = 0;
     let match;
