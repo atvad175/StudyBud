@@ -131,7 +131,9 @@ export const MindProvider = ({ children }) => {
                 }
 
                 const results = await Promise.all([
-                    supabase.from('mind_logs').select('*').eq('user_id', user.id).order('created_at', { ascending: false }).limit(20),
+                    // Calendar time blocks use the typed log table too; keep them out of
+                    // the Mind timeline and recent reflections.
+                    supabase.from('mind_logs').select('*').eq('user_id', user.id).neq('type', 'time_block').order('created_at', { ascending: false }).limit(20),
                     supabase.from('mind_offload_items').select('*').eq('user_id', user.id).order('created_at', { ascending: false }).limit(100),
                     supabase.from('mind_wins').select('*').eq('user_id', user.id).order('created_at', { ascending: false }).limit(100)
                 ]);

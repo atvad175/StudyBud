@@ -1,243 +1,195 @@
-import React, { useState, useEffect } from 'react';
-import { Calendar, Save, AlertCircle } from 'lucide-react';
+import React, { useMemo, useState } from 'react';
+import { AlertCircle, Calendar, Save } from 'lucide-react';
 import { useTime } from '../../../context/useTime';
 import { useMind } from '../../../context/useMind';
 import { useToast } from '../../../context/useToast';
+import { formatDuration, getDurationMinutes, toDateKey } from '../calendarUtils';
+import styles from '../TimeShared.module.css';
+
+const QUESTIONS = [
+    {
+        key: 'wentWell',
+        label: 'What went well?',
+        placeholder: 'Celebrate your wins, no matter how small…',
+        rows: 3,
+    },
+    {
+        key: 'drainedEnergy',
+        label: 'What drained your energy?',
+        placeholder: 'Name the friction points and energy leaks…',
+        rows: 3,
+    },
+    {
+        key: 'doDifferently',
+        label: 'What will you do differently?',
+        placeholder: 'One or two practical changes for next week…',
+        rows: 3,
+    },
+    {
+        key: 'nextIntention',
+        label: 'One intention for next week',
+        placeholder: 'The single thing that matters most next week…',
+        rows: 2,
+    },
+];
+
+const EMPTY_ANSWERS = {
+    wentWell: '',
+    drainedEnergy: '',
+    doDifferently: '',
+    nextIntention: '',
+};
 
 const WeeklyReview = () => {
-  const { tasks } = useTime();
-  const { addLog } = useMind();
-  const { toast } = useToast();
+    const { tasks = [], blocks = [] } = useTime();
+    const { addLog } = useMind();
+    const { toast } = useToast();
 
-  const [tasksCompleted, setTasksCompleted] = useState(0);
-  const [tasksTotal, setTasksTotal] = useState(0);
-  const [score, setScore] = useState(0);
+    const [answers, setAnswers] = useState(EMPTY_ANSWERS);
+    const [isSaving, setIsSaving] = useState(false);
 
-  const [wentWell, setWentWell] = useState('');
-  const [drainedEnergy, setDrainedEnergy] = useState('');
-  const [doDifferently, setDoDifferently] = useState('');
-  const [nextIntention, setNextIntention] = useState('');
-  
-  const [isSunday, setIsSunday] = useState(false);
-  const [isSaving, setIsSaving] = useState(false);
+    const week = useMemo(() => {
+        const start = new Date();
+        const day = start.getDay();
+        start.setDate(start.getDate() + (day === 0 ? -6 : 1 - day));
+        start.setHours(0, 0, 0, 0);
+        const end = new Date(start);
+        end.setDate(end.getDate() + 7);
 
-  useEffect(() => {
-    // Check if Sunday
-    const today = new Date();
-    setIsSunday(today.getDay() === 0);
+        const weekTasks = tasks.filter(task => {
+            const created = new Date(task.created_at);
+            return !Number.isNaN(created.getTime()) && created >= start && created < end;
+        });
+        const done = weekTasks.filter(task => task.status === 'Executed' || task.status === 'Reflected').length;
 
-    // Calculate start of week (Monday)
-    const startOfWeek = new Date();
-    const day = startOfWeek.getDay();
-    const diff = startOfWeek.getDate() - day + (day === 0 ? -6 : 1);
-    startOfWeek.setDate(diff);
-    startOfWeek.setHours(0,0,0,0);
+        const startKey = toDateKey(start);
+        const endKey = toDateKey(end);
+        const weekBlocks = blocks.filter(block => block.date >= startKey && block.date < endKey);
+        const plannedMinutes = weekBlocks.reduce(
+            (sum, block) => sum + getDurationMinutes(block.start, block.end),
+            0
+        );
 
-    // Fetch tasks from context
-    let comp = 0;
-    let tot = 0;
-    tasks.forEach(task => {
-      const taskDate = new Date(task.created_at);
-      if (taskDate >= startOfWeek) {
-        tot++;
-        if (task.status === 'Reflected' || task.status === 'Executed') comp++;
-      }
-    });
+        return {
+            done,
+            total: weekTasks.length,
+            blocks: weekBlocks.length,
+            plannedMinutes,
+            isSunday: new Date().getDay() === 0,
+        };
+    }, [tasks, blocks]);
 
-    if (tot === 0) tot = 1; 
-    setTasksCompleted(comp);
-    setTasksTotal(tot);
+    const isReady = QUESTIONS.every(question => answers[question.key].trim().length > 0);
 
-    // Fetch Moods from reflected tasks
-    let moodSum = 0;
-    let moodCount = 0;
-    tasks.filter(t => t.status === 'Reflected' && new Date(t.created_at) >= startOfWeek).forEach(t => {
-         let val = 5;
-         if (t.mood === 'Happy') val = 5;
-         else if (t.mood === 'Mid') val = 3;
-         else if (t.mood === 'Low') val = 1;
-         
-         moodSum += val;
-         moodCount++;
-    });
+    const handleSave = async () => {
+        if (isSaving || !isReady) return;
+        setIsSaving(true);
+        try {
+            await addLog({
+                type: 'weekly',
+                content: {
+                    tasksCompleted: week.done,
+                    tasksTotal: week.total,
+                    blocksPlanned: week.blocks,
+                    plannedMinutes: week.plannedMinutes,
+                    wentWell: answers.wentWell.trim(),
+                    drainedEnergy: answers.drainedEnergy.trim(),
+                    doDifferently: answers.doDifferently.trim(),
+                    nextIntention: answers.nextIntention.trim(),
+                },
+                tags: ['weekly_review', 'planning'],
+            });
 
-    const avgMood = moodCount > 0 ? (moodSum / moodCount) : 5; 
+            toast.success('Weekly review saved to your account.');
+            setAnswers(EMPTY_ANSWERS);
+        } catch (error) {
+            console.error('Unable to save weekly review:', error?.code || 'unknown');
+            toast.error(error?.message || 'Your weekly review could not be saved. Your answers are still here; please try again.');
+        } finally {
+            setIsSaving(false);
+        }
+    };
 
-    // Calculate score: (tasks_completed / tasks_total × 60) + (mood_average × 8)
-    const calculatedScore = Math.round((comp / tot) * 60 + (avgMood * 8));
-    setScore(calculatedScore);
-  }, [tasks]);
+    return (
+        <div className={styles.container}>
+            <header className={styles.header}>
+                <div>
+                    <span className={styles.breadcrumb}>Time / Weekly review</span>
+                    <h1>Weekly review</h1>
+                    <p style={{ marginTop: '0.4rem', color: 'var(--ink-2)', lineHeight: 1.55, maxWidth: 560 }}>
+                        A short look back at your week. Write it down, then pick one thing to do better.
+                    </p>
+                </div>
+            </header>
 
-  const getScoreLabel = () => {
-    if (score < 40) return "Room to grow";
-    if (score <= 70) return "Solid week";
-    return "Strong finish";
-  };
+            {week.isSunday && (
+                <div
+                    role="status"
+                    style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', padding: '0.8rem 1rem', marginBottom: '1.25rem', borderRadius: 12, border: '1px solid #EFE2C6', background: '#FBF4E6', color: '#7A5A1B', fontSize: '0.88rem', fontWeight: 600 }}
+                >
+                    <AlertCircle size={18} aria-hidden="true" />
+                    It is Sunday. A good day for your weekly review.
+                </div>
+            )}
 
-  const handleSave = async () => {
-    if (isSaving) return;
-    setIsSaving(true);
-    try {
-      await addLog({
-          type: 'weekly',
-          content: {
-              tasksCompleted,
-              tasksTotal,
-              score,
-              wentWell,
-              drainedEnergy,
-              doDifferently,
-              nextIntention
-          },
-          tags: ['weekly_review', 'planning']
-      });
+            <div className="app-split app-split--side">
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+                    {QUESTIONS.map(question => (
+                        <label key={question.key} style={{ display: 'flex', flexDirection: 'column', gap: '0.45rem' }}>
+                            <span style={{ fontFamily: 'var(--font-display)', fontSize: '1.02rem', fontWeight: 600, color: 'var(--ink)' }}>
+                                {question.label}
+                            </span>
+                            <textarea
+                                value={answers[question.key]}
+                                onChange={(event) => setAnswers(previous => ({ ...previous, [question.key]: event.target.value }))}
+                                placeholder={question.placeholder}
+                                rows={question.rows}
+                                style={{ width: '100%', padding: '0.8rem 0.9rem', borderRadius: 12, border: '1px solid #E2DCD2', background: '#FCFBF8', fontSize: '0.9rem', lineHeight: 1.55, resize: 'vertical', fontFamily: 'inherit', color: 'var(--ink)', outline: 'none' }}
+                            />
+                        </label>
+                    ))}
 
-      toast.success('Weekly review saved to your account.');
-      setWentWell('');
-      setDrainedEnergy('');
-      setDoDifferently('');
-      setNextIntention('');
-    } catch (error) {
-      console.error('Unable to save weekly review:', error?.code || 'unknown');
-      toast.error(error?.message || 'Your weekly review could not be saved. Your answers are still here; please try again.');
-    } finally {
-      setIsSaving(false);
-    }
-  };
+                    <button
+                        type="button"
+                        onClick={handleSave}
+                        disabled={isSaving || !isReady}
+                        style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '0.45rem', alignSelf: 'flex-start', padding: '0.68rem 1.1rem', borderRadius: 10, border: 'none', background: '#2C2A27', color: '#fff', fontSize: '0.86rem', fontWeight: 600, cursor: isSaving || !isReady ? 'not-allowed' : 'pointer', opacity: isSaving || !isReady ? 0.45 : 1 }}
+                    >
+                        <Save size={16} aria-hidden="true" />
+                        {isSaving ? 'Saving review…' : 'Save review'}
+                    </button>
+                    {!isReady && (
+                        <p style={{ margin: 0, fontSize: '0.76rem', color: 'var(--ink-3)', lineHeight: 1.5 }}>
+                            Answer all four questions to save the review.
+                        </p>
+                    )}
+                </div>
 
-  return (
-    <div className="page-container" style={{ paddingBottom: '80px' }}>
-      
-      {isSunday && (
-        <div style={{ backgroundColor: '#F7F3EB', borderLeft: '4px solid #ffb300', padding: '1rem 1.5rem', borderRadius: '8px', marginBottom: '2rem', display: 'flex', alignItems: 'center', gap: '1rem', color: '#b27d00' }}>
-          <AlertCircle size={24} />
-          <span style={{ fontWeight: 600, fontSize: '1.1rem' }}>It's Sunday — time for your weekly review.</span>
+                <aside className="app-glass" style={{ padding: '1.15rem', borderRadius: 14, position: 'sticky', top: '1.5rem' }} aria-label="This week at a glance">
+                    <h2 style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', margin: '0 0 0.9rem', fontFamily: 'var(--font-display)', fontSize: '1rem', fontWeight: 600, color: 'var(--ink)' }}>
+                        <Calendar size={17} aria-hidden="true" /> This week
+                    </h2>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '0.55rem' }}>
+                        <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: '0.75rem', paddingBottom: '0.55rem', borderBottom: '1px solid #EEEBE4' }}>
+                            <span style={{ fontSize: '0.8rem', color: 'var(--ink-2)' }}>Tasks done</span>
+                            <strong style={{ fontSize: '0.95rem', color: 'var(--ink)', fontVariantNumeric: 'tabular-nums' }}>{week.done} / {week.total}</strong>
+                        </div>
+                        <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: '0.75rem', paddingBottom: '0.55rem', borderBottom: '1px solid #EEEBE4' }}>
+                            <span style={{ fontSize: '0.8rem', color: 'var(--ink-2)' }}>Time blocks planned</span>
+                            <strong style={{ fontSize: '0.95rem', color: 'var(--ink)', fontVariantNumeric: 'tabular-nums' }}>{week.blocks}</strong>
+                        </div>
+                        <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: '0.75rem' }}>
+                            <span style={{ fontSize: '0.8rem', color: 'var(--ink-2)' }}>Planned time</span>
+                            <strong style={{ fontSize: '0.95rem', color: 'var(--ink)', fontVariantNumeric: 'tabular-nums' }}>{formatDuration(week.plannedMinutes)}</strong>
+                        </div>
+                    </div>
+                    <p style={{ margin: '0.85rem 0 0', fontSize: '0.75rem', lineHeight: 1.55, color: 'var(--ink-3)' }}>
+                        Saved reviews appear in your Mind timeline.
+                    </p>
+                </aside>
+            </div>
         </div>
-      )}
-
-      <header style={{ marginBottom: '3rem' }}>
-        <span style={{ fontSize: '0.9rem', color: 'var(--color-text-secondary)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Time / Weekly Review</span>
-        <h1 style={{ fontSize: '3.5rem', fontFamily: 'var(--font-serif)', marginTop: '0.5rem', color: 'var(--color-soft-black)' }}>Weekly Review</h1>
-      </header>
-
-      <div className="app-split">
-        
-        {/* Form Area */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '2rem' }}>
-          <div>
-            <label style={{ display: 'block', marginBottom: '0.8rem', fontWeight: 600, fontSize: '1.2rem', color: 'var(--color-soft-black)' }}>What went well?</label>
-            <textarea
-              value={wentWell}
-              onChange={(e) => setWentWell(e.target.value)}
-              placeholder="Celebrate your wins, no matter how small..."
-              rows={4}
-              style={{ width: '100%', padding: '1rem', borderRadius: '16px', border: '1px solid var(--color-border)', fontSize: '1rem', resize: 'vertical', fontFamily: 'inherit' }}
-            />
-          </div>
-
-          <div>
-            <label style={{ display: 'block', marginBottom: '0.8rem', fontWeight: 600, fontSize: '1.2rem', color: 'var(--color-soft-black)' }}>What drained your energy?</label>
-            <textarea
-              value={drainedEnergy}
-              onChange={(e) => setDrainedEnergy(e.target.value)}
-              placeholder="Identify energy leaks and friction points..."
-              rows={4}
-              style={{ width: '100%', padding: '1rem', borderRadius: '16px', border: '1px solid var(--color-border)', fontSize: '1rem', resize: 'vertical', fontFamily: 'inherit' }}
-            />
-          </div>
-
-          <div>
-            <label style={{ display: 'block', marginBottom: '0.8rem', fontWeight: 600, fontSize: '1.2rem', color: 'var(--color-soft-black)' }}>What will you do differently?</label>
-            <textarea
-              value={doDifferently}
-              onChange={(e) => setDoDifferently(e.target.value)}
-              placeholder="Actionable adjustments for next week..."
-              rows={4}
-              style={{ width: '100%', padding: '1rem', borderRadius: '16px', border: '1px solid var(--color-border)', fontSize: '1rem', resize: 'vertical', fontFamily: 'inherit' }}
-            />
-          </div>
-
-          <div>
-            <label style={{ display: 'block', marginBottom: '0.8rem', fontWeight: 600, fontSize: '1.2rem', color: 'var(--color-soft-black)' }}>One intention for next week</label>
-            <textarea
-              value={nextIntention}
-              onChange={(e) => setNextIntention(e.target.value)}
-              placeholder="Your guiding star for the upcoming days..."
-              rows={2}
-              style={{ width: '100%', padding: '1rem', borderRadius: '16px', border: '1px solid var(--color-border)', fontSize: '1rem', resize: 'vertical', fontFamily: 'inherit' }}
-            />
-          </div>
-
-          <button
-            onClick={handleSave}
-            disabled={isSaving || !wentWell.trim() || !drainedEnergy.trim() || !doDifferently.trim() || !nextIntention.trim()}
-            style={{
-              padding: '1.2rem',
-              backgroundColor: 'var(--color-soft-black)',
-              color: 'white',
-              borderRadius: '16px',
-              border: 'none',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: '0.5rem',
-              fontSize: '1.2rem',
-              cursor: (isSaving || !wentWell.trim() || !drainedEnergy.trim() || !doDifferently.trim() || !nextIntention.trim()) ? 'not-allowed' : 'pointer',
-              opacity: (isSaving || !wentWell.trim() || !drainedEnergy.trim() || !doDifferently.trim() || !nextIntention.trim()) ? 0.5 : 1,
-              transition: 'opacity 0.2s',
-              marginTop: '1rem'
-            }}
-          >
-            <Save size={20} />
-            {isSaving ? 'Saving review…' : 'Complete Review'}
-          </button>
-        </div>
-
-        {/* Stats Area */}
-        <div style={{ backgroundColor: 'white', borderRadius: '32px', padding: '2rem', position: 'sticky', top: '2rem' }}>
-          <h3 style={{ fontSize: '1.2rem', color: 'var(--color-text-secondary)', marginBottom: '1.5rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-            <Calendar size={20} /> Week at a Glance
-          </h3>
-          
-          <div style={{ marginBottom: '2.5rem' }}>
-            <div style={{ fontSize: '0.9rem', color: 'var(--color-text-secondary)', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '0.5rem' }}>Weekly Score</div>
-            <div style={{ fontSize: '4.5rem', fontFamily: 'var(--font-serif)', color: 'var(--color-soft-black)', lineHeight: 1, marginBottom: '0.5rem' }}>
-              {score}
-            </div>
-            <div style={{ 
-              display: 'inline-block',
-              padding: '0.4rem 1rem', 
-              borderRadius: '100px', 
-              backgroundColor: score > 70 ? '#FBF3EC' : score >= 40 ? '#F7F3EB' : '#ffebee', 
-              color: score > 70 ? '#3F6172' : score >= 40 ? '#f57f17' : '#c62828',
-              fontWeight: 600,
-              fontSize: '0.9rem'
-            }}>
-              {getScoreLabel()}
-            </div>
-          </div>
-
-          <div>
-            <div style={{ fontSize: '0.9rem', color: 'var(--color-text-secondary)', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '1rem' }}>Task Completion</div>
-            <div style={{ display: 'flex', alignItems: 'baseline', gap: '0.5rem', marginBottom: '0.5rem' }}>
-              <span style={{ fontSize: '2rem', fontWeight: 600, color: 'var(--color-soft-black)' }}>{tasksCompleted}</span>
-              <span style={{ color: 'var(--color-text-secondary)' }}>/ {tasksTotal === 1 && tasksCompleted === 0 ? 0 : tasksTotal}</span>
-            </div>
-            <div style={{ width: '100%', height: '8px', backgroundColor: '#f1f1f1', borderRadius: '4px', overflow: 'hidden' }}>
-              <div style={{ 
-                height: '100%', 
-                backgroundColor: 'var(--color-gold)', 
-                width: `${tasksTotal > 0 && !(tasksTotal === 1 && tasksCompleted === 0) ? (tasksCompleted/tasksTotal)*100 : 0}%`,
-                borderRadius: '4px',
-                transition: 'width 1s ease-out'
-              }}></div>
-            </div>
-          </div>
-          
-        </div>
-      </div>
-    </div>
-  );
+    );
 };
 
 export default WeeklyReview;

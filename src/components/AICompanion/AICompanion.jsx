@@ -1,12 +1,16 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { Sparkles, X, Send, ChevronDown } from 'lucide-react';
+import {
+    Sparkles, X, Send, ChevronDown, Maximize2, Minimize2, Square,
+} from 'lucide-react';
 import { supabase } from '../../supabaseClient';
-import { chatCompanion, getCompanionWelcome } from '../../services/aiService';
+import { chatCompanionStream, getCompanionWelcome } from '../../services/aiService';
+import MarkdownMessage from './MarkdownMessage';
+import styles from './AICompanion.module.css';
 
 const PERSONAS = [
-    { id: 'candid', emoji: '🤝', label: 'Candid Buddy', desc: 'Direct, honest, gets to the point', color: '#A9BECC' },
-    { id: 'ruthless', emoji: '🔥', label: 'Ruthless Mentor', desc: 'High standards, pushes you constructively', color: '#E4572E' },
-    { id: 'warm', emoji: '🌸', label: 'Warm Guide', desc: 'Nurturing, patient, encouraging', color: '#7A8A96' },
+    { id: 'candid', emoji: '🤝', label: 'Candid Buddy', desc: 'Direct, honest, gets to the point' },
+    { id: 'ruthless', emoji: '🔥', label: 'Ruthless Mentor', desc: 'High standards, pushes you constructively' },
+    { id: 'warm', emoji: '🌸', label: 'Warm Guide', desc: 'Nurturing, patient, encouraging' },
 ];
 
 const readStoredList = (key) => {
@@ -50,8 +54,14 @@ const normalizeMessages = (messages) => {
     return normalized.slice(-12);
 };
 
+const cleanStoredMessages = (messages) => messages
+    .filter(message => message && typeof message.content === 'string' && message.content.trim())
+    .map(message => ({ role: message.role === 'user' ? 'user' : 'model', content: message.content }))
+    .slice(-30);
+
 const AICompanion = () => {
     const [isOpen, setIsOpen] = useState(false);
+    const [isExpanded, setIsExpanded] = useState(false);
     const [messages, setMessages] = useState([]);
     const [input, setInput] = useState('');
     const [isTyping, setIsTyping] = useState(false);
@@ -62,9 +72,10 @@ const AICompanion = () => {
     const [canSyncHistory, setCanSyncHistory] = useState(false);
     const messagesEndRef = useRef(null);
     const inputRef = useRef(null);
+    const abortRef = useRef(null);
 
-    const scrollToBottom = useCallback(() => {
-        messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+    const scrollToBottom = useCallback((instant = false) => {
+        messagesEndRef.current?.scrollIntoView({ behavior: instant ? 'auto' : 'smooth', block: 'end' });
     }, []);
 
     // The quick bar sends plain-English questions here so Bud opens ready to help.
@@ -75,10 +86,26 @@ const AICompanion = () => {
             setIsOpen(true);
             setIsMinimised(false);
             setInput(prompt.trim().slice(0, 2000));
+            window.setTimeout(() => inputRef.current?.focus(), 120);
         };
         window.addEventListener('studybud-ask-bud', handleAskBud);
         return () => window.removeEventListener('studybud-ask-bud', handleAskBud);
     }, []);
+
+    // Escape leaves the terminal-style expanded view.
+    useEffect(() => {
+        const handleKeyDown = (event) => {
+            if (event.key === 'Escape' && isExpanded) {
+                event.preventDefault();
+                setIsExpanded(false);
+            }
+        };
+        window.addEventListener('keydown', handleKeyDown);
+        return () => window.removeEventListener('keydown', handleKeyDown);
+    }, [isExpanded]);
+
+    // Stop any open stream if the provider unmounts.
+    useEffect(() => () => abortRef.current?.abort(), []);
 
     const triggerPersonalisedWelcome = useCallback(async (selectedPersona) => {
         const profile = getCompanionProfile();
@@ -116,7 +143,7 @@ const AICompanion = () => {
         try {
             const stored = localStorage.getItem('studybud_bud_chat');
             const parsed = stored ? JSON.parse(stored) : null;
-            if (Array.isArray(parsed) && parsed.length) localMessages = parsed.slice(-30);
+            if (Array.isArray(parsed) && parsed.length) localMessages = cleanStoredMessages(parsed);
         } catch {
             // Ignore an invalid old local copy and try the signed-in account below.
         }
@@ -154,15 +181,7 @@ const AICompanion = () => {
                 if (!Array.isArray(data.messages)) return;
                 setCanSyncHistory(true);
 
-                const remoteMessages = data.messages
-                    .filter(message =>
-                        message &&
-                        ['user', 'model', 'assistant'].includes(message.role) &&
-                        typeof message.content === 'string' &&
-                        message.content.trim()
-                    )
-                    .slice(-30);
-
+                const remoteMessages = cleanStoredMessages(data.messages);
                 const hasRemoteConversation = remoteMessages.some(message => message.role === 'user');
                 hasExistingConversation = hasExistingConversation || hasRemoteConversation;
 
@@ -199,9 +218,9 @@ const AICompanion = () => {
     // Persist recent messages locally; cap in-memory history at every append below.
     useEffect(() => {
         if (!messages.length) return;
-        localStorage.setItem('studybud_bud_chat', JSON.stringify(messages.slice(-30)));
-        scrollToBottom();
-    }, [messages, scrollToBottom]);
+        localStorage.setItem('studybud_bud_chat', JSON.stringify(cleanStoredMessages(messages)));
+        scrollToBottom(isTyping);
+    }, [messages, isTyping, scrollToBottom]);
 
     // Persist history to the authenticated account; the local copy remains available if this fails.
     useEffect(() => {
@@ -215,7 +234,7 @@ const AICompanion = () => {
 
                 const { error } = await supabase.from('chat_history').upsert({
                     user_id: session.user.id,
-                    messages: messages.slice(-30),
+                    messages: cleanStoredMessages(messages),
                     bud_persona: persona || 'candid',
                     updated_at: new Date().toISOString(),
                 }, { onConflict: 'user_id' });
@@ -246,28 +265,74 @@ const AICompanion = () => {
         ].slice(-30));
     };
 
-    // Send a message through the same authenticated server endpoint used by the rest of StudyBud AI.
+    const finalizeLastMessage = (updater) => {
+        setMessages(previous => {
+            const next = [...previous];
+            const lastIndex = next.length - 1;
+            const last = next[lastIndex];
+            if (!last || last.role !== 'model' || !last.streaming) return previous;
+            next[lastIndex] = updater(last);
+            return next;
+        });
+    };
+
+    // Send a message through the authenticated streaming endpoint.
     const handleSend = async () => {
         const content = input.trim();
         if (!content || isTyping) return;
 
         const userMsg = { role: 'user', content: content.slice(0, 3000) };
-        setMessages(previous => [...previous, userMsg].slice(-30));
+        const history = normalizeMessages([...messages, userMsg]);
+        setMessages(previous => [...previous, userMsg]);
         setInput('');
         setIsTyping(true);
+        setMessages(previous => [...previous, { role: 'model', content: '', streaming: true }].slice(-30));
+
+        const controller = new AbortController();
+        abortRef.current = controller;
+        let received = '';
 
         try {
-            const history = normalizeMessages([...messages, userMsg]);
-            const reply = await chatCompanion(history, persona || 'candid', getCompanionProfile());
-            setMessages(previous => [...previous, { role: 'model', content: reply }].slice(-30));
+            await chatCompanionStream(
+                history,
+                persona || 'candid',
+                getCompanionProfile(),
+                (_delta, full) => {
+                    received = full;
+                    finalizeLastMessage(last => ({ ...last, content: full }));
+                },
+                { signal: controller.signal }
+            );
+            finalizeLastMessage(last => ({ role: 'model', content: last.content || received }));
         } catch (error) {
-            console.warn('Bud message request failed:', error?.status || error?.message || 'unknown');
-            const message = error?.message || 'Bud could not connect right now. Please try again.';
-            setMessages(previous => [...previous, { role: 'model', content: message }].slice(-30));
+            const aborted = error?.name === 'AbortError' || controller.signal.aborted;
+            if (aborted) {
+                finalizeLastMessage(last => ({
+                    role: 'model',
+                    content: last.content ? `${last.content}\n\n*Stopped.*` : '*Stopped.*',
+                }));
+            } else {
+                console.warn('Bud message request failed:', error?.status || error?.message || 'unknown');
+                const message = error?.message || 'Bud could not connect right now. Please try again.';
+                setMessages(previous => {
+                    const next = [...previous];
+                    const last = next[next.length - 1];
+                    if (last?.streaming) {
+                        if (last.content) next[next.length - 1] = { role: 'model', content: last.content };
+                        else next.pop();
+                    }
+                    return [...next, { role: 'model', content: message }].slice(-30);
+                });
+            }
         } finally {
+            abortRef.current = null;
             setIsTyping(false);
             window.setTimeout(() => inputRef.current?.focus(), 100);
         }
+    };
+
+    const handleStop = () => {
+        abortRef.current?.abort();
     };
 
     const handleKeyDown = (event) => {
@@ -277,216 +342,203 @@ const AICompanion = () => {
         }
     };
 
+    const handleClose = () => {
+        abortRef.current?.abort();
+        setIsOpen(false);
+        setIsExpanded(false);
+    };
+
+    const toggleExpanded = () => {
+        setIsMinimised(false);
+        setIsExpanded(previous => !previous);
+    };
+
     const currentPersonaObj = PERSONAS.find(p => p.id === persona);
 
     return (
-        <div style={{ position: 'fixed', bottom: '2rem', right: '2rem', zIndex: 1000, fontFamily: 'inherit' }}>
+        <div className={styles.root}>
+            {isOpen && isExpanded && (
+                <button
+                    type="button"
+                    className={styles.scrim}
+                    aria-label="Collapse Bud terminal view"
+                    onClick={() => setIsExpanded(false)}
+                />
+            )}
 
-            {/* ── Chat Panel ──────────────────────────────────────────────── */}
             {isOpen && (
-                <div style={{
-                    position: 'absolute', bottom: '5rem', right: 0,
-                    width: 340, borderRadius: 24,
-                    backgroundColor: '#fffcf5',
-                    boxShadow: '0 24px 60px rgba(0,0,0,0.18), 0 4px 16px rgba(0,0,0,0.08)',
-                    display: 'flex', flexDirection: 'column', overflow: 'hidden',
-                    border: '1px solid var(--color-border)',
-                    animation: 'budSlideUp 0.35s cubic-bezier(0.16,1,0.3,1)',
-                    maxHeight: isMinimised ? 56 : 480,
-                    transition: 'max-height 0.3s cubic-bezier(0.16,1,0.3,1)',
-                }}>
-                    {/* Header */}
-                    <div style={{
-                        background: 'var(--color-gold)',
-                        color: 'white', padding: '0.85rem 1rem',
-                        display: 'flex', justifyContent: 'space-between', alignItems: 'center',
-                        flexShrink: 0,
-                    }}>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
-                            <div style={{
-                                width: 32, height: 32, borderRadius: '50%',
-                                background: 'rgba(255,255,255,0.2)',
-                                display: 'flex', alignItems: 'center', justifyContent: 'center',
-                            }}>
-                                <Sparkles size={16} fill="currentColor" />
+                <section
+                    className={`${styles.panel} ${isExpanded ? styles.panelExpanded : ''} ${isMinimised && !isExpanded ? styles.panelMinimised : ''}`}
+                    aria-label="Bud assistant"
+                >
+                    <header className={styles.header}>
+                        <div className={styles.identity}>
+                            <span className={styles.mark} aria-hidden="true">
+                                {isExpanded ? <span className={styles.termMark}>✳</span> : <Sparkles size={15} fill="currentColor" />}
+                            </span>
+                            <div className={styles.identityText}>
+                                <strong>Bud</strong>
+                                <span>
+                                    {isExpanded
+                                        ? 'study agent · terminal'
+                                        : currentPersonaObj
+                                            ? `${currentPersonaObj.emoji} ${currentPersonaObj.label}`
+                                            : 'StudyBud assistant'}
+                                </span>
                             </div>
-                            <div>
-                                <div style={{ fontWeight: 700, fontSize: '0.95rem', lineHeight: 1.2 }}>Bud</div>
-                                {currentPersonaObj && (
-                                    <div style={{ fontSize: '0.68rem', opacity: 0.85, lineHeight: 1 }}>
-                                        {currentPersonaObj.emoji} {currentPersonaObj.label}
+                        </div>
+                        <div className={styles.headerActions}>
+                            {!isMinimised && (
+                                <button
+                                    type="button"
+                                    className={styles.headerBtn}
+                                    onClick={toggleExpanded}
+                                    title={isExpanded ? 'Collapse Bud' : 'Expand Bud'}
+                                    aria-label={isExpanded ? 'Collapse Bud' : 'Expand Bud'}
+                                    aria-pressed={isExpanded}
+                                >
+                                    {isExpanded ? <Minimize2 size={15} aria-hidden="true" /> : <Maximize2 size={15} aria-hidden="true" />}
+                                    <span className={styles.expandLabel}>{isExpanded ? 'Collapse' : 'Expand'}</span>
+                                </button>
+                            )}
+                            {!isExpanded && (
+                                <button
+                                    type="button"
+                                    className={styles.headerBtn}
+                                    onClick={() => setIsMinimised(m => !m)}
+                                    title={isMinimised ? 'Open Bud' : 'Minimise Bud'}
+                                    aria-label={isMinimised ? 'Open Bud' : 'Minimise Bud'}
+                                >
+                                    <ChevronDown size={16} aria-hidden="true" style={{ transform: isMinimised ? 'rotate(180deg)' : 'none', transition: 'transform 0.2s' }} />
+                                </button>
+                            )}
+                            <button
+                                type="button"
+                                className={styles.headerBtn}
+                                onClick={handleClose}
+                                title="Close Bud"
+                                aria-label="Close Bud"
+                            >
+                                <X size={16} aria-hidden="true" />
+                            </button>
+                        </div>
+                    </header>
+
+                    {(!isMinimised || isExpanded) && (
+                        <>
+                            <div className={styles.messages} role="log" aria-live="polite" aria-label="Conversation with Bud">
+                                {messages.length === 0 && !isTyping && (
+                                    <div className={styles.emptyState}>
+                                        <span className={styles.emptyMark} aria-hidden="true">✳</span>
+                                        <strong>Ask Bud anything.</strong>
+                                        <span>Explain a concept, plan revision, check your work, or get a quick answer.</span>
                                     </div>
                                 )}
-                            </div>
-                        </div>
-                        <div style={{ display: 'flex', gap: 4 }}>
-                            <button
-                                onClick={() => setIsMinimised(m => !m)}
-                                style={{ background: 'rgba(255,255,255,0.15)', border: 'none', color: 'white', cursor: 'pointer', borderRadius: 8, width: 28, height: 28, display: 'flex', alignItems: 'center', justifyContent: 'center' }}
-                            >
-                                <ChevronDown size={16} style={{ transform: isMinimised ? 'rotate(180deg)' : 'none', transition: 'transform 0.2s' }} />
-                            </button>
-                            <button
-                                onClick={() => setIsOpen(false)}
-                                style={{ background: 'rgba(255,255,255,0.15)', border: 'none', color: 'white', cursor: 'pointer', borderRadius: 8, width: 28, height: 28, display: 'flex', alignItems: 'center', justifyContent: 'center' }}
-                            >
-                                <X size={16} />
-                            </button>
-                        </div>
-                    </div>
 
-                    {!isMinimised && (
-                        <>
-                            {/* Messages */}
-                            <div style={{
-                                flex: 1, overflowY: 'auto', padding: '1rem',
-                                display: 'flex', flexDirection: 'column', gap: '0.85rem',
-                                maxHeight: 300,
-                            }}>
-                                {messages.map((msg, i) => (
-                                    <div key={i} style={{ display: 'flex', justifyContent: msg.role === 'user' ? 'flex-end' : 'flex-start' }}>
-                                        {msg.role === 'model' && (
-                                            <div style={{ width: 24, height: 24, borderRadius: '50%', background: 'var(--color-gold)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, marginRight: 6, marginTop: 2 }}>
-                                                <Sparkles size={12} color="white" fill="white" />
-                                            </div>
-                                        )}
-                                        <div style={{
-                                            maxWidth: '82%',
-                                            padding: '0.75rem 1rem',
-                                            borderRadius: 16,
-                                            borderBottomRightRadius: msg.role === 'user' ? 4 : 16,
-                                            borderBottomLeftRadius: msg.role === 'model' ? 4 : 16,
-                                            backgroundColor: msg.role === 'user' ? '#F5E6C8' : 'white',
-                                            color: 'var(--color-soft-black)',
-                                            boxShadow: msg.role === 'model' ? '0 2px 8px rgba(0,0,0,0.06)' : 'none',
-                                            border: msg.role === 'model' ? '1px solid var(--color-border)' : 'none',
-                                            fontSize: '0.875rem', lineHeight: 1.5,
-                                        }}>
-                                            {msg.content}
+                                {messages.map((msg, index) => (
+                                    msg.role === 'user' ? (
+                                        <div key={index} className={styles.userRow}>
+                                            <span className={styles.promptMark} aria-hidden="true">❯</span>
+                                            <div className={styles.userText}>{msg.content}</div>
                                         </div>
-                                    </div>
+                                    ) : (
+                                        <div key={index} className={styles.budRow}>
+                                            <div className={styles.budRowHead}>
+                                                <span className={styles.budDot} aria-hidden="true">●</span>
+                                                <span>Bud</span>
+                                                {msg.streaming && isTyping && <span className={styles.liveTag}>streaming</span>}
+                                                {msg.streaming && isTyping && <span className={styles.cursor} aria-hidden="true" />}
+                                            </div>
+                                            <div className={styles.budBody}>
+                                                {msg.content ? (
+                                                    <MarkdownMessage content={msg.content} classes={styles} className={styles.markdown} />
+                                                ) : null}
+                                            </div>
+                                        </div>
+                                    )
                                 ))}
 
-                                {/* Persona picker */}
-                                {showPersonaPicker && (
-                                    <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem', padding: '0.25rem 0' }}>
+                                {showPersonaPicker && !isTyping && (
+                                    <div className={styles.personaPicker}>
+                                        <span className={styles.personaPrompt}>Pick a Bud style</span>
                                         {PERSONAS.map(p => (
                                             <button
                                                 key={p.id}
+                                                type="button"
+                                                className={styles.personaBtn}
                                                 onClick={() => handleSelectPersona(p)}
-                                                style={{
-                                                    display: 'flex', alignItems: 'center', gap: '0.75rem',
-                                                    padding: '0.7rem 1rem', borderRadius: 12,
-                                                    border: `1.5px solid ${p.color}30`,
-                                                    background: `${p.color}08`,
-                                                    cursor: 'pointer', textAlign: 'left',
-                                                    transition: 'all 0.2s',
-                                                }}
-                                                onMouseEnter={e => { e.currentTarget.style.background = `${p.color}15`; e.currentTarget.style.borderColor = `${p.color}60`; }}
-                                                onMouseLeave={e => { e.currentTarget.style.background = `${p.color}08`; e.currentTarget.style.borderColor = `${p.color}30`; }}
                                             >
-                                                <span style={{ fontSize: '1.3rem' }}>{p.emoji}</span>
-                                                <div>
-                                                    <div style={{ fontWeight: 700, fontSize: '0.85rem', color: 'var(--color-soft-black)' }}>{p.label}</div>
-                                                    <div style={{ fontSize: '0.75rem', color: 'var(--color-text-secondary)' }}>{p.desc}</div>
-                                                </div>
+                                                <span className={styles.personaEmoji} aria-hidden="true">{p.emoji}</span>
+                                                <span className={styles.personaCopy}>
+                                                    <strong>{p.label}</strong>
+                                                    <span>{p.desc}</span>
+                                                </span>
                                             </button>
                                         ))}
                                     </div>
                                 )}
 
-                                {isTyping && (
-                                    <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                                        <div style={{ width: 24, height: 24, borderRadius: '50%', background: 'var(--color-gold)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-                                            <Sparkles size={12} color="white" fill="white" />
-                                        </div>
-                                        <div style={{ padding: '0.75rem 1rem', borderRadius: 16, borderBottomLeftRadius: 4, background: 'white', border: '1px solid var(--color-border)', boxShadow: '0 2px 8px rgba(0,0,0,0.06)', display: 'flex', gap: 4 }}>
-                                            {[0, 0.2, 0.4].map((delay, i) => (
-                                                <div key={i} style={{ width: 6, height: 6, borderRadius: '50%', background: '#E4572E', animation: `budBounce 1.2s ${delay}s infinite` }} />
-                                            ))}
-                                        </div>
-                                    </div>
-                                )}
                                 <div ref={messagesEndRef} />
                             </div>
 
-                            {/* Input */}
-                            <div style={{
-                                padding: '0.75rem', background: 'white',
-                                borderTop: '1px solid var(--color-border)',
-                                display: 'flex', gap: '0.5rem', alignItems: 'flex-end',
-                            }}>
+                            <div className={styles.composer}>
+                                <span className={styles.composerPrompt} aria-hidden="true">❯</span>
                                 <textarea
                                     ref={inputRef}
                                     value={input}
-                                    onChange={e => setInput(e.target.value)}
+                                    onChange={event => setInput(event.target.value)}
                                     onKeyDown={handleKeyDown}
-                                    placeholder="Ask Bud anything..."
+                                    placeholder={isExpanded ? 'Ask Bud to explain, plan, or solve…' : 'Ask Bud anything…'}
+                                    aria-label="Message Bud"
                                     rows={1}
-                                    style={{
-                                        flex: 1, padding: '0.6rem 1rem',
-                                        borderRadius: 100, border: '1px solid var(--color-border)',
-                                        fontSize: '0.875rem', resize: 'none', outline: 'none',
-                                        fontFamily: 'inherit', lineHeight: 1.4,
-                                        background: '#fafafa',
-                                    }}
+                                    className={styles.textarea}
+                                    maxLength={3000}
                                 />
-                                <button
-                                    onClick={handleSend}
-                                    disabled={!input.trim() || isTyping}
-                                    style={{
-                                        width: 36, height: 36, borderRadius: '50%', flexShrink: 0,
-                                        background: (!input.trim() || isTyping) ? 'var(--color-border-strong)' : 'var(--color-gold)',
-                                        color: 'white', border: 'none',
-                                        display: 'flex', alignItems: 'center', justifyContent: 'center',
-                                        cursor: (!input.trim() || isTyping) ? 'default' : 'pointer',
-                                        transition: 'all 0.2s',
-                                    }}
-                                >
-                                    <Send size={15} />
-                                </button>
+                                {isTyping ? (
+                                    <button
+                                        type="button"
+                                        className={styles.stopBtn}
+                                        onClick={handleStop}
+                                        title="Stop response"
+                                        aria-label="Stop response"
+                                    >
+                                        <Square size={13} fill="currentColor" aria-hidden="true" />
+                                    </button>
+                                ) : (
+                                    <button
+                                        type="button"
+                                        className={styles.sendBtn}
+                                        onClick={() => { void handleSend(); }}
+                                        disabled={!input.trim()}
+                                        title="Send message"
+                                        aria-label="Send message"
+                                    >
+                                        <Send size={15} aria-hidden="true" />
+                                    </button>
+                                )}
                             </div>
-                            <div role="note" style={{
-                                padding: '0.45rem 0.8rem 0.7rem',
-                                background: 'white',
-                                color: '#77736b',
-                                fontSize: '0.68rem',
-                                lineHeight: 1.45,
-                            }}>
-                                Bud uses Google's Gemini AI to generate replies. Recent chat history and relevant profile preferences are saved to your StudyBud account. Avoid sharing passwords or sensitive private details.
-                            </div>
+
+                            <p className={styles.footnote}>
+                                {isExpanded
+                                    ? 'Enter to send · Shift+Enter for a new line · Esc to collapse'
+                                    : "Bud uses Google's Gemini AI. Chat history and profile preferences are saved to your StudyBud account. Avoid sharing passwords or private details."}
+                            </p>
                         </>
                     )}
-                </div>
+                </section>
             )}
 
-            {/* ── Toggle Button ────────────────────────────────────────────── */}
-            <button
-                onClick={() => { setIsOpen(o => !o); setIsMinimised(false); }}
-                style={{
-                    width: 60, height: 60, borderRadius: '50%',
-                    background: 'var(--color-gold)',
-                    color: '#fff', border: 'none',
-                    boxShadow: isOpen ? '0 6px 20px rgba(201,136,58,0.4)' : '0 10px 28px rgba(201,136,58,0.45)',
-                    display: 'flex', alignItems: 'center', justifyContent: 'center',
-                    cursor: 'pointer',
-                    transition: 'transform 0.25s cubic-bezier(0.16,1,0.3,1), box-shadow 0.25s',
-                    transform: isOpen ? 'scale(0.9) rotate(10deg)' : 'scale(1)',
-                }}
-            >
-                {isOpen ? <X size={26} /> : <Sparkles size={26} fill="currentColor" />}
-            </button>
-
-            <style>{`
-                @keyframes budSlideUp {
-                    from { transform: translateY(16px) scale(0.97); opacity: 0; }
-                    to { transform: translateY(0) scale(1); opacity: 1; }
-                }
-                @keyframes budBounce {
-                    0%, 80%, 100% { transform: scale(0.4); opacity: 0.5; }
-                    40% { transform: scale(1); opacity: 1; }
-                }
-            `}</style>
+            {!isExpanded && (
+                <button
+                    type="button"
+                    className={styles.fab}
+                    onClick={() => { setIsOpen(open => !open); setIsMinimised(false); }}
+                    aria-label={isOpen ? 'Close Bud' : 'Open Bud'}
+                    title={isOpen ? 'Close Bud' : 'Open Bud'}
+                >
+                    {isOpen ? <X size={24} aria-hidden="true" /> : <Sparkles size={25} fill="currentColor" aria-hidden="true" />}
+                </button>
+            )}
         </div>
     );
 };

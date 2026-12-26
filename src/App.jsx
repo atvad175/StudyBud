@@ -36,8 +36,8 @@ import FocusSession from './modules/Focus/pages/FocusSession';
 
 // Time Modules
 import TimeDashboard from './modules/Time/pages/TimeDashboard';
+import TimeCalendar from './modules/Time/pages/TimeCalendar';
 import TaskIntelligence from './modules/Time/pages/TaskIntelligence';
-import ReflectionLoop from './modules/Time/pages/ReflectionLoop';
 import WeeklyReview from './modules/Time/pages/WeeklyReview';
 
 // Mind Modules
@@ -333,9 +333,10 @@ const App = () => {
                         {/* Time Module */}
                         <Route path="time">
                           <Route index element={<TimeDashboard />} />
+                          <Route path="calendar" element={<TimeCalendar />} />
                           <Route path="tasks" element={<TaskIntelligence />} />
                           <Route path="energy" element={<Navigate to="/time" replace />} />
-                          <Route path="reflection" element={<ReflectionLoop />} />
+                          <Route path="reflection" element={<Navigate to="/time/calendar" replace />} />
                           <Route path="weekly" element={<WeeklyReview />} />
                         </Route>
 

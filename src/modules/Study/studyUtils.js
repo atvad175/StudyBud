@@ -1,34 +1,3 @@
-// Spaced Repetition Algorithm (SM-2)
-export const calculateNextReview = (quality, interval, repetition) => {
-    // quality: 0-5 (how well you remembered)
-    // interval: days until next review
-    // repetition: number of times reviewed
-
-    let newInterval = interval;
-    let newRepetition = repetition;
-    let easeFactor = 2.5;
-
-    if (quality >= 3) {
-        if (repetition === 0) {
-            newInterval = 1;
-        } else if (repetition === 1) {
-            newInterval = 6;
-        } else {
-            newInterval = Math.round(interval * easeFactor);
-        }
-        newRepetition += 1;
-    } else {
-        newRepetition = 0;
-        newInterval = 1;
-    }
-
-    return {
-        interval: newInterval,
-        repetition: newRepetition,
-        nextReviewDate: new Date(Date.now() + newInterval * 24 * 60 * 60 * 1000)
-    };
-};
-
 // Study Session Recommendations
 // Treat the learner's stated energy/availability as preferences, not measurements.
 // If the user has not set a preference, use the current daypart only as a neutral default.

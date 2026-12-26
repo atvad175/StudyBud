@@ -84,6 +84,14 @@ export const MusicProvider = ({ children }) => {
                 controllerRef.current = controller;
                 loadedUriRef.current = uri;
 
+                // The Spotify API creates its iframe with loading="lazy". Ask for
+                // an eager load too, so the first click starts audio right away.
+                const iframe = hostRef.current?.querySelector('iframe');
+                if (iframe) {
+                    iframe.loading = 'eager';
+                    iframe.setAttribute('tabindex', '-1');
+                }
+
                 controller.addListener('playback_update', (event) => {
                     const paused = event?.data?.isPaused;
                     if (typeof paused === 'boolean' && mountedRef.current) {
@@ -98,8 +106,8 @@ export const MusicProvider = ({ children }) => {
                     resolve(controller);
                 };
                 controller.addListener('ready', finish);
-                // Fallback: let the caller continue even if the ready event is delayed.
-                window.setTimeout(finish, 2500);
+                // Fallback: let the caller continue even if the ready event is slow.
+                window.setTimeout(finish, 6000);
             });
         });
     }, []);

@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
 import { NavLink } from 'react-router-dom';
-import { Brain, BarChart2, CalendarClock, CheckCircle2, ChevronRight } from 'lucide-react';
+import { CalendarClock, CalendarDays, CheckCircle2, ChevronRight, ListTodo } from 'lucide-react';
 import styles from '../TimeShared.module.css';
 import { useTime } from '../../../context/useTime';
 import { useToast } from '../../../context/useToast';
+import { formatDuration, getDurationMinutes, toDateKey } from '../calendarUtils';
 
 const getTaskDueValue = (task) => {
     const raw = task?.due_date || task?.due_at || task?.deadline;
@@ -45,7 +46,7 @@ const getTaskPriorityScore = (task, now = new Date()) => {
 };
 
 const TimeDashboard = () => {
-    const { tasks, updateTask } = useTime();
+    const { tasks, blocks = [], updateTask } = useTime();
     const { toast } = useToast();
     const [savingTaskId, setSavingTaskId] = useState(null);
 
@@ -62,10 +63,16 @@ const TimeDashboard = () => {
         }
     };
 
+    const todayKey = toDateKey(new Date());
+    const todayBlocks = blocks.filter(block => block.date === todayKey);
+    const plannedMinutesToday = todayBlocks.reduce(
+        (sum, block) => sum + getDurationMinutes(block.start, block.end),
+        0
+    );
+
     const planned = tasks.filter(t => t.status === 'Planned');
     const executed = tasks.filter(t => t.status === 'Executed');
     const reflected = tasks.filter(t => t.status === 'Reflected');
-    const totalTasks = tasks.length;
     const completedTasks = executed.length + reflected.length;
     const topTasks = [...planned]
         .sort((a, b) => getTaskPriorityScore(b) - getTaskPriorityScore(a))
@@ -78,9 +85,17 @@ const TimeDashboard = () => {
                     <span className={styles.breadcrumb}>Time</span>
                     <h1>Plan your day</h1>
                     <p style={{ marginTop: '0.4rem', color: 'var(--ink-2)', lineHeight: 1.55 }}>
-                        Keep a short task list. Mark things done when they are finished.
+                        Keep a short task list. Then give the important ones a time block on your calendar.
                     </p>
                 </div>
+                <NavLink
+                    to="calendar"
+                    style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', padding: '0.6rem 0.9rem', borderRadius: 10, border: '1px solid #E1DCD3', background: '#fff', color: 'var(--ink)', fontSize: '0.84rem', fontWeight: 600, whiteSpace: 'nowrap' }}
+                >
+                    <CalendarDays size={16} aria-hidden="true" />
+                    Open calendar
+                    <ChevronRight size={15} aria-hidden="true" />
+                </NavLink>
             </header>
 
             <div className={styles.statGrid}>
@@ -93,12 +108,12 @@ const TimeDashboard = () => {
                     <span className={styles.metricValue}>{completedTasks}</span>
                 </div>
                 <div className={styles.metricCard}>
-                    <span className={styles.metricLabel}>Reflected</span>
-                    <span className={styles.metricValue}>{reflected.length}</span>
+                    <span className={styles.metricLabel}>Blocks today</span>
+                    <span className={styles.metricValue}>{todayBlocks.length}</span>
                 </div>
                 <div className={styles.metricCard}>
-                    <span className={styles.metricLabel}>Completed</span>
-                    <span className={styles.metricValue}>{totalTasks > 0 ? Math.round((completedTasks / totalTasks) * 100) : 0}%</span>
+                    <span className={styles.metricLabel}>Planned today</span>
+                    <span className={styles.metricValue}>{plannedMinutesToday > 0 ? formatDuration(plannedMinutesToday) : '0m'}</span>
                 </div>
             </div>
 
@@ -149,18 +164,18 @@ const TimeDashboard = () => {
 
             <h2 style={{ margin: '0 0 0.75rem', fontFamily: 'var(--font-display)', fontSize: '1.15rem', color: 'var(--ink)' }}>Tools</h2>
             <div className={styles.grid}>
+                <NavLink to="calendar" className={styles.card}>
+                    <div className={styles.iconBox}><CalendarDays size={22} aria-hidden="true" /></div>
+                    <h2>Calendar</h2>
+                    <p>Plan your day in time blocks, hour by hour.</p>
+                </NavLink>
                 <NavLink to="tasks" className={styles.card}>
-                    <div className={styles.iconBox}><Brain size={22} /></div>
+                    <div className={styles.iconBox}><ListTodo size={22} aria-hidden="true" /></div>
                     <h2>Task list</h2>
                     <p>Add tasks and mark them done.</p>
                 </NavLink>
-                <NavLink to="reflection" className={styles.card}>
-                    <div className={styles.iconBox}><BarChart2 size={22} /></div>
-                    <h2>Daily reflection</h2>
-                    <p>Look back at how long your tasks really took.</p>
-                </NavLink>
                 <NavLink to="weekly" className={styles.card}>
-                    <div className={styles.iconBox}><CalendarClock size={22} /></div>
+                    <div className={styles.iconBox}><CalendarClock size={22} aria-hidden="true" /></div>
                     <h2>Weekly review</h2>
                     <p>Four short questions about your week.</p>
                 </NavLink>

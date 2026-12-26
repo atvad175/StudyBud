@@ -726,7 +726,7 @@ const Flashcards = () => {
                             disabled={isSaving}
                             style={{ flex: 1, padding: '1.2rem', borderRadius: '16px', border: '1px solid #ffcdd2', backgroundColor: '#ffebee', color: '#c62828', fontSize: '1.1rem', fontWeight: 600, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem' }}
                         >
-                            Hard <span style={{ fontSize: '0.8rem', fontWeight: 400 }}>(Review soon)</span>
+                            Hard <span style={{ fontSize: '0.8rem', fontWeight: 400 }}>(in 1 hour)</span>
                         </button>
                         <button 
                             onClick={(e) => { e.stopPropagation(); handleRateCard(true); }}

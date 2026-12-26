@@ -146,6 +146,15 @@ const Beats = () => {
                     <p className={styles.note}>
                         <Headphones size={13} aria-hidden="true" style={{ display: 'inline', marginRight: 5, verticalAlign: '-2px' }} />
                         Playback continues while you use other StudyBud tools or switch tabs.
+                        {' '}
+                        <a
+                            href={`https://open.spotify.com/playlist/${activePlaylist.spotifyId}`}
+                            target="_blank"
+                            rel="noreferrer"
+                            style={{ color: 'var(--ink)', fontWeight: 650, textDecoration: 'underline', textUnderlineOffset: '2px' }}
+                        >
+                            Open in Spotify
+                        </a>
                     </p>
                 </section>
             ) : (

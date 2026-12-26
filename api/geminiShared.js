@@ -2,20 +2,21 @@ import { createClient } from '@supabase/supabase-js';
 import { GoogleGenerativeAI } from '@google/generative-ai';
 import { isQuotaError, shouldTryNextModel } from './aiFallback.js';
 
-// Same model order as /api/ai so the backup chain stays consistent.
+// Current free-tier Gemini models. Gemini 4 Hydrogen is the best free-tier
+// Flash model; Flash-Lite is the fast backup. Older 3.8/3.6 Flash models were
+// slow enough to hit the serverless timeout on the live project, so they are
+// no longer in the chain.
 const MODELS = [
-    { name: 'gemini-3.8-flash', thinkingLevel: 'low' },
-    { name: 'gemini-3.6-flash', thinkingLevel: 'minimal' },
+    { name: 'gemini-4-hydrogen', thinkingLevel: 'low' },
     { name: 'gemini-3.5-flash-lite', thinkingLevel: 'minimal' },
     { name: 'gemma-4-31b-it', thinkingLevel: 'minimal' },
 ];
-// Short clues do not need the slow "thinking" models. Fast backups first keeps
+// Short clues do not need a slow "thinking" model. Fast backups first keeps
 // a "Give me a clue" tap under a few seconds with plenty of daily quota.
 const FAST_MODELS = [
     { name: 'gemini-3.5-flash-lite', thinkingLevel: 'minimal' },
     { name: 'gemma-4-31b-it', thinkingLevel: 'minimal' },
-    { name: 'gemini-3.6-flash', thinkingLevel: 'minimal' },
-    { name: 'gemini-3.8-flash', thinkingLevel: 'low' },
+    { name: 'gemini-4-hydrogen', thinkingLevel: 'low' },
 ];
 export const FAST_MODEL_LIST = FAST_MODELS;
 const MIN_OUTPUT_TOKENS = 2048;

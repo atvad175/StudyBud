@@ -191,16 +191,20 @@ a {
   background-color: #C3BAAB;
 }
 
-/* One persistent Spotify embed stays mounted for the whole app, off screen,
-   so focus music keeps playing across pages and browser tabs. */
+/* One persistent Spotify embed stays mounted for the whole app, so focus
+   music keeps playing across pages and browser tabs. It must stay inside
+   the viewport (but transparent) because the Spotify iframe is created with
+   loading="lazy"; an off-screen iframe never loads and never plays. */
 .spotify-global-player {
   position: fixed;
-  left: -9999px;
-  top: 0;
+  left: 0;
+  bottom: 0;
   width: 320px;
   height: 80px;
+  opacity: 0;
   overflow: hidden;
   pointer-events: none;
+  z-index: -1;
 }
 
 .page-container {

@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import {
-    Activity, BookOpen, Brain, CheckSquare, ChevronDown, ChevronRight, Clock, Feather,
+    Activity, BookOpen, Brain, CalendarDays, CheckSquare, ChevronDown, ChevronRight, Clock, Feather,
     FileText, Flame, Globe, Home, Layers, Lightbulb, ListTodo, Map, Plus, Search, Settings, Smile,
     Sparkles, Target, Wind, Archive,
 } from 'lucide-react';
@@ -44,8 +44,8 @@ const GROUPS = [
         path: '/time',
         children: [
             { name: 'Plan your day', path: '/time', exact: true, icon: Clock },
+            { name: 'Calendar', path: '/time/calendar', icon: CalendarDays },
             { name: 'Task list', path: '/time/tasks', icon: ListTodo },
-            { name: 'Daily reflection', path: '/time/reflection', icon: Activity },
             { name: 'Weekly review', path: '/time/weekly', icon: CheckSquare },
         ],
     },

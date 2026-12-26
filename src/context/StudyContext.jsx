@@ -147,7 +147,9 @@ export const StudyProvider = ({ children }) => {
     ]);
     const [assignments, setAssignments] = useState([]);
     const [practiceLogs, setPracticeLogs] = useState([]);
-    const [reviews, setReviews] = useState([]);
+    // Due cards come straight from the real Flashcards spaced-repetition dates.
+    // There is no separate review table or parallel queue to drift out of sync.
+    const [dueReviews, setDueReviews] = useState([]);
     const [boards] = useState([
         {
             id: 'igcse',
@@ -339,27 +341,6 @@ export const StudyProvider = ({ children }) => {
         }
     };
 
-    const scheduleReview = async (review) => {
-        const { data: { user }, error: authError } = await supabase.auth.getUser();
-        if (authError || !user) throw new Error('Sign in to schedule a review.');
-
-        const tempId = Date.now();
-        setReviews(prev => [{ ...review, user_id: user.id, id: tempId }, ...prev]);
-        try {
-            const { data, error } = await supabase
-                .from('study_reviews')
-                .insert([{ ...review, user_id: user.id }])
-                .select()
-                .single();
-            if (error) throw error;
-            setReviews(prev => prev.map(item => item.id === tempId ? data : item));
-        } catch (error) {
-            setReviews(prev => prev.filter(item => item.id !== tempId));
-            console.error('Error scheduling review:', error);
-            throw error;
-        }
-    };
-
     // Load Data
     useEffect(() => {
         const fetchData = async () => {
@@ -380,7 +361,7 @@ export const StudyProvider = ({ children }) => {
                         ? supabase.from('study_practice_logs').select('*').eq('user_id', user.id).order('created_at', { ascending: false }).limit(50)
                         : emptyPrivateResult,
                     user
-                        ? supabase.from('study_reviews').select('*').eq('user_id', user.id).order('next_review_date', { ascending: true }).limit(200)
+                        ? supabase.from('flashcards').select('id, deck_id, front, back, next_review_date, created_at').eq('user_id', user.id).limit(500)
                         : emptyPrivateResult,
                 ]);
 
@@ -406,11 +387,23 @@ export const StudyProvider = ({ children }) => {
                 if (!user) {
                     setAssignments([]);
                     setPracticeLogs([]);
-                    setReviews([]);
+                    setDueReviews([]);
                 } else {
                     if (results[2].data) setAssignments(results[2].data);
                     if (results[3].data) setPracticeLogs(results[3].data);
-                    if (results[4].data) setReviews(results[4].data);
+                    const now = Date.now();
+                    const dueCards = (results[4].data || [])
+                        .filter(card => {
+                            if (!card.next_review_date) return true;
+                            const timestamp = new Date(card.next_review_date).getTime();
+                            return Number.isFinite(timestamp) && timestamp <= now;
+                        })
+                        .sort((a, b) => {
+                            const aTime = a.next_review_date ? new Date(a.next_review_date).getTime() : 0;
+                            const bTime = b.next_review_date ? new Date(b.next_review_date).getTime() : 0;
+                            return (Number.isFinite(aTime) ? aTime : 0) - (Number.isFinite(bTime) ? bTime : 0);
+                        });
+                    setDueReviews(dueCards);
                 }
             } catch (error) {
                 console.error('Error fetching Study data:', error?.code || 'unknown');
@@ -428,13 +421,12 @@ export const StudyProvider = ({ children }) => {
             subjects,
             assignments,
             practiceLogs,
-            reviews,
+            dueReviews,
             boards,
             loadError,
             addAssignment,
             updateAssignment,
             logPractice,
-            scheduleReview,
             loading
         }}>
             {children}

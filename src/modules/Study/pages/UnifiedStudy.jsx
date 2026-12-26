@@ -101,13 +101,12 @@ const UnifiedStudy = () => {
         boards = [],
         techniques = [],
         assignments = [],
-        reviews = [],
+        dueReviews = [],
         loading = false,
         loadError = '',
     } = useStudy();
 
     const [activeTab, setActiveTab] = useState('subjects');
-    const [now] = useState(() => Date.now());
     const [subjectQuery, setSubjectQuery] = useState('');
     const [selectedBoard, setSelectedBoard] = useState(() => {
         const savedBoard = localStorage.getItem('studybud_board') || 'all';
@@ -139,13 +138,11 @@ const UnifiedStudy = () => {
         }))
         : DEFAULT_FRAMEWORKS;
 
-    const dueReviewItems = useMemo(() => reviews
-        .filter(review => {
-            if (!review?.next_review_date) return false;
-            const timestamp = new Date(review.next_review_date).getTime();
-            return Number.isFinite(timestamp) && timestamp <= now;
-        })
-        .sort((a, b) => new Date(a.next_review_date) - new Date(b.next_review_date)), [reviews, now]);
+    const dueReviewItems = useMemo(() => [...dueReviews].sort((a, b) => {
+        const aTime = a?.next_review_date ? new Date(a.next_review_date).getTime() : 0;
+        const bTime = b?.next_review_date ? new Date(b.next_review_date).getTime() : 0;
+        return (Number.isFinite(aTime) ? aTime : 0) - (Number.isFinite(bTime) ? bTime : 0);
+    }), [dueReviews]);
 
     const dueReviewCount = dueReviewItems.length;
     const openAssignments = useMemo(() => assignments
@@ -210,22 +207,22 @@ const UnifiedStudy = () => {
             <section className={styles.hubPriorityGrid} aria-label="What needs attention next">
                 <article className={styles.hubPriorityCard}>
                     <div className={styles.hubPriorityTop}>
-                        <h2>Review queue</h2>
+                        <h2>Flashcards due</h2>
                         <span className={dueReviewCount ? styles.hubPriorityBadge : styles.hubPriorityBadgeQuiet}>
                             {loading ? 'Loading' : dueReviewCount ? `${dueReviewCount} due` : 'Clear'}
                         </span>
                     </div>
                     <p>
                         {loading
-                            ? 'Loading your review dates…'
+                            ? 'Loading your flashcard dates…'
                             : dueReviewCount
-                                ? `${dueReviewCount} review${dueReviewCount === 1 ? ' is' : 's are'} ready. Do a short recall pass before moving on.`
-                                : 'Nothing is due. A short flashcard round keeps older topics fresh.'}
+                                ? `${dueReviewCount} flashcard${dueReviewCount === 1 ? ' is' : 's are'} due. Do a short recall round before moving on.`
+                                : 'No cards are due. A short flashcard round keeps older topics fresh.'}
                     </p>
                     {dueReviewItems[0] && (
                         <div className={styles.hubPriorityDetail}>
-                            <strong>Next up</strong>
-                            <span>{dueReviewItems[0].title || dueReviewItems[0].topic || dueReviewItems[0].subject || 'Scheduled review'}</span>
+                            <strong>Next card</strong>
+                            <span>{dueReviewItems[0].front || 'Untitled card'}</span>
                         </div>
                     )}
                     <button type="button" className={styles.hubPriorityAction} onClick={() => navigate('/study/flashcards')}>

@@ -85,10 +85,9 @@ const MainDashboard = () => {
     });
     const [greeting] = useState(getGreeting);
     const [today] = useState(() => new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' }));
-    const [now] = useState(() => Date.now());
 
     const { sessions: focusSessions = [], isActive, isPaused, timeLeft, formatTime, loading: focusLoading = false } = useFocus();
-    const { assignments = [], reviews = [], loading: studyLoading = false } = useStudy();
+    const { assignments = [], dueReviews = [], loading: studyLoading = false } = useStudy();
     const { tasks = [], loading: timeLoading = false } = useTime();
     const { atoms = [], getTodayLog, loading: habitsLoading = false } = useHabits();
 
@@ -97,16 +96,13 @@ const MainDashboard = () => {
     const completedHabits = Object.values(todayLogs || {}).filter(log => log?.status === 'completed' || log?.completed).length;
     const openAssignments = assignments.filter(item => String(item?.status || '').toLowerCase() !== 'completed');
     const plannedTasks = tasks.filter(task => task?.status === 'Planned');
-    const dueReviewCount = reviews.filter(review => {
-        const reviewDate = review?.next_review_date ? new Date(review.next_review_date) : null;
-        return reviewDate && !Number.isNaN(reviewDate.getTime()) && reviewDate.getTime() <= now;
-    }).length;
+    const dueReviewCount = dueReviews.length;
     const overviewLoading = focusLoading || studyLoading || timeLoading || habitsLoading;
 
     const nextAction = isActive
         ? { label: 'Continue your focus session', detail: `${isPaused ? 'Paused' : 'Running'} · ${formatTime(timeLeft)} left`, path: '/focus/active', icon: Clock }
         : dueReviewCount > 0
-            ? { label: `Review ${dueReviewCount} due topic${dueReviewCount === 1 ? '' : 's'}`, detail: 'A short review now keeps it fresh.', path: '/study/flashcards', icon: CalendarClock }
+            ? { label: `Review ${dueReviewCount} due flashcard${dueReviewCount === 1 ? '' : 's'}`, detail: 'A short recall round keeps it fresh.', path: '/study/flashcards', icon: CalendarClock }
             : plannedTasks.length > 0
                 ? { label: 'Pick your next task', detail: `${plannedTasks.length} task${plannedTasks.length === 1 ? '' : 's'} on your list.`, path: '/time/tasks', icon: ListTodo }
                 : openAssignments.length > 0
@@ -133,7 +129,7 @@ const MainDashboard = () => {
 
                 <div className={styles.stats}>
                     <MetricTile icon={Clock} value={focusToday.minutesToday} suffix=" min" label="Focus" wash={tone.ember} loading={overviewLoading} />
-                    <MetricTile icon={CalendarClock} value={dueReviewCount} label="Reviews due" wash={tone.cobalt} loading={overviewLoading} />
+                    <MetricTile icon={CalendarClock} value={dueReviewCount} label="Cards due" wash={tone.cobalt} loading={overviewLoading} />
                     <MetricTile icon={ListTodo} value={plannedTasks.length} label="Open tasks" wash={tone.cool} loading={overviewLoading} />
                     <MetricTile icon={Flame} value={`${completedHabits}/${atoms.length}`} label="Habits done" wash={tone.deep} loading={overviewLoading} />
                     <MetricTile icon={BookOpen} value={openAssignments.length} label="Assignments" wash={tone.indigo} loading={overviewLoading} />
