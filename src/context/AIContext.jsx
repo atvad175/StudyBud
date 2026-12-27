@@ -71,7 +71,7 @@ export const AIProvider = ({ children }) => {
     };
 
     // Chat interface
-    const sendMessage = async (message, context = 'general', sessionId = 'default') => {
+    const sendMessage = async (message, context = 'general', sessionId = 'default', options = {}) => {
         setLoading(true);
         setError(null);
 
@@ -81,8 +81,12 @@ export const AIProvider = ({ children }) => {
         const { updatedHistory, requestHistory } = prepareChatHistory(history, newMessage);
 
         try {
-            const response = await aiService.chat(requestHistory, context);
-            const assistantMessage = { role: 'assistant', content: response };
+            const raw = await aiService.chat(requestHistory, context, options);
+            const response = typeof raw === 'string'
+                ? raw
+                : typeof raw?.reply === 'string' ? raw.reply : '';
+            const sources = Array.isArray(raw?.sources) ? raw.sources : [];
+            const assistantMessage = { role: 'assistant', content: response, ...(sources.length ? { sources } : {}) };
 
             // Keep bounded UI history, but send only the supported recent context.
             const finalHistory = [...updatedHistory, assistantMessage].slice(-MAX_STORED_CHAT_MESSAGES);

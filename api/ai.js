@@ -1,6 +1,8 @@
 import { createClient } from '@supabase/supabase-js';
 import { isQuotaError, shouldTryNextModel } from './aiFallback.js';
-import { generateWithFallback as generateText, } from './geminiShared.js';
+import { mergeGrounding } from './grounding.js';
+import { generateWithFallback as generateText, parseJsonLoose } from './geminiShared.js';
+import { buildStudyPlanPrompt, normalizeStudyPlan, parseDateKey, sanitizeLearnerProfile } from './studyPlanLogic.js';
 
 // Chat uses the current Gemini 4 Flash model on the free tier first. The
 // Flash-Lite backup is fast and worked reliably when older Flash previews were
@@ -13,7 +15,10 @@ const CHAT_MODELS = [
 ];
 const GEMINI_BASE = 'https://generativelanguage.googleapis.com/v1beta/models';
 const CHAT_MAX_OUTPUT_TOKENS = 4096;
+const DEEP_MAX_OUTPUT_TOKENS = 8192;
 const STREAM_TOTAL_MS = 48_000;
+const DEEP_STREAM_TOTAL_MS = 52_000;
+const DEEP_FIRST_TOKEN_MS = 16_000;
 
 const badInput = (message) => {
     const error = new Error(message);
@@ -32,7 +37,7 @@ const CHAT_CONTEXT_PROMPTS = {
     study: `You are Bud, StudyBud's study coach. Explain clearly and accurately, use evidence-based learning techniques, show worked examples, and encourage practice and active recall. Never shame the student.`,
     habits: `You are a practical habit coach. Recommend small, realistic steps and help the student recover from setbacks without guilt.`,
     mind: `You are a warm, non-clinical wellbeing companion. Listen respectfully, do not diagnose or pretend to provide therapy, and encourage speaking with a trusted adult or qualified professional when more support is needed.`,
-    general: `You are Bud, the helpful assistant inside StudyBud. You give fast, accurate, complete answers like a strong general AI assistant. Be clear, practical, warm, and honest about uncertainty. Never invent facts, sources, quotes, or numbers.`,
+    general: `You are Bud, the helpful assistant inside StudyBud. You give fast, accurate, complete answers like a strong general AI assistant. Be clear, practical, warm, and honest about uncertainty. Never invent facts, sources, quotes, or numbers. Be a steady mentor and life partner in discipline: learn the student's goals, push for small consistent actions, hold high standards warmly, and help with study, habits, focus, and life decisions.`,
 };
 
 const ANSWER_STYLE_PROMPT = `How to answer:
@@ -41,6 +46,18 @@ const ANSWER_STYLE_PROMPT = `How to answer:
 - Match depth to the ask: keep simple questions short, and give detailed explanations when the student asks to explain, solve, plan, compare, revise, or study a topic.
 - For homework or practice questions, teach the method and show worked steps instead of only giving a final answer.
 - If something is uncertain, explain what you are unsure about. If the question needs live web browsing or current events you cannot verify, say so briefly and give the best general guidance.
+- Use simple English unless the student asks for more advanced language.
+- Write maths with simple symbols (×, ÷, ², √) instead of LaTeX.`;
+
+const DEEP_RESEARCH_PROMPT = `Deep Research & Executive Briefing mode is ON.
+You have live Google Search grounding. How to answer:
+- Always verify facts, dates, figures, and claims against live web search results first. Prefer recent, authoritative sources. If search results do not confirm something, say so clearly instead of guessing.
+- Deliver a comprehensive, long-form, well-structured answer. Never reply with a single short paragraph.
+- Write so both a 6th grader and a high schooler can follow easily. Define technical words in plain English.
+- Start with a crisp "## Summary" section (2–4 sentences).
+- Use logical Markdown headings ("##", "###"), bold key terms, bullet points, and Markdown tables whenever you compare concepts, timelines, or options.
+- Include specific dates, figures, and verified facts accurately. Cite the supporting sources naturally in the text where it helps.
+- Do not add robotic filler intros. Start directly with the Summary.
 - Use simple English unless the student asks for more advanced language.
 - Write maths with simple symbols (×, ÷, ², √) instead of LaTeX.`;
 
@@ -98,12 +115,13 @@ const sanitizeProfile = (rawProfile = {}) => {
     };
 };
 
-const buildCompanionInstruction = (persona, rawProfile) => {
+const buildCompanionInstruction = (persona, rawProfile, webSearchMode = false) => {
     const selectedPersona = ['candid', 'ruthless', 'warm'].includes(persona) ? persona : 'candid';
     const profile = sanitizeProfile(rawProfile);
+    const stylePrompt = webSearchMode ? DEEP_RESEARCH_PROMPT : ANSWER_STYLE_PROMPT;
     return `${CHAT_CONTEXT_PROMPTS.general}
 
-${ANSWER_STYLE_PROMPT}
+${stylePrompt}
 
 Persona style: ${PERSONA_PROMPTS[selectedPersona]}
 
@@ -159,11 +177,13 @@ const readErrorFromResponse = async (response) => {
     return providerError(response.status, detail);
 };
 
-const callStreamingModel = async ({ apiKey, model, systemInstruction, messages, maxOutputTokens, onText }) => {
+const callStreamingModel = async ({ apiKey, model, systemInstruction, messages, maxOutputTokens, onText, webSearchMode = false }) => {
     const controller = new AbortController();
-    let firstTokenTimer = setTimeout(() => controller.abort(), model.timeoutMs);
-    const totalTimer = setTimeout(() => controller.abort(), STREAM_TOTAL_MS);
+    const firstTokenMs = webSearchMode ? Math.max(model.timeoutMs, DEEP_FIRST_TOKEN_MS) : model.timeoutMs;
+    let firstTokenTimer = setTimeout(() => controller.abort(), firstTokenMs);
+    const totalTimer = setTimeout(() => controller.abort(), webSearchMode ? DEEP_STREAM_TOTAL_MS : STREAM_TOTAL_MS);
     let receivedAny = false;
+    let grounding = { sources: [], searchQueries: [] };
 
     try {
         const response = await fetch(
@@ -174,6 +194,7 @@ const callStreamingModel = async ({ apiKey, model, systemInstruction, messages, 
                 body: JSON.stringify({
                     ...(systemInstruction ? { systemInstruction: { parts: [{ text: systemInstruction }] } } : {}),
                     contents: toGeminiContents(messages),
+                    ...(webSearchMode ? { tools: [{ googleSearch: {} }] } : {}),
                     generationConfig: {
                         maxOutputTokens,
                         thinkingConfig: { thinkingLevel: model.thinkingLevel },
@@ -206,6 +227,9 @@ const callStreamingModel = async ({ apiKey, model, systemInstruction, messages, 
                 throw providerError(parsed.error.code || 502, parsed.error.message || '');
             }
             const candidate = parsed?.candidates?.[0];
+            if (webSearchMode && candidate?.groundingMetadata) {
+                grounding = mergeGrounding(grounding, candidate.groundingMetadata);
+            }
             const parts = candidate?.content?.parts;
             if (!Array.isArray(parts)) return;
             const text = parts.map(part => (typeof part?.text === 'string' ? part.text : '')).join('');
@@ -236,7 +260,7 @@ const callStreamingModel = async ({ apiKey, model, systemInstruction, messages, 
 
         const trimmed = fullText.trim();
         if (!trimmed) throw providerError(503, `${model.name} returned an empty response.`);
-        return trimmed;
+        return { text: trimmed, sources: grounding.sources, searchQueries: grounding.searchQueries };
     } catch (error) {
         if (controller.signal.aborted) {
             const timeoutError = new Error(`${model.name} took too long to respond.`);
@@ -252,30 +276,37 @@ const callStreamingModel = async ({ apiKey, model, systemInstruction, messages, 
     }
 };
 
-const runChat = async ({ apiKey, messages, systemInstruction, maxOutputTokens = CHAT_MAX_OUTPUT_TOKENS, onText }) => {
+const runChat = async ({ apiKey, messages, systemInstruction, webSearchMode = false, maxOutputTokens, onText }) => {
     let lastError;
     let sentAny = false;
+    // Gemma models do not support Google Search grounding, so deep research
+    // only tries the grounding-capable models.
+    const models = webSearchMode
+        ? CHAT_MODELS.filter(model => !model.name.startsWith('gemma'))
+        : CHAT_MODELS;
+    const tokenBudget = maxOutputTokens || (webSearchMode ? DEEP_MAX_OUTPUT_TOKENS : CHAT_MAX_OUTPUT_TOKENS);
 
-    for (const [index, model] of CHAT_MODELS.entries()) {
+    for (const [index, model] of models.entries()) {
         try {
-            const full = await callStreamingModel({
+            const result = await callStreamingModel({
                 apiKey,
                 model,
                 systemInstruction,
                 messages,
-                maxOutputTokens,
+                maxOutputTokens: tokenBudget,
+                webSearchMode,
                 onText: (text) => {
                     sentAny = true;
                     if (typeof onText === 'function') onText(text);
                 },
             });
-            return full;
+            return result;
         } catch (error) {
             lastError = error;
             // Once text reached the client we cannot safely retry on another model
             // without repeating the answer, so let the stream report the error.
             if (sentAny) throw error;
-            if (shouldTryNextModel(error, index < CHAT_MODELS.length - 1)) continue;
+            if (shouldTryNextModel(error, index < models.length - 1)) continue;
             throw error;
         }
     }
@@ -318,23 +349,68 @@ const validateExam = (value, requestedCount) => {
 
 const readChatRequest = (body) => {
     const operation = body?.operation;
+    const webSearchMode = body?.webSearchMode === true;
     if (operation === 'companionChat') {
         const persona = ['candid', 'ruthless', 'warm'].includes(body.persona) ? body.persona : 'candid';
         return {
             messages: normalizeChatMessages(body.messages),
-            systemInstruction: buildCompanionInstruction(persona, body.profile),
+            systemInstruction: buildCompanionInstruction(persona, body.profile, webSearchMode),
+            webSearchMode,
         };
     }
     const context = ['study', 'habits', 'mind', 'general'].includes(body.context) ? body.context : 'general';
     return {
         messages: normalizeChatMessages(body.messages),
-        systemInstruction: `${CHAT_CONTEXT_PROMPTS[context]}\n\n${ANSWER_STYLE_PROMPT}`,
+        systemInstruction: `${CHAT_CONTEXT_PROMPTS[context]}\n\n${webSearchMode ? DEEP_RESEARCH_PROMPT : ANSWER_STYLE_PROMPT}`,
+        webSearchMode,
     };
 };
 
 const runOperation = async (apiKey, body) => {
     const operation = body?.operation;
     switch (operation) {
+        case 'studyPlan': {
+            const subject = readString(body.subject, 'Subject', 120);
+            const todayKey = parseDateKey(body.today) ? body.today : new Date().toISOString().slice(0, 10);
+            const rawExamDate = typeof body.examDate === 'string' && parseDateKey(body.examDate) ? body.examDate : '';
+            if (rawExamDate && rawExamDate < todayKey) {
+                throw badInput('The exam date must be today or later.');
+            }
+            const allowedMinutes = [15, 20, 25, 30, 35, 40, 45, 50];
+            const requestedMinutes = Number(body.minutesPerSession);
+            const minutesPerSession = allowedMinutes.includes(requestedMinutes) ? requestedMinutes : 25;
+            const profile = sanitizeLearnerProfile(body.profile);
+            const basePrompt = buildStudyPlanPrompt({
+                subject,
+                examDate: rawExamDate,
+                today: todayKey,
+                minutesPerSession,
+                profile,
+            });
+            let lastValidationError;
+            for (let attempt = 0; attempt < 2; attempt += 1) {
+                try {
+                    const prompt = attempt === 0
+                        ? basePrompt
+                        : `${basePrompt}\n\nYour previous answer was rejected: ${lastValidationError?.message || 'Invalid JSON'}. Return complete valid JSON that follows every rule.`;
+                    const responseText = await generateText(apiKey, prompt, {
+                        systemInstruction: 'You are Bud, an expert study coach and mentor. Build a realistic, personal study plan. Use simple English. Return valid JSON only.',
+                        maxOutputTokens: 3000,
+                        timeoutMs: 18_000,
+                        budgetMs: 26_000,
+                    });
+                    return normalizeStudyPlan(parseJsonLoose(responseText), {
+                        subject,
+                        examDate: rawExamDate,
+                        today: todayKey,
+                    });
+                } catch (error) {
+                    if (error?.code !== 'BAD_INPUT') throw error;
+                    lastValidationError = error;
+                }
+            }
+            throw lastValidationError || new Error('The study plan could not be made.');
+        }
         case 'studyRecommendation': {
             const subject = readString(body.subject, 'Subject', 120);
             const topic = readString(body.topic, 'Topic', 2000);
@@ -360,8 +436,9 @@ Give: (1) the best learning technique, (2) why it fits this topic, (3) three act
         }
         case 'chat':
         case 'chatStream': {
-            const { messages, systemInstruction } = readChatRequest(body);
-            return runChat({ apiKey, messages, systemInstruction });
+            const { messages, systemInstruction, webSearchMode } = readChatRequest(body);
+            const { text, sources, searchQueries } = await runChat({ apiKey, messages, systemInstruction, webSearchMode });
+            return webSearchMode ? { reply: text, sources, searchQueries } : text;
         }
         case 'companionWelcome': {
             const persona = ['candid', 'ruthless', 'warm'].includes(body.persona) ? body.persona : 'candid';
@@ -376,8 +453,9 @@ Address them by name, reference one or two profile details naturally, make the m
             });
         }
         case 'companionChat': {
-            const { messages, systemInstruction } = readChatRequest(body);
-            return runChat({ apiKey, messages, systemInstruction });
+            const { messages, systemInstruction, webSearchMode } = readChatRequest(body);
+            const { text, sources, searchQueries } = await runChat({ apiKey, messages, systemInstruction, webSearchMode });
+            return webSearchMode ? { reply: text, sources, searchQueries } : text;
         }
         case 'mockExam': {
             const topic = readString(body.topic, 'Topic or study material', 12000);
@@ -428,7 +506,7 @@ Return ONLY a valid JSON array. Each object must contain a non-empty "question",
 const isChatOperation = (operation) => operation === 'companionChat' || operation === 'chat' || operation === 'chatStream';
 
 const runStreamingChat = async (req, res, apiKey, body) => {
-    const { messages, systemInstruction } = readChatRequest(body);
+    const { messages, systemInstruction, webSearchMode } = readChatRequest(body);
 
     res.status(200);
     res.setHeader('Content-Type', 'application/x-ndjson; charset=utf-8');
@@ -440,15 +518,21 @@ const runStreamingChat = async (req, res, apiKey, body) => {
     res.on?.('close', () => { closed = true; });
 
     try {
-        await runChat({
+        const { sources, searchQueries } = await runChat({
             apiKey,
             messages,
             systemInstruction,
+            webSearchMode,
             onText: (delta) => {
                 if (!closed) res.write(`${JSON.stringify({ delta })}\n`);
             },
         });
-        if (!closed) res.write(`${JSON.stringify({ done: true })}\n`);
+        if (!closed) {
+            res.write(`${JSON.stringify({
+                done: true,
+                ...(webSearchMode ? { sources, searchQueries } : {}),
+            })}\n`);
+        }
         res.end();
     } catch (error) {
         console.error('[AI API] Stream failed:', { status: error?.status || error?.httpErrorCode || error?.code || 'unknown' });

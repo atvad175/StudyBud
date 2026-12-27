@@ -55,9 +55,9 @@ const StudyPackStudio = ({ initialText = '', initialSubject = '', autoStart = fa
             setPack(result.pack);
             setSource(result.source);
             setNotice(result.notice || '');
-            toast.success(result.source === 'ai' ? 'Your study pack is ready.' : 'Starter study pack ready.');
-        } catch {
-            setError('We could not make a study pack right now. Please try again.');
+            toast.success('Bud made your study pack.');
+        } catch (err) {
+            setError(err?.message || 'Bud could not make a study pack right now. Please try again.');
         } finally {
             setIsLoading(false);
         }
@@ -133,16 +133,24 @@ const StudyPackStudio = ({ initialText = '', initialSubject = '', autoStart = fa
             ...previous,
             [index]: { list: current.list, loading: true },
         }));
-        const clue = await getClue({
-            question: item.question,
-            answer: item.answer,
-            priorHints: current.list,
-        });
-        setHints(previous => {
-            const list = previous[index]?.list || current.list;
-            if (!clue) return { ...previous, [index]: { list, loading: false } };
-            return { ...previous, [index]: { list: [...list, clue.hint], loading: false } };
-        });
+        try {
+            const clue = await getClue({
+                question: item.question,
+                answer: item.answer,
+                priorHints: current.list,
+            });
+            setHints(previous => {
+                const list = previous[index]?.list || current.list;
+                if (!clue) return { ...previous, [index]: { list, loading: false } };
+                return { ...previous, [index]: { list: [...list, clue.hint], loading: false } };
+            });
+        } catch (clueError) {
+            setHints(previous => ({
+                ...previous,
+                [index]: { list: previous[index]?.list || current.list, loading: false },
+            }));
+            toast.error(clueError?.message || 'Bud could not make a clue right now. Please try again.');
+        }
     };
 
     return (

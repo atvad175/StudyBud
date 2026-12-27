@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import {
-    Sparkles, X, Send, ChevronDown, Maximize2, Minimize2, Square,
+    Sparkles, X, Send, ChevronDown, Maximize2, Minimize2, Square, Globe,
 } from 'lucide-react';
 import { supabase } from '../../supabaseClient';
 import { chatCompanionStream, getCompanionWelcome } from '../../services/aiService';
@@ -54,10 +54,80 @@ const normalizeMessages = (messages) => {
     return normalized.slice(-12);
 };
 
+const cleanSources = (sources) => (Array.isArray(sources) ? sources : [])
+    .map(source => {
+        const url = typeof source?.url === 'string' ? source.url.trim() : '';
+        if (!/^https?:\/\//i.test(url)) return null;
+        return {
+            title: typeof source?.title === 'string' ? source.title.trim().slice(0, 200) : '',
+            url,
+        };
+    })
+    .filter(Boolean)
+    .slice(0, 10);
+
+const getSourceHost = (url) => {
+    try {
+        return new URL(url).hostname.replace(/^www\./i, '');
+    } catch {
+        return '';
+    }
+};
+
 const cleanStoredMessages = (messages) => messages
     .filter(message => message && typeof message.content === 'string' && message.content.trim())
-    .map(message => ({ role: message.role === 'user' ? 'user' : 'model', content: message.content }))
+    .map(message => {
+        const stored = { role: message.role === 'user' ? 'user' : 'model', content: message.content };
+        const sources = message.role === 'user' ? [] : cleanSources(message.sources);
+        if (sources.length) stored.sources = sources;
+        return stored;
+    })
     .slice(-30);
+
+const SourceList = ({ sources }) => {
+    const [open, setOpen] = useState(true);
+    const clean = cleanSources(sources);
+    if (!clean.length) return null;
+
+    return (
+        <div className={styles.sourcesBar}>
+            <button
+                type="button"
+                className={styles.sourcesToggle}
+                onClick={() => setOpen(previous => !previous)}
+                aria-expanded={open}
+                aria-label={`${open ? 'Hide' : 'Show'} sources`}
+            >
+                <span>Sources ({clean.length})</span>
+                <ChevronDown
+                    size={12}
+                    aria-hidden="true"
+                    style={{ transform: open ? 'none' : 'rotate(-90deg)', transition: 'transform 0.15s ease' }}
+                />
+            </button>
+            {open && (
+                <div className={styles.sourcePills}>
+                    {clean.map((source, index) => {
+                        const host = getSourceHost(source.url);
+                        return (
+                            <a
+                                key={`${source.url}-${index}`}
+                                href={source.url}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className={styles.sourcePill}
+                                title={source.title || host}
+                            >
+                                <span className={styles.sourcePillTitle}>{source.title || host || source.url}</span>
+                                {host && source.title && <span className={styles.sourcePillHost}>{host}</span>}
+                            </a>
+                        );
+                    })}
+                </div>
+            )}
+        </div>
+    );
+};
 
 const AICompanion = () => {
     const [isOpen, setIsOpen] = useState(false);
@@ -66,6 +136,13 @@ const AICompanion = () => {
     const [input, setInput] = useState('');
     const [isTyping, setIsTyping] = useState(false);
     const [persona, setPersona] = useState(null);
+    const [webSearchMode, setWebSearchMode] = useState(() => {
+        try {
+            return localStorage.getItem('studybud_bud_web_research') === 'true';
+        } catch {
+            return false;
+        }
+    });
     const [showPersonaPicker, setShowPersonaPicker] = useState(false);
     const [isMinimised, setIsMinimised] = useState(false);
     const [isHistoryHydrating, setIsHistoryHydrating] = useState(true);
@@ -277,20 +354,34 @@ const AICompanion = () => {
     };
 
     // Send a message through the authenticated streaming endpoint.
+    const toggleWebSearch = () => {
+        setWebSearchMode(previous => {
+            const next = !previous;
+            try {
+                localStorage.setItem('studybud_bud_web_research', String(next));
+            } catch {
+                // Storage can be blocked; keep the in-memory toggle.
+            }
+            return next;
+        });
+    };
+
     const handleSend = async () => {
         const content = input.trim();
         if (!content || isTyping) return;
 
+        const researchMode = webSearchMode;
         const userMsg = { role: 'user', content: content.slice(0, 3000) };
         const history = normalizeMessages([...messages, userMsg]);
         setMessages(previous => [...previous, userMsg]);
         setInput('');
         setIsTyping(true);
-        setMessages(previous => [...previous, { role: 'model', content: '', streaming: true }].slice(-30));
+        setMessages(previous => [...previous, { role: 'model', content: '', streaming: true, webSearch: researchMode }].slice(-30));
 
         const controller = new AbortController();
         abortRef.current = controller;
         let received = '';
+        let meta = { sources: [], searchQueries: [] };
 
         try {
             await chatCompanionStream(
@@ -301,9 +392,22 @@ const AICompanion = () => {
                     received = full;
                     finalizeLastMessage(last => ({ ...last, content: full }));
                 },
-                { signal: controller.signal }
+                {
+                    signal: controller.signal,
+                    webSearchMode: researchMode,
+                    onMeta: (nextMeta) => {
+                        if (nextMeta) meta = nextMeta;
+                    },
+                }
             );
-            finalizeLastMessage(last => ({ role: 'model', content: last.content || received }));
+            finalizeLastMessage(last => {
+                const sources = researchMode ? cleanSources(meta.sources) : [];
+                return {
+                    role: 'model',
+                    content: last.content || received,
+                    ...(sources.length ? { sources } : {}),
+                };
+            });
         } catch (error) {
             const aborted = error?.name === 'AbortError' || controller.signal.aborted;
             if (aborted) {
@@ -446,7 +550,11 @@ const AICompanion = () => {
                                             <div className={styles.budRowHead}>
                                                 <span className={styles.budDot} aria-hidden="true">●</span>
                                                 <span>Bud</span>
-                                                {msg.streaming && isTyping && <span className={styles.liveTag}>streaming</span>}
+                                                {msg.streaming && isTyping && (
+                                                    <span className={styles.liveTag}>
+                                                        {msg.webSearch ? 'Searching the web & compiling briefing...' : 'streaming'}
+                                                    </span>
+                                                )}
                                                 {msg.streaming && isTyping && <span className={styles.cursor} aria-hidden="true" />}
                                             </div>
                                             <div className={styles.budBody}>
@@ -454,6 +562,9 @@ const AICompanion = () => {
                                                     <MarkdownMessage content={msg.content} classes={styles} className={styles.markdown} />
                                                 ) : null}
                                             </div>
+                                            {!msg.streaming && Array.isArray(msg.sources) && msg.sources.length > 0 && (
+                                                <SourceList sources={msg.sources} />
+                                            )}
                                         </div>
                                     )
                                 ))}
@@ -483,39 +594,59 @@ const AICompanion = () => {
 
                             <div className={styles.composer}>
                                 <span className={styles.composerPrompt} aria-hidden="true">❯</span>
-                                <textarea
-                                    ref={inputRef}
-                                    value={input}
-                                    onChange={event => setInput(event.target.value)}
-                                    onKeyDown={handleKeyDown}
-                                    placeholder={isExpanded ? 'Ask Bud to explain, plan, or solve…' : 'Ask Bud anything…'}
-                                    aria-label="Message Bud"
-                                    rows={1}
-                                    className={styles.textarea}
-                                    maxLength={3000}
-                                />
-                                {isTyping ? (
-                                    <button
-                                        type="button"
-                                        className={styles.stopBtn}
-                                        onClick={handleStop}
-                                        title="Stop response"
-                                        aria-label="Stop response"
-                                    >
-                                        <Square size={13} fill="currentColor" aria-hidden="true" />
-                                    </button>
-                                ) : (
-                                    <button
-                                        type="button"
-                                        className={styles.sendBtn}
-                                        onClick={() => { void handleSend(); }}
-                                        disabled={!input.trim()}
-                                        title="Send message"
-                                        aria-label="Send message"
-                                    >
-                                        <Send size={15} aria-hidden="true" />
-                                    </button>
-                                )}
+                                <div className={styles.composerMain}>
+                                    <div className={styles.composerRow}>
+                                        <textarea
+                                            ref={inputRef}
+                                            value={input}
+                                            onChange={event => setInput(event.target.value)}
+                                            onKeyDown={handleKeyDown}
+                                            placeholder={webSearchMode
+                                                ? 'Ask Bud to research anything…'
+                                                : isExpanded ? 'Ask Bud to explain, plan, or solve…' : 'Ask Bud anything…'}
+                                            aria-label="Message Bud"
+                                            rows={1}
+                                            className={styles.textarea}
+                                            maxLength={3000}
+                                        />
+                                        {isTyping ? (
+                                            <button
+                                                type="button"
+                                                className={styles.stopBtn}
+                                                onClick={handleStop}
+                                                title="Stop response"
+                                                aria-label="Stop response"
+                                            >
+                                                <Square size={13} fill="currentColor" aria-hidden="true" />
+                                            </button>
+                                        ) : (
+                                            <button
+                                                type="button"
+                                                className={styles.sendBtn}
+                                                onClick={() => { void handleSend(); }}
+                                                disabled={!input.trim()}
+                                                title="Send message"
+                                                aria-label="Send message"
+                                            >
+                                                <Send size={15} aria-hidden="true" />
+                                            </button>
+                                        )}
+                                    </div>
+                                    <div className={styles.composerTools}>
+                                        <button
+                                            type="button"
+                                            className={`${styles.researchToggle} ${webSearchMode ? styles.researchToggleActive : ''}`}
+                                            onClick={toggleWebSearch}
+                                            aria-pressed={webSearchMode}
+                                            title={webSearchMode
+                                                ? 'Web Research is on: Bud searches the web and cites sources'
+                                                : 'Turn on Web Research to search the web and cite sources'}
+                                        >
+                                            <Globe size={12} aria-hidden="true" />
+                                            <span>Web Research</span>
+                                        </button>
+                                    </div>
+                                </div>
                             </div>
 
                             <p className={styles.footnote}>

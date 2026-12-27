@@ -6,45 +6,8 @@ import {
     RotateCcw, Timer, X,
 } from 'lucide-react';
 import { useFocus } from '../../../context/useFocus';
+import { FOCUS_BACKDROPS as BACKDROPS } from '../focusBackdrops';
 import styles from './FocusSession.module.css';
-
-const BACKDROPS = [
-    {
-        id: 'city',
-        src: '/focus/city.jpg',
-        alt: 'A dark city skyline under heavy clouds',
-        quote: 'Focus.',
-        quoteStyle: 'serif',
-    },
-    {
-        id: 'track',
-        src: '/focus/track.jpg',
-        alt: 'A runner on a blue track seen from above',
-        quote: 'Again. Again. Again.',
-        quoteStyle: 'bold',
-    },
-    {
-        id: 'mountain',
-        src: '/focus/mountain.jpg',
-        alt: 'A lone figure above a misty mountain valley',
-        quote: 'Never give up.',
-        quoteStyle: 'wide',
-    },
-    {
-        id: 'statue',
-        src: '/focus/statue.jpg',
-        alt: 'A black and white classical marble statue in a dark gallery',
-        quote: 'Stay focused.',
-        quoteStyle: 'wide',
-    },
-    {
-        id: 'desk',
-        src: '/focus/desk.jpg',
-        alt: 'A warm sunset study desk with an open book and a golden lamp',
-        quote: 'I can and I will.',
-        quoteStyle: 'serif',
-    },
-];
 
 const QUOTE_CLASS = {
     serif: styles.quoteSerif,
@@ -84,6 +47,7 @@ const FocusSession = () => {
 
     const [currentTime, setCurrentTime] = useState(() => new Date());
     const [backdropIndex, setBackdropIndex] = useState(readBackdropIndex);
+    const [loadedImageId, setLoadedImageId] = useState(null);
     const [isFullscreen, setIsFullscreen] = useState(false);
     const stageRef = useRef(null);
 
@@ -91,6 +55,16 @@ const FocusSession = () => {
         const interval = window.setInterval(() => setCurrentTime(new Date()), 1000);
         return () => window.clearInterval(interval);
     }, []);
+
+    // Warm the next backdrop in the background so cycling feels instant without
+    // downloading every full-size photo up front.
+    useEffect(() => {
+        const next = BACKDROPS[(backdropIndex + 1) % BACKDROPS.length];
+        if (!next?.src) return undefined;
+        const preload = new Image();
+        preload.src = next.src;
+        return undefined;
+    }, [backdropIndex]);
 
     // A direct reload of this route resumes a recoverable session; otherwise go back
     // to the Focus screen instead of showing a misleading idle timer.
@@ -183,6 +157,8 @@ const FocusSession = () => {
             : isPaused ? 'Paused' : 'Focusing…';
 
     const backdrop = BACKDROPS[backdropIndex];
+    const nextBackdrop = BACKDROPS[(backdropIndex + 1) % BACKDROPS.length];
+    const imageReady = loadedImageId === backdrop.id;
     const quoteClassName = QUOTE_CLASS[backdrop.quoteStyle] || styles.quoteSerif;
     const canLeaveRunning = isActive && !pendingSession && !isSavingSession;
 
@@ -190,33 +166,45 @@ const FocusSession = () => {
     return createPortal(
         <div ref={stageRef} className={styles.stage}>
             <div className={styles.backdrop} aria-hidden="true">
-                {BACKDROPS.map((item, index) => (item.src ? (
+                {backdrop.blur && (
+                    <div
+                        className={`${styles.backdropImage} ${styles.backdropPlaceholder} ${imageReady ? styles.backdropPlaceholderHidden : ''}`}
+                        style={{ backgroundImage: `url(${backdrop.blur})` }}
+                    />
+                )}
+                {backdrop.src ? (
                     <img
-                        key={item.id}
-                        src={item.src}
+                        key={backdrop.id}
+                        src={backdrop.src}
                         alt=""
-                        className={`${styles.backdropImage} ${index === backdropIndex ? styles.backdropOn : ''}`}
+                        className={`${styles.backdropImage} ${imageReady ? styles.backdropOn : ''}`}
                         draggable="false"
+                        decoding="async"
+                        fetchPriority="high"
+                        onLoad={() => setLoadedImageId(backdrop.id)}
                     />
                 ) : (
                     <div
-                        key={item.id}
-                        className={`${styles.backdropImage} ${styles.backdropGradient} ${index === backdropIndex ? styles.backdropOn : ''}`}
-                        style={{ backgroundImage: item.gradient }}
+                        key={backdrop.id}
+                        className={`${styles.backdropImage} ${styles.backdropGradient} ${styles.backdropOn}`}
+                        style={{ backgroundImage: backdrop.gradient }}
                     />
-                )))}
+                )}
                 <div className={styles.scrim} />
             </div>
 
             <header className={styles.topBar}>
-                <div className={styles.categoryBadge}>{category}</div>
+                <div className={styles.badgeGroup}>
+                    <div className={styles.categoryBadge}>{category}</div>
+                    <div className={styles.backdropBadge}>{backdrop.name}</div>
+                </div>
                 <div className={styles.controls}>
                     <button
                         type="button"
                         onClick={cycleBackdrop}
                         className={styles.iconBtn}
-                        title="Change background"
-                        aria-label="Change background"
+                        title={`Change background${nextBackdrop ? ` — next: ${nextBackdrop.name}` : ''}`}
+                        aria-label={`Change background${nextBackdrop ? `, next: ${nextBackdrop.name}` : ''}`}
                     >
                         <Images size={19} aria-hidden="true" />
                     </button>

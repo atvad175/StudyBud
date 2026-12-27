@@ -65,6 +65,25 @@ const renderInline = (text, classes, keyPrefix = '') => {
 const getHeadingClass = (classes) => classes.mdHeading || '';
 const HEADING_TAGS = ['h3', 'h4', 'h5', 'h6'];
 
+const splitTableRow = (line) => line.trim()
+    .replace(/^\|/, '')
+    .replace(/\|$/, '')
+    .split('|')
+    .map(cell => cell.trim());
+
+const isTableSeparator = (line) => {
+    if (typeof line !== 'string' || !line.includes('-')) return false;
+    const cells = splitTableRow(line);
+    return cells.length > 0 && cells.every(cell => /^:?-{1,}:?$/.test(cell));
+};
+
+const isTableStart = (lines, index) => (
+    typeof lines[index] === 'string' &&
+    lines[index].includes('|') &&
+    index + 1 < lines.length &&
+    isTableSeparator(lines[index + 1])
+);
+
 const MarkdownMessage = ({ content = '', classes = {}, className = '' }) => {
     const source = String(content || '').replace(/\r\n/g, '\n');
     const lines = source.split('\n');
@@ -102,6 +121,43 @@ const MarkdownMessage = ({ content = '', classes = {}, className = '' }) => {
                 <pre key={`pre-${key++}`} className={classes.mdPre} data-language={language || undefined}>
                     <code>{codeLines.join('\n')}</code>
                 </pre>
+            );
+            continue;
+        }
+
+        if (isTableStart(lines, index)) {
+            const headers = splitTableRow(line);
+            index += 2;
+            const rows = [];
+            while (index < lines.length && lines[index].trim() && lines[index].includes('|')) {
+                if (!isTableSeparator(lines[index])) rows.push(splitTableRow(lines[index]));
+                index += 1;
+            }
+            blocks.push(
+                <div key={`table-${key++}`} className={classes.mdTableWrap}>
+                    <table className={classes.mdTable}>
+                        <thead>
+                            <tr>
+                                {headers.map((cell, cellIndex) => (
+                                    <th key={cellIndex}>{renderInline(cell, classes, `th${key}-${cellIndex}-`)}</th>
+                                ))}
+                            </tr>
+                        </thead>
+                        {rows.length > 0 && (
+                            <tbody>
+                                {rows.map((row, rowIndex) => (
+                                    <tr key={rowIndex}>
+                                        {headers.map((_, cellIndex) => (
+                                            <td key={cellIndex}>
+                                                {renderInline(row[cellIndex] || '', classes, `td${key}-${rowIndex}-${cellIndex}-`)}
+                                            </td>
+                                        ))}
+                                    </tr>
+                                ))}
+                            </tbody>
+                        )}
+                    </table>
+                </div>
             );
             continue;
         }
@@ -189,6 +245,7 @@ const MarkdownMessage = ({ content = '', classes = {}, className = '' }) => {
                 !nextLine.trim() ||
                 nextLine.trimStart().startsWith('```') ||
                 /^(#{1,4})\s+/.test(nextLine) ||
+                isTableStart(lines, index) ||
                 /^\s*([-*•])\s+/.test(nextLine) ||
                 /^\s*\d+[.)]\s+/.test(nextLine) ||
                 /^\s*>\s?/.test(nextLine)

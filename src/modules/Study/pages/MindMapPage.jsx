@@ -101,9 +101,9 @@ const MindMapPage = () => {
             const result = await makeMindMap({ notes: trimmed, subject: inputSubject || '' });
             setMap(result.map);
             setNotice(result.notice || '');
-            toast.success('Your mind map is ready.');
-        } catch {
-            setError('We could not draw a mind map right now. Please try again.');
+            toast.success('Bud drew your mind map.');
+        } catch (err) {
+            setError(err?.message || 'Bud could not draw a mind map right now. Please try again.');
         } finally {
             setIsLoading(false);
         }

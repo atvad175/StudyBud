@@ -53,12 +53,23 @@
     transform: scale(1);
 }
 
+.backdropPlaceholder {
+    opacity: 1;
+    transform: none;
+    filter: blur(18px) saturate(1.05);
+    transition: opacity 0.5s ease;
+}
+
+.backdropPlaceholderHidden {
+    opacity: 0;
+}
+
 .scrim {
     position: absolute;
     inset: 0;
     background:
-        radial-gradient(ellipse at 50% 48%, rgba(6, 8, 12, 0.24) 0%, rgba(6, 8, 12, 0.48) 58%, rgba(6, 8, 12, 0.74) 100%),
-        linear-gradient(180deg, rgba(6, 8, 12, 0.54) 0%, rgba(6, 8, 12, 0.1) 32%, rgba(6, 8, 12, 0.1) 68%, rgba(6, 8, 12, 0.62) 100%);
+        radial-gradient(circle at 50% 48%, rgba(0, 0, 0, 0.3) 0%, rgba(0, 0, 0, 0.65) 100%),
+        linear-gradient(180deg, rgba(0, 0, 0, 0.34) 0%, rgba(0, 0, 0, 0) 28%, rgba(0, 0, 0, 0) 72%, rgba(0, 0, 0, 0.42) 100%);
 }
 
 /* ---------- Chrome ---------- */
@@ -77,7 +88,16 @@
     gap: 1rem;
 }
 
-.categoryBadge {
+.badgeGroup {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+    max-width: 62%;
+}
+
+.categoryBadge,
+.backdropBadge {
     display: inline-flex;
     align-items: center;
     padding: 0.55rem 1rem;
@@ -91,8 +111,15 @@
     font-weight: 600;
     letter-spacing: 0.1em;
     text-transform: uppercase;
-    max-width: 55%;
     overflow-wrap: anywhere;
+}
+
+.backdropBadge {
+    border-color: rgba(255, 255, 255, 0.14);
+    background: rgba(10, 12, 16, 0.22);
+    color: rgba(255, 255, 255, 0.72);
+    font-weight: 500;
+    letter-spacing: 0.08em;
 }
 
 .controls {
@@ -271,6 +298,7 @@
     display: inline-flex;
     align-items: center;
     gap: 0.4rem;
+    font-variant-numeric: tabular-nums;
 }
 
 /* ---------- Save error ---------- */
@@ -398,6 +426,10 @@
     .backdropImage {
         transition: opacity 0.2s linear;
         transform: none;
+    }
+
+    .backdropPlaceholder {
+        filter: none;
     }
 
     .iconBtn,

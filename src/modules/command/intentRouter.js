@@ -112,8 +112,8 @@ const parsePlanCommand = (input, now = new Date()) => {
         subject: cleanSubject,
         examDate: when ? getLocalDateKey(when) : '',
         label: when
-            ? `Plan 25-minute ${cleanSubject} blocks before ${when.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })}`
-            : `Plan 25-minute focus blocks for ${cleanSubject}`,
+            ? `Ask Bud to plan ${cleanSubject} before ${when.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })}`
+            : `Ask Bud to build a study plan for ${cleanSubject}`,
     };
 };
 

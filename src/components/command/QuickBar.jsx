@@ -4,7 +4,9 @@ import { Search, Sparkles, ArrowRight, X } from 'lucide-react';
 import { routeCommand, QUICK_BAR_SUGGESTIONS } from '../../modules/command/intentRouter';
 import { useFocus } from '../../context/useFocus';
 import { useToast } from '../../context/useToast';
-import { buildStudyBlocks, savePlan } from '../../modules/Focus/studyPlan';
+import { savePlan } from '../../modules/Focus/studyPlan';
+import { generateStudyPlan } from '../../services/aiService';
+import { getLocalDateKey } from '../../utils/localDateKey';
 import styles from './QuickBar.module.css';
 
 const KIND_LABEL = {
@@ -89,6 +91,33 @@ const QuickBar = () => {
         });
     }, [preview]);
 
+    const makePlanWithAi = async (action) => {
+        const userId = localStorage.getItem('studybud_active_user_id') || 'guest';
+        const profile = {
+            name: localStorage.getItem('studybud_username') || '',
+            role: localStorage.getItem('studybud_role') || '',
+            grade: localStorage.getItem('studybud_grade') || '',
+            board: localStorage.getItem('studybud_board') || '',
+            goal: localStorage.getItem('studybud_intention') || '',
+        };
+        toast.info('Bud is making your study plan…');
+        navigate('/');
+        try {
+            const plan = await generateStudyPlan({
+                subject: action.subject,
+                examDate: action.examDate,
+                today: getLocalDateKey(new Date()),
+                minutesPerSession: 25,
+                profile,
+            });
+            savePlan(userId, plan);
+            window.dispatchEvent(new CustomEvent('studybud-plan-updated'));
+            toast.success(`Bud made your plan: ${plan.blocks.length} focused blocks.`);
+        } catch (error) {
+            toast.error(error?.message || 'Bud could not make your plan. Open the planner and try again.');
+        }
+    };
+
     const run = (text) => {
         const action = routeCommand(text);
         if (!action) return;
@@ -127,12 +156,7 @@ const QuickBar = () => {
         }
 
         if (action.kind === 'plan') {
-            const userId = localStorage.getItem('studybud_active_user_id') || 'guest';
-            const plan = buildStudyBlocks({ subject: action.subject, examDate: action.examDate });
-            savePlan(userId, plan);
-            window.dispatchEvent(new CustomEvent('studybud-plan-updated'));
-            toast.success(`Plan ready: ${plan.blocks.length} blocks of 25 minutes for ${plan.subject}.`);
-            navigate('/');
+            void makePlanWithAi(action);
             return;
         }
 

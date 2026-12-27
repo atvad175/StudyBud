@@ -50,9 +50,27 @@ const requestEndpoint = async (url, payload, { timeoutMs = 65_000 } = {}) => {
 
 const requestAI = (payload) => requestEndpoint('/api/ai', payload);
 
+const sanitizeSources = (sources) => (Array.isArray(sources) ? sources : [])
+    .map(source => {
+        const url = typeof source?.url === 'string' ? source.url.trim() : '';
+        if (!/^https?:\/\//i.test(url)) return null;
+        const title = typeof source?.title === 'string' && source.title.trim()
+            ? source.title.trim().slice(0, 200)
+            : '';
+        return { title, url };
+    })
+    .filter(Boolean)
+    .slice(0, 10);
+
+const sanitizeQueries = (queries) => (Array.isArray(queries) ? queries : [])
+    .filter(query => typeof query === 'string' && query.trim())
+    .map(query => query.trim().slice(0, 200))
+    .slice(0, 10);
+
 // Streaming chat keeps a single request open and appends NDJSON lines:
-// {"delta":"..."} for each new piece of text, then {"done":true}.
-const requestStream = async (url, payload, onDelta, { signal, timeoutMs = 60_000 } = {}) => {
+// {"delta":"..."} for each new piece of text, then {"done":true, sources, searchQueries}.
+const requestStream = async (url, payload, onDelta, { signal, timeoutMs = 60_000, onMeta } = {}) => {
+    let meta = { sources: [], searchQueries: [] };
     const accessToken = await getAccessToken();
     const controller = new AbortController();
     let timedOut = false;
@@ -98,9 +116,17 @@ const requestStream = async (url, payload, onDelta, { signal, timeoutMs = 60_000
         if (!contentType.includes('ndjson') && !contentType.includes('event-stream')) {
             let body;
             try { body = await response.json(); } catch { throw new Error('StudyBud AI returned an unexpected response. Please try again.'); }
-            const result = typeof body?.result === 'string' ? body.result : '';
+            const rawResult = body?.result;
+            const result = typeof rawResult === 'string'
+                ? rawResult
+                : typeof rawResult?.reply === 'string' ? rawResult.reply : '';
             if (!result) throw new Error('StudyBud AI returned an empty response. Please try again.');
+            meta = {
+                sources: sanitizeSources(rawResult?.sources),
+                searchQueries: sanitizeQueries(rawResult?.searchQueries),
+            };
             if (typeof onDelta === 'function') onDelta(result, result);
+            if (typeof onMeta === 'function') onMeta(meta);
             return result;
         }
 
@@ -122,6 +148,11 @@ const requestStream = async (url, payload, onDelta, { signal, timeoutMs = 60_000
             }
             if (message?.error) {
                 streamError = String(message.error);
+                return;
+            }
+            if (message?.done) {
+                if (Array.isArray(message.sources)) meta.sources = sanitizeSources(message.sources);
+                if (Array.isArray(message.searchQueries)) meta.searchQueries = sanitizeQueries(message.searchQueries);
                 return;
             }
             if (typeof message?.delta === 'string' && message.delta) {
@@ -146,6 +177,7 @@ const requestStream = async (url, payload, onDelta, { signal, timeoutMs = 60_000
         }
         if (streamError) throw new Error(streamError);
         if (!full.trim()) throw new Error('StudyBud AI returned an empty response. Please try again.');
+        if (typeof onMeta === 'function') onMeta(meta);
         return full;
     } catch (error) {
         if (timedOut) throw new Error('StudyBud AI took too long. Please try again.');
@@ -175,13 +207,18 @@ export const getHabitCoaching = async (habitName, struggle = null) =>
 export const getSupportiveGuidance = async (emotion, situation, nickname = 'friend') =>
     requestAI({ operation: 'supportiveGuidance', emotion, situation, nickname });
 
-export const chat = async (messages, context = 'general') =>
-    requestAI({ operation: 'chat', messages, context });
+export const chat = async (messages, context = 'general', options = {}) =>
+    requestAI({
+        operation: 'chat',
+        messages,
+        context,
+        ...(options?.webSearchMode ? { webSearchMode: true } : {}),
+    });
 
 export const chatStream = async (messages, context = 'general', onChunk, options = {}) =>
     requestStream(
         '/api/ai',
-        { operation: 'chatStream', stream: true, messages, context },
+        { operation: 'chatStream', stream: true, messages, context, webSearchMode: Boolean(options?.webSearchMode) },
         (delta, full) => { if (typeof onChunk === 'function') onChunk(delta, full); },
         options
     );
@@ -189,13 +226,19 @@ export const chatStream = async (messages, context = 'general', onChunk, options
 export const getCompanionWelcome = async (profile, persona = 'candid') =>
     requestAI({ operation: 'companionWelcome', profile, persona });
 
-export const chatCompanion = async (messages, persona = 'candid', profile = {}) =>
-    requestAI({ operation: 'companionChat', messages, persona, profile });
+export const chatCompanion = async (messages, persona = 'candid', profile = {}, options = {}) =>
+    requestAI({
+        operation: 'companionChat',
+        messages,
+        persona,
+        profile,
+        ...(options?.webSearchMode ? { webSearchMode: true } : {}),
+    });
 
 export const chatCompanionStream = async (messages, persona = 'candid', profile = {}, onDelta, options = {}) =>
     requestStream(
         '/api/ai',
-        { operation: 'companionChat', stream: true, messages, persona, profile },
+        { operation: 'companionChat', stream: true, messages, persona, profile, webSearchMode: Boolean(options?.webSearchMode) },
         onDelta,
         options
     );
@@ -216,16 +259,31 @@ export const getMockExam = async (topic, numQuestions = 5, curriculum = {}) => {
     });
 };
 
-export const generateStudyPack = async ({ notes, subject = '', board = '', grade = '' }) => {
-    if (typeof notes !== 'string' || notes.trim().length < 20) {
-        throw new Error('Add a few more lines of notes so there is enough to work with.');
+export const generateStudyPack = async ({ notes, subject = '', board = '', grade = '', role = '' }) => {
+    if (typeof notes !== 'string' || notes.trim().length < 3) {
+        throw new Error('Type a topic or paste your notes first.');
     }
     return requestEndpoint('/api/study-pack', {
         notes: notes.slice(0, 12000),
         subject: subject.slice(0, 80),
         board,
         grade,
+        role: String(role || '').slice(0, 80),
     }, { timeoutMs: 70_000 });
+};
+
+export const generateStudyPlan = async ({ subject, examDate = '', today = '', minutesPerSession = 25, profile = {} }) => {
+    if (typeof subject !== 'string' || !subject.trim()) {
+        throw new Error('Type a subject first.');
+    }
+    return requestEndpoint('/api/ai', {
+        operation: 'studyPlan',
+        subject: subject.trim().slice(0, 120),
+        examDate: String(examDate || '').slice(0, 10),
+        today: String(today || '').slice(0, 10),
+        minutesPerSession,
+        profile,
+    }, { timeoutMs: 60_000 });
 };
 
 export const generateMindMap = async ({ notes, subject = '' }) => {
@@ -259,6 +317,7 @@ export default {
     chatStream,
     getMockExam,
     generateStudyPack,
+    generateStudyPlan,
     generateMindMap,
     getSocraticHint,
 };
