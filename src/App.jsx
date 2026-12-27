@@ -20,6 +20,7 @@ import MissionPage from './modules/Landing/MissionPage';
 import OnboardingSetup from './modules/Auth/pages/OnboardingSetup';
 import LoginPage from './modules/Auth/pages/LoginPage';
 import SettingsPage from './modules/Settings/pages/SettingsPage';
+import GuidesPage from './modules/Guides/pages/GuidesPage';
 
 // Habits Modules
 import HabitsMenu from './modules/Habits/pages/HabitsMenu';
@@ -311,6 +312,7 @@ const App = () => {
                       <Route path="/" element={session ? (isOnboarded ? <MainLayout /> : <Navigate to="/onboarding/setup" replace />) : <Navigate to="/landing" replace />}>
                         <Route index element={<MainDashboard />} />
                         <Route path="settings" element={<SettingsPage />} />
+                        <Route path="guides" element={<GuidesPage />} />
 
                         {/* Habits Module */}
                         <Route path="habits">

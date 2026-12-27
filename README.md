@@ -76,6 +76,14 @@ Before applying changes to any shared database:
 
 The current draft pull request adds migrations for onboarding/chat history, owner-only private data policies, and account-owned flashcards. One migration replaces existing policies on selected private tables. Do not apply it to production without verifying the project's actual schema and policy requirements.
 
+## User guides
+
+Signed-in users can open **Guides** in the sidebar (`/guides`) for step-by-step help with every section, including the Fission habit guide. The same content is kept in [docs/USER_GUIDE.md](docs/USER_GUIDE.md).
+
+## Security
+
+Security headers and a strict Content-Security-Policy are sent from `vercel.json`. The AI routes check sign-in, origin, content type, body size and per-user/IP rate limits through `api/security.js`. Database hardening is in `supabase/migrations/20261227090000_security_hardening.sql` (apply it in the Supabase SQL editor). See [docs/SECURITY.md](docs/SECURITY.md) for the full list, dashboard settings and verification steps.
+
 ## Quality checks
 
 Run the same core checks locally:

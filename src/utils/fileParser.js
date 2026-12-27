@@ -42,7 +42,8 @@ const parseDocx = async (file) => {
 const parsePDF = async (file) => {
     try {
         const arrayBuffer = await file.arrayBuffer();
-        const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+        // Keep PDF parsing safe under a strict Content-Security-Policy that blocks eval.
+        const pdf = await pdfjsLib.getDocument({ data: arrayBuffer, isEvalSupported: false }).promise;
         let fullText = '';
         const limit = Math.min(pdf.numPages, 40); // Cap at 40 pages just in case
 

@@ -34,6 +34,7 @@ export const PAGE_ALIASES = [
     { name: 'Break it down', path: '/study/assignments', keys: ['assignments', 'assignment', 'break it down', 'project'] },
     { name: 'Study hub', path: '/study', keys: ['study', 'study hub', 'library', 'subjects', 'how to study'] },
     { name: 'Settings', path: '/settings', keys: ['settings', 'preferences', 'account'] },
+    { name: 'Guides', path: '/guides', keys: ['guides', 'user guide', 'user guides', 'help center', 'manual'] },
 ];
 
 export const findPage = (text) => {

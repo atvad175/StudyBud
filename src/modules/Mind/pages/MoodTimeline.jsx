@@ -9,14 +9,16 @@ const MoodTimeline = () => {
       if(log.type === 'reflection') {
         const hasAnswers = log.content && log.content.answers;
         const answerText = hasAnswers ? Object.values(log.content.answers).filter(Boolean).join(' | ') : 'Reflection captured';
+        const isFission = log.content?.source === 'fission';
+        const lessonTitle = isFission && log.content?.lesson_title ? `Lesson: ${log.content.lesson_title} — ` : '';
         return {
             id: log.id,
             date: new Date(log.created_at),
-            type: 'Reflection',
-            tagColor: '#F1EBE1',
-            tagTextColor: '#1976d2',
-            content: answerText || 'Deep insights logged.',
-            moodDot: '#1976d2'
+            type: isFission ? 'Fission' : 'Reflection',
+            tagColor: isFission ? '#FBEAE3' : '#F1EBE1',
+            tagTextColor: isFission ? '#B8411F' : '#1976d2',
+            content: `${lessonTitle}${answerText || 'Deep insights logged.'}`,
+            moodDot: isFission ? '#B8411F' : '#1976d2'
         };
       } else if (log.type === 'weekly') {
         const score = log.content?.score || 0;
@@ -55,13 +57,14 @@ const MoodTimeline = () => {
           };
       } else {
         // generic
+        const logType = log.type || 'log';
         return {
             id: log.id,
             date: new Date(log.created_at),
-            type: log.type.charAt(0).toUpperCase() + log.type.slice(1),
+            type: logType.charAt(0).toUpperCase() + logType.slice(1),
             tagColor: '#fce4ec',
             tagTextColor: '#9E4A33',
-            content: log.content || 'Log event via ' + log.type,
+            content: typeof log.content === 'string' ? log.content : 'Log event via ' + logType,
             moodDot: '#9E4A33'
         };
       }
@@ -101,7 +104,7 @@ const MoodTimeline = () => {
 
         {/* Filters */}
         <div style={{ display: 'flex', gap: '0.5rem', marginBottom: '3rem', flexWrap: 'wrap' }}>
-            {['All', 'Reflection', 'Weekly', 'Meditation', 'Win'].map(f => (
+            {['All', 'Reflection', 'Fission', 'Weekly', 'Meditation', 'Win'].map(f => (
                 <button
                     key={f}
                     onClick={() => setFilter(f)}

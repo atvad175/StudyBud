@@ -1,23 +1,29 @@
 import React, { useMemo } from 'react';
 import { NavLink } from 'react-router-dom';
-import { Plus, Target, BookOpen, Trophy, Flame, CheckCircle, TrendingUp } from 'lucide-react';
+import { Plus, Target, BookOpen, Trophy, Flame, CheckCircle } from 'lucide-react';
 import { useHabits } from '../../../context/useHabits';
+import { currentStreakWithRest } from '../../../utils/restDayStreak';
 import styles from './HabitsMenu.module.css';
 
 const HabitsMenu = () => {
-    const { atoms, getTodayLog, getTotalWins } = useHabits();
+    const { atoms, logs, getTodayLog, getTotalWins } = useHabits();
 
     const stats = useMemo(() => {
         const totalAtoms = atoms.length;
         const todayLog = getTodayLog();
         const completedToday = Object.values(todayLog).filter(l => l.status === 'completed' || l.completed).length;
 
-        // Mocking streak for dashboard
-        const streak = completedToday > 0 ? 1 : 0;
+        // A day counts when at least one habit was completed. Missed days follow
+        // the same forgiving rest-day rule as the Streak Board.
+        const doneDays = Object.keys(logs || {}).filter(date => {
+            const dateLog = logs[date] || {};
+            return Object.values(dateLog).some(l => l?.status === 'completed' || l?.completed);
+        });
+        const { streak } = currentStreakWithRest(doneDays);
         const totalWins = getTotalWins();
 
         return { totalAtoms, completedToday, streak, totalWins };
-    }, [atoms, getTodayLog, getTotalWins]);
+    }, [atoms, logs, getTodayLog, getTotalWins]);
 
     return (
         <div className={styles.container}>

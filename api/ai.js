@@ -3,6 +3,7 @@ import { isQuotaError, shouldTryNextModel } from './aiFallback.js';
 import { mergeGrounding } from './grounding.js';
 import { generateWithFallback as generateText, parseJsonLoose } from './geminiShared.js';
 import { buildStudyPlanPrompt, normalizeStudyPlan, parseDateKey, sanitizeLearnerProfile } from './studyPlanLogic.js';
+import { applyApiSecurityHeaders, createRateLimiter, getClientIp, isAllowedOrigin, readJsonBody } from './security.js';
 
 // Chat uses the current Gemini 4 Flash model on the free tier first. The
 // Flash-Lite backup is fast and worked reliably when older Flash previews were
@@ -69,9 +70,11 @@ const PERSONA_PROMPTS = {
 
 const WINDOW_MS = 60_000;
 const MAX_REQUESTS_PER_WINDOW = 20;
+const MAX_REQUESTS_PER_IP = 60;
 // This in-memory limiter is best-effort only. Use shared rate limiting (for example,
-// a managed Redis/KV service) before a public launch because serverless instances vary.
-const rateLimit = new Map();
+// a managed Redis/KV service) for hard limits across serverless instances.
+const rateLimit = createRateLimiter({ maxKeys: 5000 });
+const ipRateLimit = createRateLimiter({ maxKeys: 5000 });
 
 const sendError = (res, status, message) => res.status(status).json({ error: message });
 
@@ -544,21 +547,27 @@ const runStreamingChat = async (req, res, apiKey, body) => {
 };
 
 export default async function handler(req, res) {
+    applyApiSecurityHeaders(res);
+
     if (req.method !== 'POST') {
         res.setHeader('Allow', 'POST');
         return sendError(res, 405, 'Method not allowed.');
     }
 
-    const body = typeof req.body === 'string'
-        ? (() => { try { return JSON.parse(req.body); } catch { return null; } })()
-        : req.body;
-    if (!body || typeof body !== 'object' || JSON.stringify(body).length > 24_000) {
-        return sendError(res, 400, 'The request body is invalid or too large.');
+    // Browsers always send Origin on POST. Reject other sites so a stolen page
+    // or cross-site form cannot trigger AI work from a visitor's session.
+    const origin = req.headers?.origin;
+    if (origin && !isAllowedOrigin(origin, req.headers?.host, process.env.STUDYBUD_ALLOWED_ORIGINS)) {
+        return sendError(res, 403, 'This request is not allowed.');
     }
+
+    const parsedBody = readJsonBody(req, 24_000);
+    if (parsedBody.error) return sendError(res, parsedBody.status, parsedBody.error);
+    const body = parsedBody.body;
 
     const authorization = req.headers.authorization || '';
     const tokenMatch = authorization.match(/^Bearer\s+(.+)$/i);
-    if (!tokenMatch) return sendError(res, 401, 'Sign in to use StudyBud AI.');
+    if (!tokenMatch || tokenMatch[1].length > 4096) return sendError(res, 401, 'Sign in to use StudyBud AI.');
 
     const supabaseUrl = process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.VITE_SUPABASE_URL;
     const supabaseAnonKey = process.env.SUPABASE_ANON_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || process.env.VITE_SUPABASE_ANON_KEY;
@@ -584,18 +593,24 @@ export default async function handler(req, res) {
         if (authError || !user) return sendError(res, 401, 'Your session expired. Sign in again.');
 
         const now = Date.now();
-        // Drop expired entries so long-lived warm instances do not retain every
-        // user ID they have ever seen.
-        for (const [userId, windowState] of rateLimit.entries()) {
-            if (now - windowState.startedAt >= WINDOW_MS) rateLimit.delete(userId);
+        const ipCheck = ipRateLimit.consume(`ip:ai:${getClientIp(req)}`, {
+            limit: MAX_REQUESTS_PER_IP,
+            windowMs: WINDOW_MS,
+            now,
+        });
+        if (!ipCheck.allowed) {
+            res.setHeader('Retry-After', String(ipCheck.retryAfterSeconds));
+            return sendError(res, 429, 'Too many AI requests from this network. Please wait a minute and try again.');
         }
-        const current = rateLimit.get(user.id);
-        if (!current || now - current.startedAt >= WINDOW_MS) {
-            rateLimit.set(user.id, { startedAt: now, count: 1 });
-        } else if (current.count >= MAX_REQUESTS_PER_WINDOW) {
+
+        const userCheck = rateLimit.consume(user.id, {
+            limit: MAX_REQUESTS_PER_WINDOW,
+            windowMs: WINDOW_MS,
+            now,
+        });
+        if (!userCheck.allowed) {
+            res.setHeader('Retry-After', String(userCheck.retryAfterSeconds));
             return sendError(res, 429, 'You have made several AI requests. Please wait a minute and try again.');
-        } else {
-            current.count += 1;
         }
 
         if (body.stream === true && isChatOperation(body.operation)) {

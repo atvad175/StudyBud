@@ -41,7 +41,7 @@
 }
 
 .backButton:hover {
-    background-color: var(--color-white);
+    background-color: var(--surface);
     border-color: var(--color-border);
     color: var(--color-text-primary);
     box-shadow: var(--shadow-soft);
@@ -89,7 +89,7 @@
     width: 100%;
     border-radius: 16px;
     border: 1px solid var(--color-border);
-    background: var(--color-bg-secondary);
+    background: var(--paper-2);
     color: var(--color-text-primary);
     outline: none;
     transition: all 0.3s ease;
@@ -103,7 +103,7 @@
 }
 
 .field input::placeholder {
-    color: #CCC;
+    color: #8A867E;
 }
 
 .row {
@@ -124,7 +124,7 @@
     width: 100%;
     border-radius: 16px;
     border: 1px solid var(--color-border);
-    background: var(--color-bg-secondary);
+    background: var(--paper-2);
     color: var(--color-text-primary);
     outline: none;
     cursor: pointer;

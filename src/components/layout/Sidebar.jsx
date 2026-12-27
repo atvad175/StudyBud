@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import {
-    Activity, BookOpen, Brain, CalendarDays, CheckSquare, ChevronDown, ChevronRight, Clock, Feather,
+    Activity, BookOpen, Brain, CalendarDays, CheckSquare, ChevronDown, ChevronRight, Clock, Compass, Feather,
     FileText, Flame, Globe, Home, Layers, Lightbulb, ListTodo, Map, Plus, Search, Settings, Smile,
     Sparkles, Target, Wind, Archive,
 } from 'lucide-react';
@@ -168,6 +168,14 @@ const Sidebar = ({ open = false, onNavigate }) => {
             </nav>
 
             <div className={styles.footer}>
+                <NavLink
+                    to="/guides"
+                    className={({ isActive }) => `${styles.item} ${isActive ? styles.active : ''}`}
+                    onClick={onNavigate}
+                >
+                    <Compass size={17} className={styles.icon} aria-hidden="true" />
+                    <span className={styles.label}>Guides</span>
+                </NavLink>
                 <NavLink
                     to="/landing"
                     className={({ isActive }) => `${styles.item} ${isActive ? styles.active : ''}`}

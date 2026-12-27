@@ -1,6 +1,7 @@
 import { createClient } from '@supabase/supabase-js';
 import { GoogleGenerativeAI } from '@google/generative-ai';
 import { isQuotaError, shouldTryNextModel } from './aiFallback.js';
+import { applyApiSecurityHeaders, createRateLimiter, getClientIp, isAllowedOrigin, readJsonBody } from './security.js';
 
 // Current free-tier Gemini models. Gemini 4 Hydrogen is the best free-tier
 // Flash model; Flash-Lite is the fast backup. Older 3.8/3.6 Flash models were
@@ -22,7 +23,8 @@ export const FAST_MODEL_LIST = FAST_MODELS;
 const MIN_OUTPUT_TOKENS = 2048;
 const WINDOW_MS = 60_000;
 const REQUEST_TIMEOUT_MS = 25_000;
-const rateLimit = new Map();
+const rateLimit = createRateLimiter({ maxKeys: 5000 });
+const ipRateLimit = createRateLimiter({ maxKeys: 5000 });
 
 export const sendError = (res, status, message) => res.status(status).json({ error: message });
 
@@ -138,23 +140,32 @@ export const parseJsonLoose = (text) => {
  * rate limit per user and endpoint.
  */
 export const guardAiRequest = async (req, res, { bucket, maxRequests = 15, maxBodyLength = 24_000 } = {}) => {
+    applyApiSecurityHeaders(res);
+
     if (req.method !== 'POST') {
         res.setHeader('Allow', 'POST');
         sendError(res, 405, 'Method not allowed.');
         return null;
     }
 
-    const body = typeof req.body === 'string'
-        ? (() => { try { return JSON.parse(req.body); } catch { return null; } })()
-        : req.body;
-    if (!body || typeof body !== 'object' || JSON.stringify(body).length > maxBodyLength) {
-        sendError(res, 400, 'The request body is invalid or too large.');
+    // Browsers always send Origin on POST. Reject other sites so a stolen page
+    // or cross-site form cannot trigger AI work from a visitor's session.
+    const origin = req.headers?.origin;
+    if (origin && !isAllowedOrigin(origin, req.headers?.host, process.env.STUDYBUD_ALLOWED_ORIGINS)) {
+        sendError(res, 403, 'This request is not allowed.');
         return null;
     }
 
+    const parsedBody = readJsonBody(req, maxBodyLength);
+    if (parsedBody.error) {
+        sendError(res, parsedBody.status, parsedBody.error);
+        return null;
+    }
+    const body = parsedBody.body;
+
     const authorization = req.headers.authorization || '';
     const tokenMatch = authorization.match(/^Bearer\s+(.+)$/i);
-    if (!tokenMatch) {
+    if (!tokenMatch || tokenMatch[1].length > 4096) {
         sendError(res, 401, 'Sign in to use StudyBud AI.');
         return null;
     }
@@ -191,18 +202,26 @@ export const guardAiRequest = async (req, res, { bucket, maxRequests = 15, maxBo
     }
 
     const now = Date.now();
-    for (const [key, windowState] of rateLimit.entries()) {
-        if (now - windowState.startedAt >= WINDOW_MS) rateLimit.delete(key);
+    const ipCheck = ipRateLimit.consume(`ip:${bucket || 'general'}:${getClientIp(req)}`, {
+        limit: Math.max(maxRequests * 3, 30),
+        windowMs: WINDOW_MS,
+        now,
+    });
+    if (!ipCheck.allowed) {
+        res.setHeader('Retry-After', String(ipCheck.retryAfterSeconds));
+        sendError(res, 429, 'Too many AI requests from this network. Please wait a minute and try again.');
+        return null;
     }
-    const key = `${bucket || 'general'}:${user.id}`;
-    const current = rateLimit.get(key);
-    if (!current || now - current.startedAt >= WINDOW_MS) {
-        rateLimit.set(key, { startedAt: now, count: 1 });
-    } else if (current.count >= maxRequests) {
+
+    const userCheck = rateLimit.consume(`${bucket || 'general'}:${user.id}`, {
+        limit: maxRequests,
+        windowMs: WINDOW_MS,
+        now,
+    });
+    if (!userCheck.allowed) {
+        res.setHeader('Retry-After', String(userCheck.retryAfterSeconds));
         sendError(res, 429, 'You have made several AI requests. Please wait a minute and try again.');
         return null;
-    } else {
-        current.count += 1;
     }
 
     return { apiKey: geminiApiKey, body, user };

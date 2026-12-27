@@ -150,7 +150,7 @@ const Beats = () => {
                         <a
                             href={`https://open.spotify.com/playlist/${activePlaylist.spotifyId}`}
                             target="_blank"
-                            rel="noreferrer"
+                            rel="noopener noreferrer"
                             style={{ color: 'var(--ink)', fontWeight: 650, textDecoration: 'underline', textUnderlineOffset: '2px' }}
                         >
                             Open in Spotify
