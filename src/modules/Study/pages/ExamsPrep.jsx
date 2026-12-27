@@ -267,20 +267,20 @@ const ExamsPrep = () => {
                                 <div>
                                     <input 
                                         type="file" 
-                                        accept=".txt,.md,.csv,.json"
+                                        accept=".txt,.md,.csv,.json,.pdf,.docx"
                                         onChange={handleFileUpload} 
                                         style={{ display: 'none' }} 
                                         id="file-upload" 
                                     />
                                     <label htmlFor="file-upload" style={{ background: 'var(--study-accent)', color: 'white', padding: '0.4rem 0.8rem', borderRadius: '8px', cursor: 'pointer', fontSize: '0.85rem', fontWeight: 600 }}>
-                                        + Upload Document
+                                        + Upload Document (TXT, PDF, DOCX)
                                     </label>
                                 </div>
                             </div>
                             <textarea 
                                 value={aiTopic}
                                 onChange={e => setAiTopic(e.target.value)}
-                                placeholder="Paste text from your document here, typing a topic, or upload a .txt file..."
+                                placeholder="Paste text from your document here, type a topic, or upload a .txt, .pdf, or .docx file..."
                                 style={{ width: '100%', height: '150px', padding: '1rem', borderRadius: '12px', border: '1px solid #ccc', fontFamily: 'inherit', resize: 'vertical' }}
                             />
                         </div>

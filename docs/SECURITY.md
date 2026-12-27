@@ -20,10 +20,15 @@ dashboard settings that code cannot turn on for you.
 
 The Content-Security-Policy allows only the sources the app needs:
 
-- `script-src`: StudyBud itself and `https://open.spotify.com` (focus music player).
-- `connect-src`: StudyBud, `https://*.supabase.co`, `wss://*.supabase.co` and Spotify.
+- `script-src`: StudyBud itself only. No inline scripts, no `eval` (`unsafe-eval` is not used).
+- `connect-src`: StudyBud, `https://*.supabase.co` and `wss://*.supabase.co`.
 - `style-src` / `font-src`: StudyBud plus Google Fonts (`fonts.googleapis.com` and `fonts.gstatic.com`).
-- `frame-src`: `https://open.spotify.com` only.
+- `frame-src`: `https://open.spotify.com` only (focus music player).
+
+The focus music page loads Spotify's ordinary embed iframe on the first play
+click and controls it with `postMessage`. Spotify's iframe API script is not
+loaded: it calls `eval()`, which the CSP blocks. Messages are accepted only
+from Spotify's exact origin and from StudyBud's own player frame.
 - `img-src`: StudyBud, `data:`, `blob:` and `https:` (for avatar URLs).
 
 If you add a new external service or a custom Supabase domain, add its exact

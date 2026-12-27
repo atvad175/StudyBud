@@ -1,40 +1,25 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { MusicContext } from './MusicContextCore.js';
 
-const SPOTIFY_API_SRC = 'https://open.spotify.com/embed/iframe-api/v1';
-let spotifyApiPromise = null;
+// Focus music uses Spotify's ordinary embed iframe directly. Spotify's iframe
+// API script is deliberately NOT loaded: it is a webpack development build
+// that calls eval(), which our strict Content-Security-Policy blocks. The
+// player iframe accepts simple postMessage commands instead:
+//   player -> page: { type: 'ready' }
+//   page -> player: { command: 'load_complete_ack' }, then { command: 'play' }
+//   player -> page: { type: 'playback_update', payload: { isPaused, ... } }
+// Every message is checked for Spotify's exact origin and our own frame.
+const SPOTIFY_ORIGIN = 'https://open.spotify.com';
+const SPOTIFY_EMBED_BASE = `${SPOTIFY_ORIGIN}/embed/playlist`;
+const SPOTIFY_READY_TIMEOUT_MS = 20_000;
+const IFRAME_ALLOW = 'autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture';
 
-const loadSpotifyApi = () => {
-    if (typeof window === 'undefined') {
-        return Promise.reject(new Error('Music needs a browser window.'));
-    }
-    if (window.__studybudSpotifyApi) return Promise.resolve(window.__studybudSpotifyApi);
-    if (spotifyApiPromise) return spotifyApiPromise;
+const embedUrlFor = (spotifyId) => `${SPOTIFY_EMBED_BASE}/${encodeURIComponent(spotifyId)}?utm_source=iframe-api`;
 
-    spotifyApiPromise = new Promise((resolve, reject) => {
-        const previousReady = window.onSpotifyIframeApiReady;
-        window.onSpotifyIframeApiReady = (api) => {
-            window.__studybudSpotifyApi = api;
-            if (typeof previousReady === 'function') previousReady(api);
-            resolve(api);
-        };
-
-        // A script left by an earlier hot reload will not call the ready hook again.
-        const stale = document.querySelector('script[data-studybud-spotify-api]');
-        if (stale) stale.remove();
-
-        const script = document.createElement('script');
-        script.src = SPOTIFY_API_SRC;
-        script.async = true;
-        script.dataset.studybudSpotifyApi = 'true';
-        script.onerror = () => {
-            spotifyApiPromise = null;
-            reject(new Error('The music player could not load. Check your connection and try again.'));
-        };
-        document.body.appendChild(script);
-    });
-
-    return spotifyApiPromise;
+const sendToFrame = (iframe, command) => {
+    if (!iframe?.contentWindow) return false;
+    iframe.contentWindow.postMessage({ command }, SPOTIFY_ORIGIN);
+    return true;
 };
 
 export const MusicProvider = ({ children }) => {
@@ -43,124 +28,128 @@ export const MusicProvider = ({ children }) => {
     const [playbackError, setPlaybackError] = useState('');
 
     const hostRef = useRef(null);
-    const controllerRef = useRef(null);
-    const loadedUriRef = useRef(null);
+    const iframeRef = useRef(null);
+    const readyRef = useRef(false);
+    const pendingCommandRef = useRef(null);
+    const readyTimerRef = useRef(null);
     const requestRef = useRef(0);
     const mountedRef = useRef(true);
 
+    const clearReadyTimer = useCallback(() => {
+        if (readyTimerRef.current) {
+            window.clearTimeout(readyTimerRef.current);
+            readyTimerRef.current = null;
+        }
+    }, []);
+
     useEffect(() => {
         mountedRef.current = true;
-        // Start loading the Spotify player early so the first playlist click can play at once.
-        loadSpotifyApi().catch(() => {});
+
+        const handleMessage = (event) => {
+            const iframe = iframeRef.current;
+            // Accept only messages from this page's player frame, sent by Spotify.
+            if (!iframe || event.source !== iframe.contentWindow || event.origin !== SPOTIFY_ORIGIN) return;
+            const data = event.data;
+            if (!data || typeof data !== 'object') return;
+
+            if (data.type === 'ready') {
+                readyRef.current = true;
+                clearReadyTimer();
+                // Tell the player it can accept commands, then run the command
+                // that was queued while the frame loaded (for example "play").
+                sendToFrame(iframe, 'load_complete_ack');
+                const pending = pendingCommandRef.current;
+                pendingCommandRef.current = null;
+                if (pending) sendToFrame(iframe, pending);
+                return;
+            }
+
+            if (data.type === 'playback_update') {
+                const state = data.payload || data;
+                const paused = state?.isPaused ?? state?.data?.isPaused;
+                if (typeof paused === 'boolean' && mountedRef.current) {
+                    setIsPlaying(previous => previous === !paused ? previous : !paused);
+                }
+            }
+        };
+
+        window.addEventListener('message', handleMessage);
         return () => {
             mountedRef.current = false;
+            window.removeEventListener('message', handleMessage);
+            clearReadyTimer();
             requestRef.current += 1;
-            if (controllerRef.current?.destroy) {
-                try { controllerRef.current.destroy(); } catch { /* already gone */ }
-            }
-            controllerRef.current = null;
+            iframeRef.current?.remove();
+            iframeRef.current = null;
+            readyRef.current = false;
         };
+    }, [clearReadyTimer]);
+
+    const ensureIframe = useCallback(() => {
+        const host = hostRef.current;
+        if (!host) return null;
+        if (iframeRef.current) return iframeRef.current;
+
+        const iframe = document.createElement('iframe');
+        iframe.title = 'StudyBud focus music player';
+        iframe.setAttribute('allow', IFRAME_ALLOW);
+        iframe.setAttribute('frameborder', '0');
+        iframe.setAttribute('tabindex', '-1');
+        iframe.setAttribute('aria-hidden', 'true');
+        iframe.width = '320';
+        iframe.height = '80';
+        iframe.loading = 'eager';
+        host.replaceChildren(iframe);
+        iframeRef.current = iframe;
+        return iframe;
     }, []);
 
-    const ensureController = useCallback(async (uri) => {
-        if (controllerRef.current) return controllerRef.current;
-        if (!hostRef.current) throw new Error('The music player is not ready.');
-
-        const api = await loadSpotifyApi();
-        if (!hostRef.current) throw new Error('The music player is not ready.');
-        if (controllerRef.current) return controllerRef.current;
-
-        // The API replaces this child with its iframe. Keeping it inside our own
-        // ref'd container means React never loses track of the element it rendered.
-        const mount = document.createElement('div');
-        hostRef.current.replaceChildren(mount);
-
-        return new Promise((resolve) => {
-            api.createController(mount, { uri, width: 320, height: 80 }, (controller) => {
-                if (!mountedRef.current) {
-                    controller.destroy?.();
-                    return;
-                }
-                controllerRef.current = controller;
-                loadedUriRef.current = uri;
-
-                // The Spotify API creates its iframe with loading="lazy". Ask for
-                // an eager load too, so the first click starts audio right away.
-                const iframe = hostRef.current?.querySelector('iframe');
-                if (iframe) {
-                    iframe.loading = 'eager';
-                    iframe.setAttribute('tabindex', '-1');
-                }
-
-                controller.addListener('playback_update', (event) => {
-                    const paused = event?.data?.isPaused;
-                    if (typeof paused === 'boolean' && mountedRef.current) {
-                        setIsPlaying(previous => previous === !paused ? previous : !paused);
-                    }
-                });
-
-                let settled = false;
-                const finish = () => {
-                    if (settled) return;
-                    settled = true;
-                    resolve(controller);
-                };
-                controller.addListener('ready', finish);
-                // Fallback: let the caller continue even if the ready event is slow.
-                window.setTimeout(finish, 6000);
-            });
-        });
-    }, []);
-
-    const togglePlay = useCallback(async (playlist) => {
+    const togglePlay = useCallback((playlist) => {
         if (!playlist?.spotifyId) return;
         setPlaybackError('');
 
         if (activePlaylist?.id === playlist.id) {
             const nextPlaying = !isPlaying;
             setIsPlaying(nextPlaying);
-            const controller = controllerRef.current;
-            if (controller) {
-                if (nextPlaying) controller.play();
-                else controller.pause();
-            }
+            const command = nextPlaying ? 'play' : 'pause';
+            if (readyRef.current) sendToFrame(iframeRef.current, command);
+            else pendingCommandRef.current = command;
             return;
         }
 
-        const uri = `spotify:playlist:${playlist.spotifyId}`;
+        const iframe = ensureIframe();
+        if (!iframe) {
+            setPlaybackError('The music player is not ready. Please refresh and try again.');
+            return;
+        }
+
         const requestId = requestRef.current + 1;
         requestRef.current = requestId;
+        readyRef.current = false;
+        pendingCommandRef.current = 'play';
+        clearReadyTimer();
+
         setActivePlaylist(playlist);
         setIsPlaying(true);
+        iframe.src = embedUrlFor(playlist.spotifyId);
 
-        try {
-            const controller = await ensureController(uri);
-            if (requestRef.current !== requestId || !mountedRef.current) return;
-            if (loadedUriRef.current !== uri) {
-                loadedUriRef.current = uri;
-                controller.loadEntity(uri);
-            }
-            controller.play();
-        } catch (error) {
-            if (requestRef.current !== requestId || !mountedRef.current) return;
-            console.error('Unable to start focus music:', error);
+        readyTimerRef.current = window.setTimeout(() => {
+            if (requestRef.current !== requestId || readyRef.current || !mountedRef.current) return;
             setActivePlaylist(null);
             setIsPlaying(false);
-            setPlaybackError(error?.message || 'Music could not start. Please try again.');
-        }
-    }, [activePlaylist, ensureController, isPlaying]);
+            setPlaybackError('The music player did not start. Check your connection and try again.');
+        }, SPOTIFY_READY_TIMEOUT_MS);
+    }, [activePlaylist, clearReadyTimer, ensureIframe, isPlaying]);
 
     const stopMusic = useCallback(() => {
         requestRef.current += 1;
-        try {
-            controllerRef.current?.pause();
-        } catch {
-            // The player may not be created yet.
-        }
+        pendingCommandRef.current = null;
+        clearReadyTimer();
+        if (readyRef.current) sendToFrame(iframeRef.current, 'pause');
         setActivePlaylist(null);
         setIsPlaying(false);
         setPlaybackError('');
-    }, []);
+    }, [clearReadyTimer]);
 
     const dismissPlaybackError = useCallback(() => setPlaybackError(''), []);
 
