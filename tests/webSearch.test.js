@@ -5,7 +5,7 @@ import {
     buildSearchQuery,
     normalizeSearchResults,
     searchWeb,
-} from '../api/webSearch.js';
+} from '../lib/webSearch.js';
 
 test('uses the latest user message as the search query', () => {
     const query = buildSearchQuery([
