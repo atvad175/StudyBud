@@ -54,6 +54,7 @@ Configure the server-side variables in the local environment used by the Vercel 
 - `SUPABASE_URL`
 - `SUPABASE_ANON_KEY`
 - `GEMINI_API_KEY`
+- `TAVILY_API_KEY` (optional: powers Bud Web Research on the Gemini free plan; without it, Web Research uses Gemini 2.5 Search grounding)
 
 The browser build uses:
 

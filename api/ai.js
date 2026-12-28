@@ -1,6 +1,7 @@
 import { createClient } from '@supabase/supabase-js';
 import { isQuotaError, shouldTryNextModel } from './aiFallback.js';
 import { mergeGrounding } from './grounding.js';
+import { buildResearchContext, buildSearchQuery, searchWeb } from './webSearch.js';
 import { generateWithFallback as generateText, parseJsonLoose } from './geminiShared.js';
 import { buildStudyPlanPrompt, normalizeStudyPlan, parseDateKey, sanitizeLearnerProfile } from './studyPlanLogic.js';
 import { applyApiSecurityHeaders, createRateLimiter, getClientIp, isAllowedOrigin, readJsonBody } from './security.js';
@@ -13,6 +14,16 @@ const CHAT_MODELS = [
     { name: 'gemini-4-hydrogen', thinkingLevel: 'low', timeoutMs: 9000 },
     { name: 'gemini-3.5-flash-lite', thinkingLevel: 'minimal', timeoutMs: 9000 },
     { name: 'gemma-4-31b-it', thinkingLevel: 'minimal', timeoutMs: 7000 },
+];
+// Grounding with Google Search is not available on the Gemini free plan for
+// Gemini 3 and newer models: every grounded call is refused with a 429 quota
+// error, even when the model itself works. Gemini 2.5 models still include a
+// free Search grounding allowance, so they are the grounded fallback when no
+// external web search key (TAVILY_API_KEY) is set. Gemini 2.5 does not take a
+// thinkingLevel, so it is left out for these entries.
+const GROUNDING_MODELS = [
+    { name: 'gemini-2.5-flash-lite', thinkingLevel: null, timeoutMs: 12_000 },
+    { name: 'gemini-2.5-flash', thinkingLevel: null, timeoutMs: 12_000 },
 ];
 const GEMINI_BASE = 'https://generativelanguage.googleapis.com/v1beta/models';
 const CHAT_MAX_OUTPUT_TOKENS = 4096;
@@ -51,8 +62,8 @@ const ANSWER_STYLE_PROMPT = `How to answer:
 - Write maths with simple symbols (×, ÷, ², √) instead of LaTeX.`;
 
 const DEEP_RESEARCH_PROMPT = `Deep Research & Executive Briefing mode is ON.
-You have live Google Search grounding. How to answer:
-- Always verify facts, dates, figures, and claims against live web search results first. Prefer recent, authoritative sources. If search results do not confirm something, say so clearly instead of guessing.
+Live web search results are supplied with the request. How to answer:
+- Always verify facts, dates, figures, and claims against the search results first. Prefer recent, authoritative sources. If search results do not confirm something, say so clearly instead of guessing.
 - Deliver a comprehensive, long-form, well-structured answer. Never reply with a single short paragraph.
 - Write so both a 6th grader and a high schooler can follow easily. Define technical words in plain English.
 - Start with a crisp "## Summary" section (2–4 sentences).
@@ -78,9 +89,15 @@ const ipRateLimit = createRateLimiter({ maxKeys: 5000 });
 
 const sendError = (res, status, message) => res.status(status).json({ error: message });
 
-const safeProviderMessage = (error) => {
+const safeProviderMessage = (error, { webSearchMode = false } = {}) => {
+    if (error?.code === 'WEB_SEARCH_FAILED') return 'Web search could not run right now. Please try again shortly.';
+    if (error?.code === 'WEB_SEARCH_EMPTY') return 'Web search found no results for that question. Try a shorter question or turn off Web Research.';
     if (error?.code === 'TIMEOUT' || error?.status === 504) return 'StudyBud AI took too long to answer. Please try again.';
-    if (isQuotaError(error)) return 'Bud is busy right now. Please wait a little and try again.';
+    if (isQuotaError(error)) {
+        return webSearchMode
+            ? 'Web Research is not available on the current AI plan. Turn off Web Research for a normal answer, or try again later.'
+            : 'Bud is busy right now. Please wait a little and try again.';
+    }
     const status = error?.status || error?.httpErrorCode || 0;
     if (status === 401 || status === 403) return 'The AI service is not authorised. Please contact the StudyBud team.';
     if (status >= 500) return 'The AI service is temporarily unavailable. Please try again shortly.';
@@ -200,7 +217,7 @@ const callStreamingModel = async ({ apiKey, model, systemInstruction, messages, 
                     ...(webSearchMode ? { tools: [{ googleSearch: {} }] } : {}),
                     generationConfig: {
                         maxOutputTokens,
-                        thinkingConfig: { thinkingLevel: model.thinkingLevel },
+                        ...(model.thinkingLevel ? { thinkingConfig: { thinkingLevel: model.thinkingLevel } } : {}),
                     },
                 }),
                 signal: controller.signal,
@@ -279,14 +296,32 @@ const callStreamingModel = async ({ apiKey, model, systemInstruction, messages, 
     }
 };
 
-const runChat = async ({ apiKey, messages, systemInstruction, webSearchMode = false, maxOutputTokens, onText }) => {
+const runChat = async ({ apiKey, messages, systemInstruction, webSearchMode = false, maxOutputTokens, onText, searchApiKey = '' }) => {
     let lastError;
     let sentAny = false;
-    // Gemma models do not support Google Search grounding, so deep research
-    // only tries the grounding-capable models.
-    const models = webSearchMode
-        ? CHAT_MODELS.filter(model => !model.name.startsWith('gemma'))
-        : CHAT_MODELS;
+    let effectiveInstruction = systemInstruction;
+    let searchSources = null;
+    let searchQueries = [];
+    let useGoogleGrounding = webSearchMode;
+
+    // When an external search key is set, search first and give the results to
+    // a normal chat model. This works on the Gemini free plan, where Google
+    // Search grounding is refused for Gemini 3 and newer models.
+    if (webSearchMode && searchApiKey) {
+        const query = buildSearchQuery(messages);
+        const results = await searchWeb(query, { apiKey: searchApiKey });
+        if (!results.length) {
+            const error = new Error('Web search returned no results.');
+            error.code = 'WEB_SEARCH_EMPTY';
+            throw error;
+        }
+        searchSources = results.map(({ title, url }) => ({ title, url }));
+        searchQueries = query ? [query] : [];
+        effectiveInstruction = `${systemInstruction}\n\n${buildResearchContext(query, results)}`;
+        useGoogleGrounding = false;
+    }
+
+    const models = useGoogleGrounding ? GROUNDING_MODELS : CHAT_MODELS;
     const tokenBudget = maxOutputTokens || (webSearchMode ? DEEP_MAX_OUTPUT_TOKENS : CHAT_MAX_OUTPUT_TOKENS);
 
     for (const [index, model] of models.entries()) {
@@ -294,15 +329,18 @@ const runChat = async ({ apiKey, messages, systemInstruction, webSearchMode = fa
             const result = await callStreamingModel({
                 apiKey,
                 model,
-                systemInstruction,
+                systemInstruction: effectiveInstruction,
                 messages,
                 maxOutputTokens: tokenBudget,
-                webSearchMode,
+                webSearchMode: useGoogleGrounding,
                 onText: (text) => {
                     sentAny = true;
                     if (typeof onText === 'function') onText(text);
                 },
             });
+            if (webSearchMode && searchSources) {
+                return { text: result.text, sources: searchSources, searchQueries };
+            }
             return result;
         } catch (error) {
             lastError = error;
@@ -369,7 +407,7 @@ const readChatRequest = (body) => {
     };
 };
 
-const runOperation = async (apiKey, body) => {
+const runOperation = async (apiKey, body, searchApiKey = '') => {
     const operation = body?.operation;
     switch (operation) {
         case 'studyPlan': {
@@ -440,7 +478,7 @@ Give: (1) the best learning technique, (2) why it fits this topic, (3) three act
         case 'chat':
         case 'chatStream': {
             const { messages, systemInstruction, webSearchMode } = readChatRequest(body);
-            const { text, sources, searchQueries } = await runChat({ apiKey, messages, systemInstruction, webSearchMode });
+            const { text, sources, searchQueries } = await runChat({ apiKey, messages, systemInstruction, webSearchMode, searchApiKey });
             return webSearchMode ? { reply: text, sources, searchQueries } : text;
         }
         case 'companionWelcome': {
@@ -457,7 +495,7 @@ Address them by name, reference one or two profile details naturally, make the m
         }
         case 'companionChat': {
             const { messages, systemInstruction, webSearchMode } = readChatRequest(body);
-            const { text, sources, searchQueries } = await runChat({ apiKey, messages, systemInstruction, webSearchMode });
+            const { text, sources, searchQueries } = await runChat({ apiKey, messages, systemInstruction, webSearchMode, searchApiKey });
             return webSearchMode ? { reply: text, sources, searchQueries } : text;
         }
         case 'mockExam': {
@@ -508,7 +546,7 @@ Return ONLY a valid JSON array. Each object must contain a non-empty "question",
 
 const isChatOperation = (operation) => operation === 'companionChat' || operation === 'chat' || operation === 'chatStream';
 
-const runStreamingChat = async (req, res, apiKey, body) => {
+const runStreamingChat = async (req, res, apiKey, body, searchApiKey = '') => {
     const { messages, systemInstruction, webSearchMode } = readChatRequest(body);
 
     res.status(200);
@@ -526,6 +564,7 @@ const runStreamingChat = async (req, res, apiKey, body) => {
             messages,
             systemInstruction,
             webSearchMode,
+            searchApiKey,
             onText: (delta) => {
                 if (!closed) res.write(`${JSON.stringify({ delta })}\n`);
             },
@@ -540,7 +579,7 @@ const runStreamingChat = async (req, res, apiKey, body) => {
     } catch (error) {
         console.error('[AI API] Stream failed:', { status: error?.status || error?.httpErrorCode || error?.code || 'unknown' });
         if (!closed) {
-            res.write(`${JSON.stringify({ error: safeProviderMessage(error) })}\n`);
+            res.write(`${JSON.stringify({ error: safeProviderMessage(error, { webSearchMode }) })}\n`);
             res.end();
         }
     }
@@ -572,6 +611,8 @@ export default async function handler(req, res) {
     const supabaseUrl = process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.VITE_SUPABASE_URL;
     const supabaseAnonKey = process.env.SUPABASE_ANON_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || process.env.VITE_SUPABASE_ANON_KEY;
     const geminiApiKey = process.env.GEMINI_API_KEY || process.env.GOOGLE_GEMINI_API_KEY;
+    // Optional: a Tavily key lets Web Research work on the Gemini free plan.
+    const searchApiKey = process.env.TAVILY_API_KEY || '';
 
     if (!supabaseUrl || !supabaseAnonKey || !geminiApiKey) {
         // Log only the missing variable names so the deployment owner can fix
@@ -614,15 +655,16 @@ export default async function handler(req, res) {
         }
 
         if (body.stream === true && isChatOperation(body.operation)) {
-            return await runStreamingChat(req, res, geminiApiKey, body);
+            return await runStreamingChat(req, res, geminiApiKey, body, searchApiKey);
         }
 
-        const result = await runOperation(geminiApiKey, body);
+        const result = await runOperation(geminiApiKey, body, searchApiKey);
         return res.status(200).json({ result });
     } catch (error) {
         // Logs carry only the status, never user prompts or model output.
         console.error('[AI API] Request failed:', { status: error?.status || error?.httpErrorCode || error?.code || 'unknown' });
         const isInputError = error?.code === 'BAD_INPUT';
-        return sendError(res, isInputError ? 400 : 502, isInputError ? error.message : safeProviderMessage(error));
+        const webSearchMode = body?.webSearchMode === true && isChatOperation(body?.operation);
+        return sendError(res, isInputError ? 400 : 502, isInputError ? error.message : safeProviderMessage(error, { webSearchMode }));
     }
 }
