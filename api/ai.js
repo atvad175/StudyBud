@@ -89,17 +89,18 @@ const ipRateLimit = createRateLimiter({ maxKeys: 5000 });
 
 const sendError = (res, status, message) => res.status(status).json({ error: message });
 
+const WEB_RESEARCH_UNAVAILABLE_MESSAGE = 'Web Research is not available right now. Turn off Web Research for a normal answer, or try again later.';
+
 const safeProviderMessage = (error, { webSearchMode = false } = {}) => {
     if (error?.code === 'WEB_SEARCH_FAILED') return 'Web search could not run right now. Please try again shortly.';
     if (error?.code === 'WEB_SEARCH_EMPTY') return 'Web search found no results for that question. Try a shorter question or turn off Web Research.';
     if (error?.code === 'TIMEOUT' || error?.status === 504) return 'StudyBud AI took too long to answer. Please try again.';
-    if (isQuotaError(error)) {
-        return webSearchMode
-            ? 'Web Research is not available on the current AI plan. Turn off Web Research for a normal answer, or try again later.'
-            : 'Bud is busy right now. Please wait a little and try again.';
-    }
     const status = error?.status || error?.httpErrorCode || 0;
     if (status === 401 || status === 403) return 'The AI service is not authorised. Please contact the StudyBud team.';
+    // Models that cannot use grounded search are refused with 400 or 404, so
+    // every other Web Research failure gets the same clear next step.
+    if (webSearchMode) return WEB_RESEARCH_UNAVAILABLE_MESSAGE;
+    if (isQuotaError(error)) return 'Bud is busy right now. Please wait a little and try again.';
     if (status >= 500) return 'The AI service is temporarily unavailable. Please try again shortly.';
     return 'The AI request could not be completed. Please try again.';
 };
