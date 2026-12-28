@@ -1,7 +1,7 @@
 import { createClient } from '@supabase/supabase-js';
 import { isQuotaError, shouldTryNextModel } from './aiFallback.js';
 import { mergeGrounding } from './grounding.js';
-import { buildResearchContext, buildSearchQuery, searchWeb } from './webSearch.js';
+import { buildResearchContext, buildSearchQuery, searchWeb } from '../lib/webSearch.js';
 import { generateWithFallback as generateText, parseJsonLoose } from './geminiShared.js';
 import { buildStudyPlanPrompt, normalizeStudyPlan, parseDateKey, sanitizeLearnerProfile } from './studyPlanLogic.js';
 import { applyApiSecurityHeaders, createRateLimiter, getClientIp, isAllowedOrigin, readJsonBody } from './security.js';
